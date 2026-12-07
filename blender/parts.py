@@ -88,6 +88,12 @@ LINING_T = 0.008
 LAMP_W, LAMP_H, LAMP_D = 0.255, 0.175, 0.105
 LAMP_C = (-0.25, FLOOR_Z + 1.90)    # x along the door wall, and height
 
+# The 230 V inlet on the drawbar wall: a stock IP65 four-module enclosure,
+# about 150 x 215 mm, with the blue CEE connector slung under it. Hard by the
+# corner post and the downpipe, as 13-Q40-Deichsel.jpg has it.
+POWER_W, POWER_H, POWER_D = 0.150, 0.215, 0.100
+POWER_C = (1.00, FLOOR_Z + 1.56)    # y along the wall, and height
+
 # Running gear. The wheels lower to lift the runners clear, so choosing them
 # raises the whole coop; the app reads LIFT out of the manifest.
 WHEEL_R, WHEEL_W = 0.285, 0.190
@@ -285,6 +291,23 @@ def squash(o, about, sx=1.0, sy=1.0, sz=1.0):
         v.co.x = ax + (v.co.x - ax) * sx
         v.co.y = ay + (v.co.y - ay) * sy
         v.co.z = az + (v.co.z - az) * sz
+    o.data.update()
+    return o
+
+
+def spin(o, about, axis, angle):
+    """Rotate a finished mesh about a point, in place.
+
+    o.rotation_euler would swing it about the WORLD origin, for the same
+    reason squash() exists: the origin stays at (0, 0, 0) and the position
+    lives in the vertices. This is also exactly what the app does to a
+    hinged leaf - see openings() - just baked in instead of animated.
+    """
+    from mathutils import Matrix, Vector
+    piv = Vector(about)
+    rot = Matrix.Rotation(angle, 4, Vector(axis).normalized())
+    for v in o.data.vertices:
+        v.co = piv + rot @ (v.co - piv)
     o.data.update()
     return o
 
@@ -931,12 +954,64 @@ def part_light(m):
 
 
 def part_power(m):
-    """230 V inlet and the blue CEE socket - Pro pack and up."""
+    """230 V inlet - Pro pack and up.
+
+    An IP65 enclosure with a clear lid; behind it an RCD and a B6 MCB, both
+    legible in the close-up; the quarter-turn latch under the window; and
+    the blue CEE connector on a housing angled down, so rain runs off it
+    rather than standing in the contacts.
+
+    The lid is modelled as a dark face carrying the gear inside a raised
+    frame, NOT as a clear pane. At 150 mm on a 2.4 m coop it reads the same,
+    and it costs no transparency - which in this app is never free, because
+    a transparent material has to move four properties together and stops
+    writing depth (see Coop.tsx).
+
+    An earlier pass was two plain boxes, a white one and a blue one: the
+    right silhouette and nothing else in it.
+    """
     hx = BODY_X / 2
-    # Low and well back, close under the gutter end - not up by the roof,
-    # where an earlier pass had it.
-    out = [box('box', (0.075, 0.13, 0.20), (hx + 0.05, 1.00, FLOOR_Z + 1.42), m['white']),
-           box('socket', (0.040, 0.075, 0.075), (hx + 0.10, 1.00, FLOOR_Z + 1.30), m['cee'])]
+    cy, cz = POWER_C
+    w, h, d = POWER_W, POWER_H, POWER_D
+    x0 = hx                       # the panel face; all of this stands proud of it
+    out = [box('case', (d, w, h), (x0 + d / 2, cy, cz), m['lamp'])]
+
+    # The window, and the two modules behind it. The RCD is two modules wide
+    # and the MCB one, which is why they sit off-centre from each other.
+    wz, ww, wh = cz + 0.034, w - 0.036, 0.098
+    out.append(box('window', (0.006, ww, wh), (x0 + d + 0.003, cy, wz), m['dark']))
+    for name, bw, by in (('rcd', 0.036, cy - 0.009), ('mcb', 0.018, cy + 0.018)):
+        out.append(box(name, (0.009, bw - 0.002, 0.070), (x0 + d + 0.009, by, wz), m['white']))
+        out.append(box(name + '_toggle', (0.013, bw - 0.009, 0.030),
+                       (x0 + d + 0.015, by, wz - 0.009), m['dark']))
+    out += frame('lid', ww, wh, (x0 + d + 0.009, cy, wz), 'x', m['lamp'], t=0.013, d=0.018)
+
+    # The quarter-turn latch below the window, slot and all.
+    lz = cz - h / 2 + 0.036
+    out.append(revolve('latch', [(0.003, 0.000), (0.017, 0.000), (0.017, 0.010), (0.003, 0.010)],
+                       (x0 + d, cy, lz), axis='x', segs=16, material=m['lamp']))
+    out.append(box('latch_slot', (0.004, 0.004, 0.022), (x0 + d + 0.010, cy, lz), m['dark']))
+
+    # The CEE connector, hung off the bottom of the case on a sloped housing.
+    bz = cz - h / 2
+    top = (x0 + 0.012, cy, bz - 0.002)
+    tip = (x0 + 0.056, cy, bz - 0.068)
+    out.append(box('backbox', (0.024, 0.084, 0.058), (x0 + 0.012, cy, bz - 0.022), m['lamp']))
+    out.append(bar_between('housing', top, tip, 0.082, 0.066, m['lamp']))
+    # Built pointing down, then turned to lie along the housing. Same tilt,
+    # 34 degrees off vertical, measured off the photograph.
+    #
+    # Flat-shaded, not smooth. A CEE connector is a short cylinder with a
+    # square rim and a flat end face; smoothing rounds that rim over and the
+    # thing comes out looking like a blue egg. At 24 segments and 34 mm
+    # across, the faceting that costs is not visible.
+    for name, prof, mt in (
+        ('collar', [(0.004, 0.014), (0.041, 0.014), (0.041, -0.010), (0.004, -0.010)], m['lamp']),
+        ('cee', [(0.004, -0.006), (0.036, -0.010), (0.036, -0.054),
+                 (0.031, -0.061), (0.014, -0.063), (0.004, -0.063)], m['cee']),
+    ):
+        out.append(spin(revolve(name, prof, tip, axis='z', segs=24, material=mt, smooth=False),
+                        tip, (0, 1, 0), math.radians(-34)))
     return join_part('power', out)
 
 

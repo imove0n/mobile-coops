@@ -314,6 +314,7 @@ had wrong or missing. All six are now built.
 | Window | The slid-across half is a piece of the same **ribbed panel**, and reads as a band of vertical stripes beside the mesh. | `13-Q40-Deichsel.jpg` |
 | Door furniture | A **green lever each side** of a brass lock case. The inner one only ever shows on an open door, which is why it was never missed. | `17-Q40-grosse-Tuer.jpg` |
 | Exterior light | An oval bulkhead lamp (*Ovalleuchte*): flat oval backplate, a shallow dome proud of it, a dark seam straight across where the two shells meet, and the **PIR module slung underneath**. One squashed sphere read as a white egg on the wall - and the sensor, the whole reason the fitting is in the Pro pack, was absent. | `26-Q0040-SP-01-hauptbild.jpg` |
+| 230 V inlet | An IP65 enclosure with a **clear lid**, and behind it an **RCD** (63 A, 30 mA) beside a **B6 MCB**, each with a black toggle; a quarter-turn latch under the window; and the **blue CEE connector** on a housing angled 34 deg off vertical, so rain runs off it. Was two plain boxes, white and blue. | close-up, and `13-Q40-Deichsel.jpg` for where it sits |
 
 No figure is published for the pop-hole height. It is read off `08` against
 the known 0.35 m width and rounded to **0.50 m**; worth confirming with
