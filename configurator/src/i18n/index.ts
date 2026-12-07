@@ -48,6 +48,20 @@ const STRINGS = {
   viewTop: { de: 'Oben', en: 'Top' },
   viewInside: { de: 'Innen', en: 'Inside' },
 
+  // What opens, and the control that opens all of it at once. The label
+  // keys match parts.openings() in Blender, which is what keeps a hinge
+  // added there from arriving here nameless.
+  openAll: { de: 'Alles öffnen', en: 'Open all' },
+  closeAll: { de: 'Alles schließen', en: 'Close all' },
+  openHint: {
+    de: 'Tür, Klappen und Nestdeckel lassen sich anklicken',
+    en: 'The door, the hatches and the nest lid can be clicked',
+  },
+  door: { de: 'Tür', en: 'Door' },
+  eggHatch: { de: 'Eierklappe', en: 'Egg hatch' },
+  popHole: { de: 'Ausstiegsklappe', en: 'Pop hole' },
+  nestLid: { de: 'Nestdeckel', en: 'Nest lid' },
+
   hens: { de: 'Hühner (Freiland / Bio)', en: 'Hens (free range / organic)' },
   area: { de: 'Innenfläche', en: 'Inside area' },
   footprint: { de: 'Stellfläche', en: 'Footprint' },

@@ -148,10 +148,12 @@
       "price": null,
       "confirmed": false,
       "parts": [
-        "pop_hole_auto"
+        "pop_hole_auto",
+        "pop_hole_auto_leaf"
       ],
       "replaces": [
-        "pop_hole"
+        "pop_hole",
+        "pop_hole_leaf"
       ],
       "visible": true,
       "includedIn": [
@@ -171,10 +173,12 @@
       "price": null,
       "confirmed": false,
       "parts": [
-        "door_large"
+        "door_large",
+        "door_large_leaf"
       ],
       "replaces": [
-        "door"
+        "door",
+        "door_leaf"
       ],
       "visible": true
     },

@@ -9,12 +9,14 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { optionById } from './logic/catalogue'
+import { hinges as readHinges, openable } from './logic/openings'
 import { cutaway, resolveParts } from './logic/resolve'
 import { configFromLocation, encodeConfig, loadLocal, saveLocal } from './logic/share'
 import { Scene } from './scene/Scene'
 import { useManifest } from './scene/useKit'
 import { useConfigStore } from './store/useConfigStore'
 import { useLocale, useT } from './i18n'
+import { OpenControls } from './ui/OpenControls'
 import { OptionsPanel } from './ui/OptionsPanel'
 import { Summary } from './ui/Summary'
 import { TopBar } from './ui/TopBar'
@@ -56,6 +58,9 @@ export default function App() {
   const config = useConfigStore((s) => s.config)
   const view = useConfigStore((s) => s.view)
   const hovered = useConfigStore((s) => s.hovered)
+  const open = useConfigStore((s) => s.open)
+  const toggleOpen = useConfigStore((s) => s.toggleOpen)
+  const setPointing = useConfigStore((s) => s.setPointing)
   const manifest = useManifest()
   const [summaryOpen, setSummaryOpen] = useState(false)
 
@@ -88,9 +93,29 @@ export default function App() {
     return optionById(hovered).parts.filter((p) => shown.includes(p))
   }, [hovered, shown])
 
+  // Which hinges exist comes from the kit, not from this file - see
+  // logic/openings.ts. Which of them are on the coop depends on the
+  // configuration: the large door and the driven pop hole each bring their
+  // own leaf and take the standard one away.
+  const hinges = useMemo(() => readHinges(manifest), [manifest])
+  const leaves = useMemo(() => openable(shown, hinges), [shown, hinges])
+  // A leaf left open by an option that has since been swapped away must not
+  // keep its place in the list, or "all open" could never be reached.
+  const swung = useMemo(() => open.filter((p) => leaves.includes(p)), [open, leaves])
+
   return (
     <main className="relative h-dvh w-screen overflow-hidden bg-neutral-200">
-      <Scene parts={shown} lift={lift} highlight={highlight} ghost={ghost} view={view} />
+      <Scene
+        parts={shown}
+        lift={lift}
+        highlight={highlight}
+        ghost={ghost}
+        view={view}
+        hinges={hinges}
+        open={swung}
+        onToggleOpen={toggleOpen}
+        onPoint={setPointing}
+      />
 
       {!manifest && (
         <p className="pointer-events-none absolute inset-x-0 top-1/2 text-center text-sm text-neutral-600">
@@ -109,7 +134,8 @@ export default function App() {
 
       {/* Centred on the scene, not the window: the right rail takes 19.5rem
           on a desktop, and centring on the window hides these behind it. */}
-      <div className="pointer-events-none absolute bottom-[47dvh] left-1/2 -translate-x-1/2 md:bottom-4 md:left-[calc(50%-9.75rem)]">
+      <div className="pointer-events-none absolute bottom-[47dvh] left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 md:bottom-4 md:left-[calc(50%-9.75rem)]">
+        <OpenControls openable={leaves} hinges={hinges} />
         <ViewButtons />
       </div>
 

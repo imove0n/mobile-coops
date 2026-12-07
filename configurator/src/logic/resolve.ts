@@ -14,15 +14,23 @@ import type { Config, OptionId, PackId } from './types'
 export const BASE_PARTS = [
   'shell',
   'roof',
+  // Each opening is TWO parts: a surround bolted to the wall and a leaf that
+  // swings on it. Split in Blender so the configurator can open them - see
+  // logic/openings.ts. A surround with no leaf is a hole, so the pair is
+  // always added and removed together.
   'door',
+  'door_leaf',
   'egg_hatch',
+  'egg_hatch_leaf',
   'windows',
   'pop_hole',
+  'pop_hole_leaf',
   'chassis',
   'skids',
   // The fittings. All four are labelled on the product's own CAD cutaway,
   // so they are standard equipment, not options.
   'nest',
+  'nest_lid',
   'nest_lever',
   'kotrost',
   'perches',
@@ -65,11 +73,16 @@ const CUTAWAY_HIDE = ['roof', 'solar']
 const CUTAWAY_GHOST = [
   'shell',
   'door',
+  'door_leaf',
   'door_large',
+  'door_large_leaf',
   'egg_hatch',
+  'egg_hatch_leaf',
   'windows',
   'pop_hole',
+  'pop_hole_leaf',
   'pop_hole_auto',
+  'pop_hole_auto_leaf',
   'skirt',
 ]
 

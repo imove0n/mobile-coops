@@ -4,18 +4,24 @@
     "chassis",
     "door",
     "door_large",
+    "door_large_leaf",
+    "door_leaf",
     "drawbar",
     "drawbar_stowed",
     "egg_hatch",
+    "egg_hatch_leaf",
     "feeder",
     "kotrost",
     "light",
     "nest",
     "nest_lever",
+    "nest_lid",
     "nest_slider",
     "perches",
     "pop_hole",
     "pop_hole_auto",
+    "pop_hole_auto_leaf",
+    "pop_hole_leaf",
     "power",
     "roof",
     "shell",
@@ -30,12 +36,16 @@
     "shell",
     "roof",
     "door",
+    "door_leaf",
     "egg_hatch",
+    "egg_hatch_leaf",
     "windows",
     "pop_hole",
+    "pop_hole_leaf",
     "chassis",
     "skids",
     "nest",
+    "nest_lid",
     "nest_lever",
     "kotrost",
     "perches",
@@ -43,6 +53,104 @@
     "water_tank"
   ],
   "lift": 0.17,
+  "openings": [
+    {
+      "part": "door_leaf",
+      "host": "door",
+      "label": "door",
+      "pivot": [
+        0.88,
+        1.225,
+        1.19
+      ],
+      "axis": [
+        0.0,
+        1.0,
+        -0.0
+      ],
+      "angle": 1.75
+    },
+    {
+      "part": "door_large_leaf",
+      "host": "door_large",
+      "label": "door",
+      "pivot": [
+        1.11,
+        1.225,
+        1.19
+      ],
+      "axis": [
+        0.0,
+        1.0,
+        -0.0
+      ],
+      "angle": 1.75
+    },
+    {
+      "part": "egg_hatch_leaf",
+      "host": "egg_hatch",
+      "label": "eggHatch",
+      "pivot": [
+        -0.55,
+        1.54,
+        1.18
+      ],
+      "axis": [
+        1.0,
+        0.0,
+        -0.0
+      ],
+      "angle": -1.15
+    },
+    {
+      "part": "pop_hole_leaf",
+      "host": "pop_hole",
+      "label": "popHole",
+      "pivot": [
+        1.23,
+        0.808,
+        -0.37
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "angle": -1.2
+    },
+    {
+      "part": "pop_hole_auto_leaf",
+      "host": "pop_hole_auto",
+      "label": "popHole",
+      "pivot": [
+        1.23,
+        0.808,
+        -0.37
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "angle": -1.2
+    },
+    {
+      "part": "nest_lid",
+      "host": "nest",
+      "label": "nestLid",
+      "pivot": [
+        -0.6,
+        1.794,
+        0.794
+      ],
+      "axis": [
+        0.0,
+        -0.28387,
+        -0.95886
+      ],
+      "angle": -1.25
+    }
+  ],
   "body": {
     "x": 2.4,
     "y": 2.3
@@ -56,5 +164,5 @@
     "back": 1.72
   },
   "drawbarReach": 1.42,
-  "kitBytes": 86188
+  "kitBytes": 105732
 }

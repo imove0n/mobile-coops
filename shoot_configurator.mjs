@@ -65,10 +65,29 @@ await shot('07-inside')
 await page.click('[data-testid="running-choice"] [data-value="skids"]')
 await shot('08-inside-skids')
 
+// Everything that opens, open - the whole point of the split in parts.py.
 await page.click('[data-testid="view-presets"] [data-value="iso"]')
+await page.click('[data-testid="open-all"]')
+// Long enough for the slowest leaf to finish its swing.
+await page.waitForTimeout(1400)
+await shot('09-open')
+
+await page.click('[data-testid="running-choice"] [data-value="wheels"]')
+await page.click('[data-testid="view-presets"] [data-value="side"]')
+await shot('10-open-side')
+
+await page.click('[data-testid="view-presets"] [data-value="inside"]')
+await shot('11-open-inside')
+
+// And shut again: a leaf that cannot come back is a one-way trick.
+await page.click('[data-testid="view-presets"] [data-value="iso"]')
+await page.click('[data-testid="open-all"]')
+await page.waitForTimeout(1400)
+await shot('12-closed-again')
+
 await page.click('[data-testid="open-summary"]')
 await page.waitForSelector('[data-testid="summary"]')
-await shot('09-summary')
+await shot('13-summary')
 
 console.log('\nURL:', page.url())
 console.log('console errors:', errors.length ? errors : 'none')

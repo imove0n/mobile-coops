@@ -17,6 +17,17 @@ interface State {
   view: ViewPreset
   /** Which option the pointer is over, so the scene can highlight its part. */
   hovered: OptionId | null
+  /**
+   * Leaves currently swung open, by part name.
+   *
+   * Deliberately NOT in `config`: whether the door happens to be open is a
+   * way of LOOKING at the coop, like the camera preset. In the config it
+   * would ride along in the shared link and the saved copy, so sending a
+   * colleague a quote would also send them an open door.
+   */
+  open: string[]
+  /** The part under the pointer in the 3D view, for the caption. */
+  pointing: string | null
 
   setPack: (pack: PackId) => void
   setRunning: (running: RunningId) => void
@@ -24,6 +35,9 @@ interface State {
   setConfig: (config: Config) => void
   setView: (view: ViewPreset) => void
   setHovered: (id: OptionId | null) => void
+  toggleOpen: (leaf: string) => void
+  setOpen: (leaves: readonly string[]) => void
+  setPointing: (part: string | null) => void
   reset: () => void
 }
 
@@ -31,6 +45,8 @@ export const useConfigStore = create<State>((set) => ({
   config: DEFAULT_CONFIG,
   view: 'iso',
   hovered: null,
+  open: [],
+  pointing: null,
 
   setPack: (pack) =>
     set((s) => {
@@ -68,5 +84,15 @@ export const useConfigStore = create<State>((set) => ({
   setConfig: (config) => set({ config }),
   setView: (view) => set({ view }),
   setHovered: (hovered) => set({ hovered }),
-  reset: () => set({ config: DEFAULT_CONFIG }),
+
+  toggleOpen: (leaf) =>
+    set((s) => ({
+      open: s.open.includes(leaf) ? s.open.filter((p) => p !== leaf) : [...s.open, leaf],
+    })),
+  setOpen: (leaves) => set({ open: [...leaves] }),
+  setPointing: (pointing) => set({ pointing }),
+
+  // Leaves swing shut too: a Reset that left the door hanging open would
+  // not look like a reset.
+  reset: () => set({ config: DEFAULT_CONFIG, open: [] }),
 }))

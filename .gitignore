@@ -11,9 +11,17 @@ dist/
 # the .blend. Anybody who only wants to run the configurator needs them.
 
 # --------------------------------------------------- regenerable output --
-shots/            # shoot_configurator.mjs writes these
+# NOTE: a pattern line may not carry a trailing comment. git takes the whole
+# line as the pattern, so "shots/   # written by shoot_configurator.mjs"
+# matches a directory with that name and spaces in it - which is to say
+# nothing at all. That mistake put nine screenshots and a .blend1 into the
+# first commit. Comments go on their own line.
+
+# written by shoot_configurator.mjs
+shots/
 renders/
-*.blend1          # Blender's own rolling backup of the .blend
+# Blender's own rolling backup of the .blend
+*.blend1
 
 # ------------------------------------------------- scraped reference --
 # reference/ is ~275 MB and 793 of them are product photographs, CAD

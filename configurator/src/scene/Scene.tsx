@@ -17,6 +17,7 @@ import { PMREMGenerator, Vector3 } from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { Coop } from './Coop'
 import { useKit } from './useKit'
+import type { Hinges } from '../logic/openings'
 import type { ViewPreset } from '../store/useConfigStore'
 
 /** Where the camera sits for each preset, in metres. */
@@ -118,30 +119,30 @@ function Ground() {
  * Nothing renders until the kit has loaded, and Suspense needs something
  * to suspend on. useKit does the suspending; this just gives it a home.
  */
-function Loaded(props: {
-  parts: readonly string[]
-  lift: number
-  highlight: readonly string[]
-  ghost: readonly string[]
-}) {
+function Loaded(props: CoopProps) {
   useKit()
   return <Coop {...props} />
 }
 
-interface Props {
+type CoopProps = {
   parts: readonly string[]
   lift: number
   highlight: readonly string[]
   ghost: readonly string[]
-  view: ViewPreset
+  hinges: Hinges
+  open: readonly string[]
+  onToggleOpen: (leaf: string) => void
+  onPoint: (part: string | null) => void
 }
+
+type Props = CoopProps & { view: ViewPreset }
 
 /** Half the drawbar's reach: the deployed hitch pulls the centre this way. */
 const DRAWBAR_SHIFT = 0.7
 
-export function Scene({ parts, lift, highlight, ghost, view }: Props) {
+export function Scene({ view, ...coop }: Props) {
   const controls = useRef<OrbitControlsImpl | null>(null)
-  const targetX = parts.includes('drawbar') ? DRAWBAR_SHIFT : 0
+  const targetX = coop.parts.includes('drawbar') ? DRAWBAR_SHIFT : 0
 
   return (
     <Canvas
@@ -176,7 +177,7 @@ export function Scene({ parts, lift, highlight, ghost, view }: Props) {
       <Ground />
 
       <Suspense fallback={null}>
-        <Loaded parts={parts} lift={lift} highlight={highlight} ghost={ghost} />
+        <Loaded {...coop} />
       </Suspense>
 
       <CameraRig view={view} targetX={targetX} controls={controls} />

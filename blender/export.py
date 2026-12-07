@@ -79,6 +79,17 @@ def _export(filepath, draco):
     return os.path.getsize(filepath)
 
 
+def _three(p):
+    """Blender (x, y, z) to three.js, exactly as export_yup=True writes it.
+
+    A quarter turn about X: -Y becomes +Z. It is a proper rotation, so a
+    hinge AXIS converts the same way a point does and the rotation sense
+    comes through unchanged - which is why parts.openings() can state its
+    angles in plain Blender terms.
+    """
+    return [round(p[0], 5), round(p[2], 5), round(-p[1], 5)]
+
+
 def export_kit(out_dir, draco=True):
     """Every part into one GLB, plus the manifest the app reads."""
     os.makedirs(out_dir, exist_ok=True)
@@ -108,6 +119,8 @@ def export_kit(out_dir, draco=True):
         'parts': [o.name for o in objects],
         'base': list(parts_mod.BASE),
         'lift': parts_mod.LIFT,
+        'openings': [dict(o, pivot=_three(o['pivot']), axis=_three(o['axis']))
+                     for o in parts_mod.openings()],
         'body': {'x': parts_mod.BODY_X, 'y': parts_mod.BODY_Y},
         'footprint': {'x': parts_mod.SKID_LEN, 'y': parts_mod.FRAME_Y},
         'clear': {'front': parts_mod.CLEAR_FRONT, 'back': parts_mod.CLEAR_BACK},

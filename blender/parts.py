@@ -70,7 +70,18 @@ WIN_W, WIN_H, WIN_Z, WIN_Y = 1.37, 0.58, 1.32, -0.15
 # The Ausstiegsklappe sits further forward than an earlier pass had it, and
 # its sill is on the floor: 34-...-ausstiegsklappe.jpg looks straight through
 # the opening at the floor and the red bell drinker standing on it.
-POP_W, POP_H, POP_Y = 0.35, 0.40, 0.37
+#
+# The height is off 08-Q40--Tuer.jpg, which is this flap standing open: the
+# opening is plainly taller than it is wide, not the near-square an earlier
+# pass had. No figure is published, so it is read against the known 0.35
+# width and rounded.
+POP_W, POP_H, POP_Y = 0.35, 0.50, 0.37
+
+# How far the white inner skin stands off the panel it lines. The walls are
+# green outside and WHITE RIBBED INSIDE (17-Q40-grosse-Tuer.jpg, and the spec
+# says so in as many words) - and once a door can be opened, the lining is
+# what you look at through the hole, so it has to be cut like the panel.
+LINING_T = 0.008
 
 # Running gear. The wheels lower to lift the runners clear, so choosing them
 # raises the whole coop; the app reads LIFT out of the manifest.
@@ -147,6 +158,14 @@ def M():
         'grid': mat('kotrost', (0.38, 0.40, 0.38), rough=0.70),
         'tank': mat('water_tank', (0.030, 0.120, 0.380), rough=0.35),
         'red': mat('drinker_red', (0.420, 0.030, 0.020), rough=0.45),
+        # 07-Q40-Eierklappe.jpg is a close-up of the roll-away tray, and the
+        # two things filling it were both missing: the tray is matted with
+        # dark artificial grass, and a slitted green PVC curtain hangs over
+        # the entrance so the nest is dark.
+        # Dark, but not black: at 0.03 the matting read as a hole in the
+        # tray rather than as a surface lying on it.
+        'turf': mat('nest_turf', (0.055, 0.058, 0.050), rough=0.95),
+        'curtain': mat('nest_curtain', (0.075, 0.115, 0.040), rough=0.55),
     }
 
 
@@ -303,10 +322,17 @@ def rib_section(length, seam=True):
     return pts
 
 
-def wall(name, origin, along, outward, length, z_bot, z0, z1, material):
+def wall(name, origin, along, outward, length, z_bot, z0, z1, material, thick=None):
+    """A ribbed panel: `thick` deep in the `outward` direction, ribs outward.
+
+    The inner linings are the same shape as the panels they face, just
+    thinner and turned round, so they share this rather than being flat
+    slabs - the inside of a real one is ribbed too.
+    """
     ax, ay = along
     ox, oy = outward
-    loop = [(u, PANEL_T + v) for u, v in rib_section(length)] + [(length, 0.0), (0.0, 0.0)]
+    t = PANEL_T if thick is None else thick
+    loop = [(u, t + v) for u, v in rib_section(length)] + [(length, 0.0), (0.0, 0.0)]
     verts, n = [], len(loop)
     for top in (False, True):
         for u, v in loop:
@@ -360,19 +386,48 @@ def part_shell(m):
     w_left = wall('wall_left', (-hx + PANEL_T, -hy), (0, 1), (-1, 0), BODY_Y, wz, zf, zb, m['green'])
     w_right = wall('wall_right', (hx - PANEL_T, hy), (0, -1), (1, 0), BODY_Y, wz, zb, zf, m['green'])
 
+    # The inner skin. Same panels turned round: ribbed, WHITE, standing off
+    # the green by LINING_T. The handedness (along x outward) is kept the
+    # same as the panel each one faces, or the normals come out inverted and
+    # the lining reads as a hole.
+    ix, iy = hx - PANEL_T, hy - PANEL_T
+    lw = BODY_X - 2 * PANEL_T
+    l_front = wall('lin_front', (ix, -hy + PANEL_T), (-1, 0), (0, 1), lw, FLOOR_Z, zf, zf,
+                   m['white'], thick=LINING_T)
+    l_back = wall('lin_back', (-ix, hy - PANEL_T), (1, 0), (0, -1), lw, FLOOR_Z, zb, zb,
+                  m['white'], thick=LINING_T)
+    l_left = wall('lin_left', (-hx + PANEL_T, iy), (0, -1), (1, 0), BODY_Y - 2 * PANEL_T,
+                  FLOOR_Z, zb, zf, m['white'], thick=LINING_T)
+    l_right = wall('lin_right', (hx - PANEL_T, -iy), (0, 1), (-1, 0), BODY_Y - 2 * PANEL_T,
+                   FLOOR_Z, zf, zb, m['white'], thick=LINING_T)
+
+    # Every opening is cut through the panel AND its lining. Missing the
+    # lining used to be invisible, because nothing opened; now the door
+    # swings and an uncut lining would be a blank wall behind it.
+    def pierce(targets, size, centre):
+        for i, w in enumerate(targets):
+            cut(w, box('c%d' % i, size, centre))
+
     # The widest door variant is cut, so either leaf drops into the hole.
-    cut(w_front, box('c_door', (DOOR_LARGE_W, 0.4, DOOR_H), (DOOR_X, -hy, FLOOR_Z + DOOR_H / 2)))
-    cut(w_front, box('c_hatch', (HATCH_W, 0.4, HATCH_H), (HATCH_X, -hy, FLOOR_Z + HATCH_Z)))
-    for w, sx in ((w_left, -1), (w_right, 1)):
-        cut(w, box('c_win', (0.4, WIN_W, WIN_H), (sx * hx, WIN_Y, FLOOR_Z + WIN_Z)))
-    cut(w_right, box('c_pop', (0.4, POP_W, POP_H), (hx, POP_Y, FLOOR_Z + POP_H / 2)))
-    out += [w_front, w_back, w_left, w_right]
+    pierce((w_front, l_front), (DOOR_LARGE_W, 0.4, DOOR_H), (DOOR_X, -hy, FLOOR_Z + DOOR_H / 2))
+    pierce((w_front, l_front), (HATCH_W, 0.4, HATCH_H), (HATCH_X, -hy, FLOOR_Z + HATCH_Z))
+    for w, l, sx in ((w_left, l_left, -1), (w_right, l_right, 1)):
+        pierce((w, l), (0.4, WIN_W, WIN_H), (sx * hx, WIN_Y, FLOOR_Z + WIN_Z))
+    pierce((w_right, l_right), (0.4, POP_W, POP_H), (hx, POP_Y, FLOOR_Z + POP_H / 2))
+    out += [w_front, w_back, w_left, w_right, l_front, l_back, l_left, l_right]
 
     out.append(box('floor', (BODY_X, BODY_Y, FLOOR_T), (0, 0, FLOOR_Z - FLOOR_T / 2), m['ply']))
-    out.append(box('lining_front', (BODY_X - 2 * PANEL_T, 0.004, zf - FLOOR_Z),
-                   (0, -hy + PANEL_T + 0.002, (FLOOR_Z + zf) / 2), m['white']))
-    out.append(box('lining_back', (BODY_X - 2 * PANEL_T, 0.004, zb - FLOOR_Z),
-                   (0, hy - PANEL_T - 0.002, (FLOOR_Z + zb) / 2), m['white']))
+
+    # The ceiling. The roof is a sandwich panel like the walls, so its inner
+    # skin is white too - and through an open door you look straight along
+    # it. Without this the top of the doorway is a black band.
+    cz0, cz1 = roof_u(-iy) - 0.001, roof_u(iy) - 0.001
+    cv = [(-ix, -iy, cz0 - LINING_T), (ix, -iy, cz0 - LINING_T),
+          (ix, iy, cz1 - LINING_T), (-ix, iy, cz1 - LINING_T),
+          (-ix, -iy, cz0), (ix, -iy, cz0), (ix, iy, cz1), (-ix, iy, cz1)]
+    out.append(mesh_obj('ceiling', cv,
+                        [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4),
+                         (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], m['white']))
 
     for sx in (-1, 1):
         for sy in (-1, 1):
@@ -429,28 +484,85 @@ def part_roof(m):
     return join_part('roof', out)
 
 
+def reveal(name, w, h, centre, axis, material, depth, t=0.010):
+    """Lining round the inside of a cut opening.
+
+    Nothing needed one while nothing opened: a shut door hid the raw edge of
+    the boolean. Open it and you are looking straight at that edge, so each
+    opening gets a jamb, a head and a sill, as the photographs show.
+    """
+    cx, cy, cz = centre
+    out = []
+    if axis == 'y':
+        for sx in (-1, 1):
+            out.append(box('%s_x%d' % (name, sx), (t, depth, h + 2 * t),
+                           (cx + sx * (w / 2 + t / 2), cy, cz), material))
+        for sz in (-1, 1):
+            out.append(box('%s_z%d' % (name, sz), (w, depth, t),
+                           (cx, cy, cz + sz * (h / 2 + t / 2)), material))
+    else:
+        for sy in (-1, 1):
+            out.append(box('%s_y%d' % (name, sy), (depth, t, h + 2 * t),
+                           (cx, cy + sy * (w / 2 + t / 2), cz), material))
+        for sz in (-1, 1):
+            out.append(box('%s_z%d' % (name, sz), (depth, w, t),
+                           (cx, cy, cz + sz * (h / 2 + t / 2)), material))
+    return out
+
+
 def _door(m, name, width):
+    """The door, as TWO parts: a fixed surround and a leaf that swings.
+
+    Split because the configurator opens it. Everything that turns on the
+    hinge goes in `<name>_leaf`; everything bolted to the wall stays in
+    `<name>`. The axis the two share is in OPENINGS, at the foot of the
+    file, so the app is never guessing where the hinge is.
+    """
     hy = BODY_Y / 2
     z = FLOOR_Z + DOOR_H / 2
     dw, dh, dz = DOOR_WIN
-    out = [box('leaf', (width - 0.01, 0.045, DOOR_H - 0.01), (DOOR_X, -hy - 0.012, z), m['green'])]
-    out += frame('dframe', width, DOOR_H, (DOOR_X, -hy - 0.012, z), 'y', m['zinc'])
-    out.append(box('glass', (dw, 0.006, dh), (DOOR_X, -hy - 0.030, FLOOR_Z + dz), m['glass']))
-    out += frame('dwin', dw, dh, (DOOR_X, -hy - 0.034, FLOOR_Z + dz), 'y', m['zinc'], t=0.025, d=0.020)
+    x0, x1 = DOOR_X - width / 2, DOOR_X + width / 2
+    rd = PANEL_T + LINING_T
+
+    leaf = [box('leaf', (width - 0.01, 0.045, DOOR_H - 0.01), (DOOR_X, -hy - 0.012, z), m['green'])]
+    leaf += frame('dframe', width, DOOR_H, (DOOR_X, -hy - 0.012, z), 'y', m['zinc'])
+    leaf.append(box('glass', (dw, 0.006, dh), (DOOR_X, -hy - 0.030, FLOOR_Z + dz), m['glass']))
+    leaf += frame('dwin', dw, dh, (DOOR_X, -hy - 0.034, FLOOR_Z + dz), 'y', m['zinc'], t=0.025, d=0.020)
+    # White inside, like the panel it is cut from - and now something you
+    # actually see, because the leaf turns its back to you when it opens.
+    leaf.append(box('leaf_lining', (width - 0.03, 0.006, DOOR_H - 0.03),
+                    (DOOR_X, -hy + 0.013, z), m['white']))
+    # A green lever EACH side of the brass lock case, as in 17-Q40-grosse-
+    # Tuer.jpg. The inner one only ever shows on an open door.
+    for sy, dy in ((-1, -0.075), (1, 0.024)):
+        leaf.append(box('handle_%d' % sy, (0.030, 0.030, 0.26),
+                        (x0 + 0.10, -hy + dy, FLOOR_Z + 1.02), m['handle']))
+    leaf.append(box('lock', (0.055, 0.045, 0.16),
+                    (x0 + 0.10, -hy - 0.040, FLOOR_Z + 1.02), m['zinc']))
+
+    fixed = []
     for k in (-1, 0, 1):
-        out.append(box('hinge_%d' % (k + 1), (0.05, 0.05, 0.10),
-                       (DOOR_X + width / 2 + 0.01, -hy - 0.03, z + k * 0.72), m['zinc']))
-    out.append(box('handle', (0.030, 0.030, 0.26),
-                   (DOOR_X - width / 2 + 0.10, -hy - 0.075, FLOOR_Z + 1.02), m['handle']))
-    out.append(box('lock', (0.055, 0.045, 0.16),
-                   (DOOR_X - width / 2 + 0.10, -hy - 0.040, FLOOR_Z + 1.02), m['zinc']))
-    # The shell is cut to the LARGE door, so a standard leaf needs the
-    # leftover slot filled or you see daylight beside it.
+        fixed.append(box('hinge_%d' % (k + 1), (0.05, 0.05, 0.10),
+                         (x1 + 0.01, -hy - 0.03, z + k * 0.72), m['zinc']))
+    # The shell is cut to the LARGE door, so a standard leaf leaves a slot
+    # EACH SIDE of it. One infill used to be enough only because the inner
+    # lining was an uncut slab and quietly plugged the other side; now that
+    # the lining is cut too, an unfilled slot is daylight.
     if width < DOOR_LARGE_W:
-        gap = DOOR_LARGE_W - width
-        out.append(box('infill', (gap, PANEL_T, DOOR_H + 0.02),
-                       (DOOR_X - width / 2 - gap / 2, -hy + PANEL_T / 2, z), m['green']))
-    return join_part(name, out)
+        gap = (DOOR_LARGE_W - width) / 2
+        for sx in (-1, 1):
+            cx = DOOR_X + sx * (width / 2 + gap / 2)
+            fixed.append(box('infill_%d' % sx, (gap, PANEL_T, DOOR_H + 0.02),
+                             (cx, -hy + PANEL_T / 2, z), m['green']))
+            fixed.append(box('infill_lin_%d' % sx, (gap, LINING_T, DOOR_H + 0.02),
+                             (cx, -hy + PANEL_T + LINING_T / 2, z), m['white']))
+    fixed += reveal('rev', width, DOOR_H, (DOOR_X, -hy + rd / 2, z), 'y', m['zinc'], rd)
+    # The threshold runs a little further into the room than the rest of the
+    # reveal: it is a galvanised sill you step over, not just an edge.
+    fixed.append(box('sill', (width + 0.02, rd + 0.055, 0.012),
+                     (DOOR_X, -hy + (rd + 0.055) / 2, FLOOR_Z + 0.006), m['zinc']))
+    return {name: join_part(name, fixed),
+            name + '_leaf': join_part(name + '_leaf', leaf)}
 
 
 def part_door(m):
@@ -462,15 +574,24 @@ def part_door_large(m):
 
 
 def part_egg_hatch(m):
+    """Top-hinged, so it lifts like an awning and the trough is under it."""
     hy = BODY_Y / 2
     z = FLOOR_Z + HATCH_Z
-    out = [box('leaf', (HATCH_W - 0.01, 0.040, HATCH_H - 0.01), (HATCH_X, -hy - 0.012, z), m['green'])]
-    out += frame('hframe', HATCH_W, HATCH_H, (HATCH_X, -hy - 0.012, z), 'y', m['zinc'], t=0.030, d=0.026)
-    out.append(box('bar', (HATCH_W - 0.14, 0.022, 0.022), (HATCH_X, -hy - 0.052, z), m['zinc']))
+    rd = PANEL_T + LINING_T
+    leaf = [box('leaf', (HATCH_W - 0.01, 0.040, HATCH_H - 0.01), (HATCH_X, -hy - 0.012, z), m['green'])]
+    leaf += frame('hframe', HATCH_W, HATCH_H, (HATCH_X, -hy - 0.012, z), 'y', m['zinc'], t=0.030, d=0.026)
+    leaf.append(box('bar', (HATCH_W - 0.14, 0.022, 0.022), (HATCH_X, -hy - 0.052, z), m['zinc']))
     for sx in (-1, 1):
-        out.append(box('arm_%d' % sx, (0.020, 0.044, 0.020),
-                       (HATCH_X + sx * (HATCH_W / 2 - 0.08), -hy - 0.033, z), m['zinc']))
-    return join_part('egg_hatch', out)
+        leaf.append(box('arm_%d' % sx, (0.020, 0.044, 0.020),
+                        (HATCH_X + sx * (HATCH_W / 2 - 0.08), -hy - 0.033, z), m['zinc']))
+
+    fixed = reveal('hrev', HATCH_W, HATCH_H, (HATCH_X, -hy + rd / 2, z), 'y', m['zinc'], rd)
+    for sx in (-1, 1):
+        fixed.append(box('hinge_%d' % sx, (0.055, 0.045, 0.028),
+                         (HATCH_X + sx * (HATCH_W / 2 - 0.11), -hy - 0.022,
+                          z + HATCH_H / 2 + 0.030), m['zinc']))
+    return {'egg_hatch': join_part('egg_hatch', fixed),
+            'egg_hatch_leaf': join_part('egg_hatch_leaf', leaf)}
 
 
 def part_windows(m):
@@ -481,38 +602,65 @@ def part_windows(m):
         x = sx * hx
         out += frame('win_%s' % side, WIN_W, WIN_H, (x + sx * 0.012, WIN_Y, FLOOR_Z + WIN_Z),
                      'x', m['zinc'], t=0.040, d=0.040)
-        out.append(box('win_%s_recess' % side, (0.010, WIN_W, WIN_H),
-                       (x - sx * 0.02, WIN_Y, FLOOR_Z + WIN_Z), m['dark']))
+        # No dark pane behind the mesh any more. It was there to give the
+        # mesh something to read against while the inner lining was an uncut
+        # slab that hid it; with the lining cut it is a black slab you see
+        # from inside, and a real window is simply a hole you look through.
+        out += reveal('win_%s_rev' % side, WIN_W, WIN_H,
+                      (x - sx * (PANEL_T + LINING_T) / 2, WIN_Y, FLOOR_Z + WIN_Z),
+                      'x', m['zinc'], PANEL_T + LINING_T)
         out += grid_mesh('win_%s_mesh' % side, WIN_W / 2 - 0.01, WIN_H,
                          (x + sx * 0.012, WIN_Y - WIN_W / 4, FLOOR_Z + WIN_Z), m['zinc'])
-        out.append(box('win_%s_slider' % side, (0.022, WIN_W / 2 - 0.01, WIN_H - 0.02),
-                       (x + sx * 0.018, WIN_Y + WIN_W / 4, FLOOR_Z + WIN_Z), m['white']))
+        sw = WIN_W / 2 - 0.01
+        sy = WIN_Y + WIN_W / 4
+        out.append(box('win_%s_slider' % side, (0.022, sw, WIN_H - 0.02),
+                       (x + sx * 0.018, sy, FLOOR_Z + WIN_Z), m['white']))
+        # The slid-across half is a piece of the same ribbed panel, and in
+        # every exterior photograph it reads as a band of vertical stripes
+        # beside the mesh - 13-Q40-Deichsel.jpg most clearly. A flat slab
+        # was the one thing on this wall that looked drawn rather than made.
+        n = max(2, int(round(sw / RIB_PITCH)))
+        for i in range(n):
+            out.append(box('win_%s_rib%d' % (side, i), (0.006, RIB_W, WIN_H - 0.04),
+                           (x + sx * 0.031, sy - sw / 2 + sw * (i + 0.5) / n,
+                            FLOOR_Z + WIN_Z), m['white']))
     return join_part('windows', out)
 
 
 def _pop(m, name, auto):
+    """The Ausstiegsklappe, in two parts, hinged at the head.
+
+    08-Q40--Tuer.jpg is this flap standing open and settles its shape: a
+    white panel on a galvanised backing plate noticeably WIDER than the hole,
+    swinging up and out on a hinge at the top. The dark slab that used to sit
+    in the opening is gone - it was there to suggest depth behind a flap that
+    could not open, and now that one can, it would only block the view in.
+    """
     hx = BODY_X / 2
     z = FLOOR_Z + POP_H / 2
-    out = [box('recess', (0.012, POP_W, POP_H), (hx - 0.02, POP_Y, z), m['dark'])]
-    out += frame('pframe', POP_W, POP_H, (hx + 0.012, POP_Y, z), 'x', m['zinc'], t=0.030, d=0.030)
-    # White-faced: the flap is a piece of the same sandwich panel, and it is
-    # its white inner skin that shows outwards when it is shut.
-    out.append(box('flap', (0.025, POP_W - 0.02, POP_H - 0.02), (hx + 0.030, POP_Y, z), m['white']))
-    out.append(box('flap_edge', (0.012, POP_W, POP_H), (hx + 0.018, POP_Y, z), m['zinc']))
-    out.append(box('hinge', (0.030, 0.10, 0.055),
-                   (hx + 0.030, POP_Y, z + POP_H / 2 + 0.045), m['zinc']))
+    rd = PANEL_T + LINING_T
+    ow, oh = POP_W + 0.085, POP_H + 0.085
+
+    leaf = [box('flap_edge', (0.014, ow, oh), (hx + 0.019, POP_Y, z), m['zinc']),
+            box('flap', (0.026, ow - 0.070, oh - 0.070), (hx + 0.036, POP_Y, z), m['white'])]
+
+    fixed = frame('pframe', POP_W, POP_H, (hx + 0.012, POP_Y, z), 'x', m['zinc'], t=0.030, d=0.030)
+    fixed += reveal('prev', POP_W, POP_H, (hx - rd / 2, POP_Y, z), 'x', m['zinc'], rd)
+    fixed.append(box('hinge', (0.030, 0.10, 0.045),
+                     (hx + 0.030, POP_Y, z + POP_H / 2 + 0.058), m['zinc']))
     # Jambs running down to the base rail, as in the close-up.
     for sy in (-1, 1):
-        out.append(box('jamb_%d' % sy, (0.016, 0.030, POP_H / 2 + 0.16),
-                       (hx + 0.016, POP_Y + sy * (POP_W / 2 + 0.015),
-                        z - POP_H / 4 - 0.08), m['zinc']))
+        fixed.append(box('jamb_%d' % sy, (0.016, 0.030, POP_H / 2 + 0.16),
+                         (hx + 0.016, POP_Y + sy * (POP_W / 2 + 0.015),
+                          z - POP_H / 4 - 0.08), m['zinc']))
     if auto:
         # 24 V drive sits above the opening, with the lift cord down to it.
-        out.append(box('drive', (0.090, 0.150, 0.130),
-                       (hx + 0.055, POP_Y, FLOOR_Z + POP_H + 0.17), m['white']))
-        out.append(box('cord', (0.008, 0.008, 0.17),
-                       (hx + 0.042, POP_Y, FLOOR_Z + POP_H + 0.02), m['zinc']))
-    return join_part(name, out)
+        fixed.append(box('drive', (0.090, 0.150, 0.130),
+                         (hx + 0.055, POP_Y, FLOOR_Z + POP_H + 0.21), m['white']))
+        fixed.append(box('cord', (0.008, 0.008, 0.15),
+                         (hx + 0.042, POP_Y, FLOOR_Z + POP_H + 0.07), m['zinc']))
+    return {name: join_part(name, fixed),
+            name + '_leaf': join_part(name + '_leaf', leaf)}
 
 
 def part_pop_hole(m):
@@ -805,6 +953,11 @@ def part_nest(m):
 
     out.append(bar_between('tray', (xc, yr, F + NEST_TRAY_R), (xc, yw + 0.16, F + NEST_TRAY_W),
                            w, 0.022, m['white']))
+    # The tray is matted with dark artificial grass - it is most of what
+    # 07-Q40-Eierklappe.jpg shows, and a bare white slope read as a chute.
+    out.append(bar_between('tray_turf', (xc, yr, F + NEST_TRAY_R + 0.016),
+                           (xc, yw + 0.16, F + NEST_TRAY_W + 0.016),
+                           w - 0.006, 0.009, m['turf']))
     # The trough, and a lip each side of it so the egg stops where the hand
     # reaching through the hatch will be.
     out.append(box('trough', (w, 0.16, 0.018), (xc, yw + 0.08, F + 0.941), m['white']))
@@ -816,13 +969,24 @@ def part_nest(m):
                        (x - sx * 0.010, (yw + yr) / 2, F + 1.31), m['white']))
     # The room side carries a green band in the drawing; the rest is white.
     out.append(box('front', (w, 0.022, 0.160), (xc, yr, F + 1.08), m['green']))
+    # A slitted green PVC curtain over the entrance, so the nest is dark
+    # enough that a hen will use it. Hangs on the ROOM side: in the photo
+    # the eggs roll away from it, towards the trough on the wall side.
+    cz0, cz1 = F + 1.175, F + 1.415
+    ns = max(2, int(round(w / 0.055)))
+    for i in range(ns):
+        out.append(box('curtain_%d' % i, (w / ns - 0.009, 0.005, cz1 - cz0),
+                       (NEST_X0 + w * (i + 0.5) / ns, yr - 0.014, (cz0 + cz1) / 2),
+                       m['curtain']))
+    out.append(box('curtain_rail', (w, 0.022, 0.018), (xc, yr - 0.014, cz1 + 0.009), m['zinc']))
+
     # "Nest roof half-opens inside for cleaning": two leaves on a centre
-    # hinge, not one slab.
+    # hinge, not one slab - and the door-side one is a part of its own, so
+    # the configurator can actually half-open it.
     leaf = (w - 0.014) / 2
-    for sx in (-1, 1):
-        lx = xc + sx * (leaf + 0.014) / 2
-        out.append(bar_between('lid_x%d' % sx, (lx, yw + 0.012, F + NEST_LID_W),
-                               (lx, yr + 0.060, F + NEST_LID_R), leaf, 0.022, m['white']))
+    out.append(bar_between('lid_x-1', (xc - (leaf + 0.014) / 2, yw + 0.012, F + NEST_LID_W),
+                           (xc - (leaf + 0.014) / 2, yr + 0.060, F + NEST_LID_R),
+                           leaf, 0.022, m['white']))
     out.append(bar_between('hinge', (xc, yw + 0.012, F + NEST_LID_W + 0.014),
                            (xc, yr + 0.060, F + NEST_LID_R + 0.014), 0.030, 0.016, m['zinc']))
 
@@ -836,7 +1000,14 @@ def part_nest(m):
     for i, dy in enumerate((0.08, 0.20)):
         out.append(pole('approach_%d' % i, NEST_X0 + 0.06, NEST_X1 - 0.06,
                         yr + dy, F + 0.90, PERCH_R, m['wood']))
-    return join_part('nest', out)
+
+    lx = xc + (leaf + 0.014) / 2
+    lid = [bar_between('lid_x1', (lx, yw + 0.012, F + NEST_LID_W),
+                       (lx, yr + 0.060, F + NEST_LID_R), leaf, 0.022, m['white']),
+           box('lid_grip', (0.11, 0.022, 0.030), (lx + leaf / 2 - 0.09, yr + 0.040,
+                                                  F + NEST_LID_R + 0.024), m['zinc'])]
+    return {'nest': join_part('nest', out),
+            'nest_lid': join_part('nest_lid', lid)}
 
 
 def part_kotrost(m):
@@ -1032,9 +1203,62 @@ BUILDERS = {
     'feeder': part_feeder,
 }
 
-# What the configurator shows before anything is ticked.
-BASE = ['shell', 'roof', 'door', 'egg_hatch', 'windows', 'pop_hole', 'chassis', 'skids',
-        'nest', 'nest_lever', 'kotrost', 'perches', 'feeder', 'water_tank']
+# What the configurator shows before anything is ticked. The leaves are
+# base parts in their own right: a door with no leaf is a hole.
+BASE = ['shell', 'roof', 'door', 'door_leaf', 'egg_hatch', 'egg_hatch_leaf',
+        'windows', 'pop_hole', 'pop_hole_leaf', 'chassis', 'skids',
+        'nest', 'nest_lid', 'nest_lever', 'kotrost', 'perches', 'feeder',
+        'water_tank']
+
+
+# ----------------------------------------------------------- what opens --
+#
+# Four things on this coop move, and a customer looking at a shut box cannot
+# tell that any of them do. Each entry is the hinge one leaf turns about.
+#
+# They live HERE, beside the geometry, and export.py writes them into the
+# manifest - the same rule as LIFT. A hinge hard-coded in the app would be a
+# second copy of numbers that belong to this file, and the two would drift
+# the first time one of those numbers changed.
+#
+# Blender is right-handed, and the glTF export only turns the world a quarter
+# turn about X, so rotation sense survives the conversion untouched: every
+# angle below is the plain right-hand rule about the Blender axis given.
+
+def _hinge(leaf, host, pivot, axis, angle, label):
+    return {'part': leaf, 'host': host, 'label': label,
+            'pivot': [float(v) for v in pivot],
+            'axis': [float(v) for v in axis], 'angle': float(angle)}
+
+
+def openings():
+    hy = BODY_Y / 2
+    out = []
+    # Outward is -Y, and the hinge stands off the leaf's outer face, so the
+    # leaf clears its own frame on the way round - as a butt hinge does.
+    for name, width in (('door', DOOR_W), ('door_large', DOOR_LARGE_W)):
+        out.append(_hinge(name + '_leaf', name,
+                          (DOOR_X + width / 2 + 0.020, -hy - 0.040, FLOOR_Z + DOOR_H / 2),
+                          (0, 0, 1), 1.75, 'door'))
+    out.append(_hinge('egg_hatch_leaf', 'egg_hatch',
+                      (HATCH_X, -hy - 0.030, FLOOR_Z + HATCH_Z + HATCH_H / 2 + 0.030),
+                      (1, 0, 0), -1.15, 'eggHatch'))
+    for name in ('pop_hole', 'pop_hole_auto'):
+        out.append(_hinge(name + '_leaf', name,
+                          (BODY_X / 2 + 0.030, POP_Y, FLOOR_Z + POP_H + 0.058),
+                          (0, 1, 0), -1.20, 'popHole'))
+    # The nest lid hinges on a line that FALLS towards the room, so this one
+    # axis is not a Blender axis. Taking it off the geometry instead of
+    # rounding it to +Y is what keeps the leaf on its hinge as it lifts: a
+    # rounded axis would tear it 0.18 m clear at the far end.
+    y0, y1 = -IN_Y + 0.012, NEST_Y1 + 0.060
+    dy, dz = y1 - y0, NEST_LID_R - NEST_LID_W
+    n = math.hypot(dy, dz)
+    out.append(_hinge('nest_lid', 'nest',
+                      ((NEST_X0 + NEST_X1) / 2, (y0 + y1) / 2,
+                       FLOOR_Z + (NEST_LID_W + NEST_LID_R) / 2 + 0.014),
+                      (0.0, dy / n, dz / n), -1.25, 'nestLid'))
+    return out
 
 
 def build_all():
@@ -1042,7 +1266,10 @@ def build_all():
     m = M()
     made = {}
     for name, fn in BUILDERS.items():
-        made[name] = fn(m)
+        got = fn(m)
+        # A builder for something that opens returns BOTH halves, keyed by
+        # part name: the surround that stays put and the leaf that swings.
+        made.update(got if isinstance(got, dict) else {name: got})
     print('%d parts: %s' % (len(made), ', '.join(sorted(made))))
     return made
 

@@ -21,9 +21,9 @@ the planner are simply absent here:
 | | Hochbeet planner | This |
 | --- | --- | --- |
 | Geometry | assembled at runtime from a lattice | modelled in place in Blender |
-| Kit | 26 parts, instanced, shared materials | 24 parts, shown/hidden |
+| Kit | 26 parts, instanced, shared materials | 30 parts, shown/hidden |
 | Textures | wood grain, so materials must be **baked** | flat PBR, **nothing to bake** |
-| Kit size | 624 KB | **86 KB** |
+| Kit size | 624 KB | **103 KB** |
 | State | modules, fences, area, undo/redo | three fields |
 
 Because every part is modelled at its final world position, the runtime does
@@ -35,7 +35,7 @@ clear of the ground — see below.
 ## The pipeline
 
 ```
-blender/parts.py      build_all()   24 parts, each joined into one object
+blender/parts.py      build_all()   30 parts, each joined into one object
 blender/export.py     export_kit()  → public/models/coop_kit.glb + .json
 ```
 
@@ -56,12 +56,41 @@ export.build_and_export('c:/Users/Hermes/OneDrive/Desktop/mobile-coops/configura
 `coop_kit.json` is written by the same run that produces the geometry, so the
 lift and the dimensions in the app can never be out of step with the model.
 
-`build_all()` leaves **all 24 parts stacked** — both doors in one hole, both
+`build_all()` leaves **all 30 parts stacked** — both doors in one hole, both
 pop holes, and both drawbars at once. That is what the export needs and it is
 unreadable to look at, so follow it with `parts.stage('wheels')` (or
 `'skids'`) to see one real configuration. `stage()` also applies the lift as a
 *viewing* transform; `export_kit()` zeroes every object's location first, so
 staging can never leak into the exported kit.
+
+## What opens
+
+Four things move: the door, the egg hatch, the pop hole and one half of the
+nest lid. Each is **two parts** in the kit — a surround bolted to the wall
+and a leaf that swings — because one glTF node cannot have half of itself
+rotate. `resolve.ts` always adds and removes the pair together; there is a
+test that no configuration can ever produce a surround with no leaf.
+
+The hinges themselves are **not in this app**. `parts.openings()` states each
+one beside the geometry it belongs to and `export_kit()` writes it into the
+manifest, exactly as `lift` is handled: a pivot repeated in TypeScript would
+be a second copy of a figure that lives in `parts.py`, and the two would part
+company the first time a dimension moved. `logic/openings.ts` is only the
+plumbing that reads them back.
+
+Blender is right-handed and the export turns the world a quarter turn about
+X, which is a proper rotation — so an axis converts like a point and the
+rotation *sense* survives. That is why `openings()` can state plain
+right-hand-rule angles about Blender axes and the app can use them as given.
+
+One trap, found by sweeping the canvas with the pointer rather than by
+reading the code: **R3F raycasts only against objects that carry an event
+handler.** A wall with none is not merely unclickable, it is invisible to the
+pointer, and the nest lid a metre behind it answered hovers aimed at the
+wall. So every solid part is wrapped, whether it opens or not, and the
+nearest one calls `stopPropagation`. Ghosted parts are the deliberate
+exception: in the interior view the walls are glass, so they let a click
+through as well as a look.
 
 ## The interior view
 
@@ -131,5 +160,6 @@ Two figures also conflict between the product page and the collection page
 ## Checking a change in the real app
 
 `../shoot_configurator.mjs` drives the running dev server with Playwright and
-writes `../shots/*.png` for seven states, reporting console errors and 404s.
-Run the dev server first.
+writes `../shots/*.png` for thirteen states — including everything open, and
+everything shut again, because a leaf that cannot come back is a one-way
+trick. It reports console errors and 404s. Run the dev server first.

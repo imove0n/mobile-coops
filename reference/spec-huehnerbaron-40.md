@@ -298,3 +298,34 @@ every pack in *Fittings* above, so they are modelled from that.
 Two deliberate simplifications: the grid is a square lattice of bars where
 the real one is a moulded honeycomb mat, and the nest is one group nest with
 no dividers, which is what the cutaway shows.
+
+## A second pass over the close-up photographs
+
+Everything above was read off the page text and the wide shots. Going back
+through the detail photographs for the Q40 turned up six things the model
+had wrong or missing. All six are now built.
+
+| | What the photograph shows | Where |
+| --- | --- | --- |
+| Inside faces | **White ribbed panel**, not green. The walls, the ceiling and the back of the door leaf are all the panel's white inner skin. | `17-Q40-grosse-Tuer.jpg` |
+| Pop hole | Hinged at the **head**, swinging up and out like an awning. The opening is clearly **taller than wide**; the flap is a white panel on a galvanised backing plate **wider than the hole**. | `08-Q40--Tuer.jpg` |
+| Nest tray | Matted with dark **artificial grass**, which is most of what the photograph shows. A bare slope reads as a chute. | `07-Q40-Eierklappe.jpg` |
+| Nest entrance | A slitted **green PVC curtain** hangs over it, so the nest is dark enough to be used. The eggs roll away from it, towards the trough — which is how we know the curtain is on the room side. | `07-Q40-Eierklappe.jpg` |
+| Window | The slid-across half is a piece of the same **ribbed panel**, and reads as a band of vertical stripes beside the mesh. | `13-Q40-Deichsel.jpg` |
+| Door furniture | A **green lever each side** of a brass lock case. The inner one only ever shows on an open door, which is why it was never missed. | `17-Q40-grosse-Tuer.jpg` |
+
+No figure is published for the pop-hole height. It is read off `08` against
+the known 0.35 m width and rounded to **0.50 m**; worth confirming with
+BioGreen along with the other open questions.
+
+Two bugs fell out of the same pass, both hidden by the uncut white lining
+that used to run the full width of the door wall. The standard door left a
+230 mm slot **each side** and only one was filled; and the window had a dark
+pane behind the mesh standing in for depth. Neither was visible while nothing
+could be opened and nothing could be seen from inside. Both are fixed.
+
+### Still not modelled
+
+- The galvanised door surround is drawn square. `26-...-hauptbild.jpg` shows
+  it with **chamfered top corners** — a signature of the real one, and
+  cosmetic enough to leave until something else takes us back into the shell.

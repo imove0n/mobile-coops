@@ -25,6 +25,8 @@ export interface Manifest {
   base: string[]
   /** How far the coop rises when it stands on its wheels, in metres. */
   lift: number
+  /** Every hinge, straight off the geometry. See logic/openings.ts. */
+  openings?: import('../logic/openings').Opening[]
   body: { x: number; y: number }
   footprint: { x: number; y: number }
   clear: { front: number; back: number }
