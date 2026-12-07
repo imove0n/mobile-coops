@@ -1,0 +1,1098 @@
+"""
+Huehnerbaron Huehnermobil Q0040 - the kit of parts.
+
+Each entry in BUILDERS is one joined object, exported as one glTF node, and
+the configurator shows or hides it. Nothing is placed by the app: every part
+is modelled where it belongs, so the runtime never does assembly maths.
+
+    import parts; parts.build_all()        everything, for a look
+    parts.preview('wheels')                one configuration, staged
+
+ORIENTATION, settled from the photographs rather than assumed:
+
+    -Y   the FRONT: the tall wall, the door and the egg hatch
+    +Y   the BACK:  the low wall, the gutter and downpipe
+    +X   the DRAWBAR wall; the pop hole is on it too
+    -X   the far side; the axle sits towards this end
+
+13-Q40-Deichsel.jpg settles the towing axis. The drawbar stows flat against
+a TRAPEZOID wall, and the two ski tips show at that wall's bottom corners -
+so the runners point at the camera, across the slope. Towing is along X and
+the roof falls across it. An earlier pass had the runners 90 degrees out.
+
+Sources: reference/spec-huehnerbaron-40.md for every stated dimension,
+reference/images/ for everything else. A figure read off a photo says so.
+"""
+import math
+
+import bpy
+
+# ------------------------------------------------------------ the body --
+
+BODY_X = 2.40          # the door elevation, side to side
+BODY_Y = 2.30          # front to back - the direction the roof falls
+PANEL_T = 0.040        # 40 mm sandwich panel
+
+# "Masse Boden (aussen) 2,73 x 2,74" is the chassis, and the two numbers are
+# reached by different things: the runners are 2.74 long along X, and the
+# base frame spans 2.73 across Y, wider than the body, which is why the
+# galvanised platform shows under the green in every photo.
+FRAME_X = 2.50
+FRAME_Y = 2.73
+SKID_LEN = 2.74
+FRAME_H = 0.12
+STEEL_T = 0.05
+
+FLOOR_Z = 0.25
+FLOOR_T = 0.018        # 18 mm Siebdruckplatte
+WALL_FOOT = 0.15       # panels run down past the floor to the frame
+
+# Clear heights are stated exactly. The stated outside heights (2.42 / 1.98)
+# would put the floor at 0.28 front and 0.22 back, so the two sets disagree
+# by a few cm. Clear height decides whether you can stand up inside, so it
+# wins; outside lands at 2.40 / 2.02.
+CLEAR_FRONT = 2.10
+CLEAR_BACK = 1.72
+
+RIB_PITCH, RIB_W, RIB_D = 0.100, 0.022, 0.005
+SEAM_W, SEAM_D = 0.018, 0.005      # the joint between two panel courses
+
+OVER_FRONT, OVER_BACK, OVER_SIDE = 0.16, 0.10, 0.05
+ROOF_T = 0.05
+GUTTER_R = 0.045
+
+# Openings - measured off the photographs against the known 2.40 m width.
+DOOR_W, DOOR_H, DOOR_X = 0.80, 1.95, 0.46
+DOOR_LARGE_W = 1.26                 # the "grosse Tuer" option
+DOOR_WIN = (0.40, 0.44, 1.46)
+HATCH_W, HATCH_H, HATCH_Z, HATCH_X = 0.78, 0.22, 1.15, -0.55
+WIN_W, WIN_H, WIN_Z, WIN_Y = 1.37, 0.58, 1.32, -0.15
+# The Ausstiegsklappe sits further forward than an earlier pass had it, and
+# its sill is on the floor: 34-...-ausstiegsklappe.jpg looks straight through
+# the opening at the floor and the red bell drinker standing on it.
+POP_W, POP_H, POP_Y = 0.35, 0.40, 0.37
+
+# Running gear. The wheels lower to lift the runners clear, so choosing them
+# raises the whole coop; the app reads LIFT out of the manifest.
+WHEEL_R, WHEEL_W = 0.285, 0.190
+AXLE_X = -0.45
+LIFT = 0.17
+DRAWBAR_REACH = 1.42                # stated
+
+GREEN = (0.030, 0.052, 0.022)       # dark olive, off 35-...-versetzbar.jpg.
+                                    # The hero render is colour-boosted and
+                                    # is NOT what the thing looks like.
+ROOF_GREEN = (0.022, 0.038, 0.018)
+ZINC = (0.52, 0.55, 0.57)
+WHITE = (0.74, 0.75, 0.73)
+PLY = (0.050, 0.040, 0.032)
+RUBBER = (0.016, 0.016, 0.017)
+
+COLLECTION = 'coop_parts'
+
+
+# ------------------------------------------------------------- helpers --
+
+def clear():
+    for o in list(bpy.data.objects):
+        bpy.data.objects.remove(o, do_unlink=True)
+    for m in list(bpy.data.meshes):
+        if m.users == 0:
+            bpy.data.meshes.remove(m)
+    c = bpy.data.collections.get(COLLECTION)
+    if c:
+        bpy.data.collections.remove(c)
+
+
+def collection():
+    c = bpy.data.collections.get(COLLECTION)
+    if c is None:
+        c = bpy.data.collections.new(COLLECTION)
+        bpy.context.scene.collection.children.link(c)
+    return c
+
+
+def mat(name, rgb, rough=0.6, metal=0.0):
+    m = bpy.data.materials.get(name) or bpy.data.materials.new(name)
+    m.use_nodes = True
+    b = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
+    b.inputs['Base Color'].default_value = (*rgb, 1.0)
+    b.inputs['Roughness'].default_value = rough
+    b.inputs['Metallic'].default_value = metal
+    return m
+
+
+def M():
+    """Flat PBR, no textures - so there is nothing to bake before export.
+
+    The ErnteMAXX kit has to bake because its boards carry wood grain. Every
+    surface here is painted steel or galvanising, which glTF carries as plain
+    base colour, roughness and metalness. Adding a bake step would only ship
+    megabytes of flat-coloured images.
+    """
+    return {
+        'green': mat('coop_green', GREEN, rough=0.42),
+        'roof': mat('roof_green', ROOF_GREEN, rough=0.48),
+        'zinc': mat('galvanised', ZINC, rough=0.34, metal=0.9),
+        'white': mat('panel_white', WHITE, rough=0.60),
+        'ply': mat('siebdruck', PLY, rough=0.45),
+        'dark': mat('shadow', (0.010, 0.010, 0.010), rough=0.9),
+        'rubber': mat('tyre', RUBBER, rough=0.85),
+        'handle': mat('handle_green', (0.045, 0.085, 0.030), rough=0.4),
+        'cee': mat('cee_blue', (0.020, 0.055, 0.20), rough=0.4),
+        'glass': mat('glazing', (0.02, 0.025, 0.03), rough=0.15),
+        'pv': mat('pv_panel', (0.012, 0.016, 0.035), rough=0.20),
+        # Fittings, off the labelled CAD cutaway on the product page.
+        'wood': mat('perch_pine', (0.40, 0.29, 0.14), rough=0.78),
+        'grid': mat('kotrost', (0.38, 0.40, 0.38), rough=0.70),
+        'tank': mat('water_tank', (0.030, 0.120, 0.380), rough=0.35),
+        'red': mat('drinker_red', (0.420, 0.030, 0.020), rough=0.45),
+    }
+
+
+def mesh_obj(name, verts, faces, material=None):
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(verts, [], faces)
+    me.validate()
+    me.update()
+    o = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(o)
+    if material:
+        o.data.materials.append(material)
+    return o
+
+
+def box(name, size, centre, material=None):
+    sx, sy, sz = size
+    cx, cy, cz = centre
+    v = [(cx - sx / 2, cy - sy / 2, cz - sz / 2), (cx + sx / 2, cy - sy / 2, cz - sz / 2),
+         (cx + sx / 2, cy + sy / 2, cz - sz / 2), (cx - sx / 2, cy + sy / 2, cz - sz / 2),
+         (cx - sx / 2, cy - sy / 2, cz + sz / 2), (cx + sx / 2, cy - sy / 2, cz + sz / 2),
+         (cx + sx / 2, cy + sy / 2, cz + sz / 2), (cx - sx / 2, cy + sy / 2, cz + sz / 2)]
+    f = [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4),
+         (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
+    return mesh_obj(name, v, f, material)
+
+
+def bar_between(name, p0, p1, w, h, material=None, up=(0.0, 0.0, 1.0)):
+    """A box spanning p0..p1, built already oriented.
+
+    Setting rotation_euler on an object made by mesh_obj would swing it about
+    the world origin, not its own centre: the vertices carry the position and
+    the origin stays at (0, 0, 0). So the angle goes into the vertices.
+    """
+    from mathutils import Vector
+    a, b = Vector(p0), Vector(p1)
+    d = (b - a).normalized()
+    u = Vector(up)
+    if abs(d.dot(u)) > 0.99:
+        u = Vector((1.0, 0.0, 0.0))
+    s = d.cross(u).normalized()
+    t = s.cross(d).normalized()
+    verts = []
+    for p in (a, b):
+        for su, tu in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+            verts.append(tuple(p + s * (su * w / 2) + t * (tu * h / 2)))
+    faces = [(3, 2, 1, 0), (4, 5, 6, 7)]
+    for i in range(4):
+        j = (i + 1) % 4
+        faces.append((i, j, 4 + j, 4 + i))
+    return mesh_obj(name, verts, faces, material)
+
+
+def recalc(o):
+    bpy.context.view_layer.objects.active = o
+    o.select_set(True)
+    bpy.ops.object.mode_set(mode='EDIT')
+    bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.mesh.normals_make_consistent(inside=False)
+    bpy.ops.object.mode_set(mode='OBJECT')
+    o.select_set(False)
+
+
+def revolve(name, profile, centre, axis='y', segs=24, material=None, smooth=True):
+    """Spin a closed (radius, offset-along-axis) profile - tyres, pipes, hubs."""
+    cx, cy, cz = centre
+    n = len(profile)
+    verts = []
+    for s in range(segs):
+        a = 2 * math.pi * s / segs
+        c, si = math.cos(a), math.sin(a)
+        for r, t in profile:
+            if axis == 'y':
+                verts.append((cx + r * c, cy + t, cz + r * si))
+            elif axis == 'x':
+                verts.append((cx + t, cy + r * c, cz + r * si))
+            else:
+                verts.append((cx + r * c, cy + r * si, cz + t))
+    faces = []
+    for s in range(segs):
+        s2 = (s + 1) % segs
+        for i in range(n):
+            j = (i + 1) % n
+            faces.append((s * n + i, s * n + j, s2 * n + j, s2 * n + i))
+    o = mesh_obj(name, verts, faces, material)
+    recalc(o)
+    if smooth:
+        bpy.context.view_layer.objects.active = o
+        o.select_set(True)
+        bpy.ops.object.shade_smooth()
+        o.select_set(False)
+    return o
+
+
+def cut(obj, cutter):
+    bpy.context.view_layer.objects.active = obj
+    m = obj.modifiers.new('cut', 'BOOLEAN')
+    m.object = cutter
+    m.operation = 'DIFFERENCE'
+    m.solver = 'EXACT'
+    bpy.ops.object.modifier_apply(modifier=m.name)
+    bpy.data.objects.remove(cutter, do_unlink=True)
+
+
+def join_part(name, objs):
+    """One object per part, which is one glTF node the app can toggle."""
+    objs = [o for o in objs if o is not None]
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in objs:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = objs[0]
+    if len(objs) > 1:
+        bpy.ops.object.join()
+    o = bpy.context.active_object
+    o.name = o.data.name = name
+    bpy.ops.object.select_all(action='DESELECT')
+    col = collection()
+    for c in list(o.users_collection):
+        c.objects.unlink(o)
+    col.objects.link(o)
+    return o
+
+
+def roof_u(y):
+    """Underside of the roof at depth y. One plane; the front (-Y) is tall."""
+    t = (y + BODY_Y / 2) / BODY_Y
+    return FLOOR_Z + CLEAR_FRONT + t * (CLEAR_BACK - CLEAR_FRONT)
+
+
+def rib_section(length, seam=True):
+    """(u, v) across a panel: shallow ribs, and the joint between courses.
+
+    The ribs stand proud; the seam is a groove the other way. Panels come
+    about 1.15 m wide, so a 2.30 m wall is two of them and the joint shows
+    as a vertical line down the middle in every photograph.
+    """
+    n = max(1, int(round(length / RIB_PITCH)))
+    p = length / n
+    feats = [(i * p + p / 2, RIB_W / 2, RIB_D) for i in range(n)]
+
+    if seam and length > 0.6:
+        c = length / 2
+        # Drop any rib the seam would land on, rather than cutting one in half.
+        feats = [f for f in feats if abs(f[0] - c) > SEAM_W / 2 + RIB_W / 2]
+        feats.append((c, SEAM_W / 2, -SEAM_D))
+    feats.sort()
+
+    pts = [(0.0, 0.0)]
+    for c, hw, d in feats:
+        chamfer = min(abs(d), hw * 0.4)
+        pts += [(c - hw, 0.0), (c - hw + chamfer, d),
+                (c + hw - chamfer, d), (c + hw, 0.0)]
+    pts.append((length, 0.0))
+    return pts
+
+
+def wall(name, origin, along, outward, length, z_bot, z0, z1, material):
+    ax, ay = along
+    ox, oy = outward
+    loop = [(u, PANEL_T + v) for u, v in rib_section(length)] + [(length, 0.0), (0.0, 0.0)]
+    verts, n = [], len(loop)
+    for top in (False, True):
+        for u, v in loop:
+            x = origin[0] + ax * u + ox * v
+            y = origin[1] + ay * u + oy * v
+            verts.append((x, y, z0 + (z1 - z0) * (u / length) if top else z_bot))
+    faces = [tuple(range(n - 1, -1, -1)), tuple(range(n, 2 * n))]
+    for i in range(n):
+        j = (i + 1) % n
+        faces.append((i, j, n + j, n + i))
+    return mesh_obj(name, verts, faces, material)
+
+
+def frame(name, w, h, centre, axis, material, t=0.035, d=0.030):
+    cx, cy, cz = centre
+    if axis == 'y':
+        return [box(name + '_t', (w + 2 * t, d, t), (cx, cy, cz + h / 2 + t / 2), material),
+                box(name + '_b', (w + 2 * t, d, t), (cx, cy, cz - h / 2 - t / 2), material),
+                box(name + '_l', (t, d, h), (cx - w / 2 - t / 2, cy, cz), material),
+                box(name + '_r', (t, d, h), (cx + w / 2 + t / 2, cy, cz), material)]
+    return [box(name + '_t', (d, w + 2 * t, t), (cx, cy, cz + h / 2 + t / 2), material),
+            box(name + '_b', (d, w + 2 * t, t), (cx, cy, cz - h / 2 - t / 2), material),
+            box(name + '_l', (d, t, h), (cx, cy - w / 2 - t / 2, cz), material),
+            box(name + '_r', (d, t, h), (cx, cy + w / 2 + t / 2, cz), material)]
+
+
+def grid_mesh(name, w, h, centre, material, pitch=0.026, bar=0.004):
+    """Welded square mesh as real bars - a textured plane never reads right."""
+    cx, cy, cz = centre
+    out, nv, nh = [], max(2, int(w / pitch)), max(2, int(h / pitch))
+    for i in range(nv + 1):
+        out.append(box('%s_v%d' % (name, i), (0.004, bar, h),
+                       (cx, cy - w / 2 + w * i / nv, cz), material))
+    for i in range(nh + 1):
+        out.append(box('%s_h%d' % (name, i), (0.004, w, bar),
+                       (cx, cy, cz - h / 2 + h * i / nh), material))
+    return out
+
+
+# --------------------------------------------------------------- parts --
+
+def part_shell(m):
+    """Walls, floor, linings and all the galvanised trim: always present."""
+    hx, hy = BODY_X / 2, BODY_Y / 2
+    zf, zb = roof_u(-hy), roof_u(hy)
+    wz = FLOOR_Z - WALL_FOOT
+    out = []
+
+    w_front = wall('wall_front', (-hx, -hy + PANEL_T), (1, 0), (0, -1), BODY_X, wz, zf, zf, m['green'])
+    w_back = wall('wall_back', (hx, hy - PANEL_T), (-1, 0), (0, 1), BODY_X, wz, zb, zb, m['green'])
+    w_left = wall('wall_left', (-hx + PANEL_T, -hy), (0, 1), (-1, 0), BODY_Y, wz, zf, zb, m['green'])
+    w_right = wall('wall_right', (hx - PANEL_T, hy), (0, -1), (1, 0), BODY_Y, wz, zb, zf, m['green'])
+
+    # The widest door variant is cut, so either leaf drops into the hole.
+    cut(w_front, box('c_door', (DOOR_LARGE_W, 0.4, DOOR_H), (DOOR_X, -hy, FLOOR_Z + DOOR_H / 2)))
+    cut(w_front, box('c_hatch', (HATCH_W, 0.4, HATCH_H), (HATCH_X, -hy, FLOOR_Z + HATCH_Z)))
+    for w, sx in ((w_left, -1), (w_right, 1)):
+        cut(w, box('c_win', (0.4, WIN_W, WIN_H), (sx * hx, WIN_Y, FLOOR_Z + WIN_Z)))
+    cut(w_right, box('c_pop', (0.4, POP_W, POP_H), (hx, POP_Y, FLOOR_Z + POP_H / 2)))
+    out += [w_front, w_back, w_left, w_right]
+
+    out.append(box('floor', (BODY_X, BODY_Y, FLOOR_T), (0, 0, FLOOR_Z - FLOOR_T / 2), m['ply']))
+    out.append(box('lining_front', (BODY_X - 2 * PANEL_T, 0.004, zf - FLOOR_Z),
+                   (0, -hy + PANEL_T + 0.002, (FLOOR_Z + zf) / 2), m['white']))
+    out.append(box('lining_back', (BODY_X - 2 * PANEL_T, 0.004, zb - FLOOR_Z),
+                   (0, hy - PANEL_T - 0.002, (FLOOR_Z + zb) / 2), m['white']))
+
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            h = roof_u(sy * hy) - wz
+            tag = ('r' if sx > 0 else 'l') + ('b' if sy > 0 else 'f')
+            out.append(box('corner_%s_a' % tag, (0.085, 0.012, h),
+                           (sx * (hx - 0.042), sy * (hy + 0.004), wz + h / 2), m['zinc']))
+            out.append(box('corner_%s_b' % tag, (0.012, 0.085, h),
+                           (sx * (hx + 0.004), sy * (hy - 0.042), wz + h / 2), m['zinc']))
+    for sy in (-1, 1):
+        out.append(box('base_trim_y%d' % sy, (BODY_X + 0.03, 0.022, 0.085),
+                       (0, sy * (hy + 0.009), wz + 0.042), m['zinc']))
+    for sx in (-1, 1):
+        out.append(box('base_trim_x%d' % sx, (0.022, BODY_Y + 0.03, 0.085),
+                       (sx * (hx + 0.009), 0, wz + 0.042), m['zinc']))
+
+    # There is NO second hatch beside the pop hole. 13-Q40-Deichsel.jpg looks
+    # like two stacked openings, so an earlier pass modelled a 'nest lever'
+    # hatch as well. 34-...-ausstiegsklappe.jpg settles it: the upper dark
+    # rectangle is the pop-hole FLAP, hinged at the top and swung up, and the
+    # orange below is the red bell drinker seen through the opening. One
+    # feature, not two - and the invented one sat out at y 1.14, in the
+    # corner, where nothing is.
+    return join_part('shell', out)
+
+
+def part_roof(m):
+    hx, hy = BODY_X / 2, BODY_Y / 2
+    y0, y1 = -hy - OVER_FRONT, hy + OVER_BACK
+    rx = hx + OVER_SIDE
+    z0, z1 = roof_u(y0), roof_u(y1)
+    v = [(-rx, y0, z0), (rx, y0, z0), (rx, y1, z1), (-rx, y1, z1),
+         (-rx, y0, z0 + ROOF_T), (rx, y0, z0 + ROOF_T),
+         (rx, y1, z1 + ROOF_T), (-rx, y1, z1 + ROOF_T)]
+    f = [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
+    out = [mesh_obj('roof_deck', v, f, m['roof'])]
+    out.append(box('roof_drip_f', (2 * rx + 0.02, 0.016, 0.030), (0, y0 + 0.008, z0 + 0.015), m['zinc']))
+    for sx in (-1, 1):
+        out.append(bar_between('roof_drip_x%d' % sx,
+                               (sx * (rx - 0.008), y0, z0 + 0.015),
+                               (sx * (rx - 0.008), y1, z1 + 0.015), 0.016, 0.030, m['zinc']))
+
+    ring = [(GUTTER_R, -0.5), (GUTTER_R, 0.5), (GUTTER_R - 0.006, 0.5), (GUTTER_R - 0.006, -0.5)]
+    out.append(revolve('gutter', [(r, t * 2 * rx) for r, t in ring],
+                       (0, y1 + GUTTER_R, z1 - 0.01), axis='x', material=m['roof']))
+    dp_y = hy + 0.055
+    pipe = [(0.032, -0.5), (0.032, 0.5), (0.026, 0.5), (0.026, -0.5)]
+    out.append(revolve('downpipe', [(r, t * (z1 - 0.95)) for r, t in pipe],
+                       (hx - 0.09, dp_y, (z1 - 0.95) / 2 + 0.95), axis='z', material=m['roof']))
+    out.append(revolve('downpipe_head', [(r, t * (GUTTER_R + 0.09)) for r, t in pipe],
+                       (hx - 0.09, dp_y + (GUTTER_R + 0.09) / 2, z1 - 0.01), axis='y', material=m['roof']))
+    out.append(revolve('downpipe_spout', [(r, t * 0.20) for r, t in pipe],
+                       (hx - 0.09, dp_y + 0.10, 0.96), axis='y', material=m['roof']))
+    return join_part('roof', out)
+
+
+def _door(m, name, width):
+    hy = BODY_Y / 2
+    z = FLOOR_Z + DOOR_H / 2
+    dw, dh, dz = DOOR_WIN
+    out = [box('leaf', (width - 0.01, 0.045, DOOR_H - 0.01), (DOOR_X, -hy - 0.012, z), m['green'])]
+    out += frame('dframe', width, DOOR_H, (DOOR_X, -hy - 0.012, z), 'y', m['zinc'])
+    out.append(box('glass', (dw, 0.006, dh), (DOOR_X, -hy - 0.030, FLOOR_Z + dz), m['glass']))
+    out += frame('dwin', dw, dh, (DOOR_X, -hy - 0.034, FLOOR_Z + dz), 'y', m['zinc'], t=0.025, d=0.020)
+    for k in (-1, 0, 1):
+        out.append(box('hinge_%d' % (k + 1), (0.05, 0.05, 0.10),
+                       (DOOR_X + width / 2 + 0.01, -hy - 0.03, z + k * 0.72), m['zinc']))
+    out.append(box('handle', (0.030, 0.030, 0.26),
+                   (DOOR_X - width / 2 + 0.10, -hy - 0.075, FLOOR_Z + 1.02), m['handle']))
+    out.append(box('lock', (0.055, 0.045, 0.16),
+                   (DOOR_X - width / 2 + 0.10, -hy - 0.040, FLOOR_Z + 1.02), m['zinc']))
+    # The shell is cut to the LARGE door, so a standard leaf needs the
+    # leftover slot filled or you see daylight beside it.
+    if width < DOOR_LARGE_W:
+        gap = DOOR_LARGE_W - width
+        out.append(box('infill', (gap, PANEL_T, DOOR_H + 0.02),
+                       (DOOR_X - width / 2 - gap / 2, -hy + PANEL_T / 2, z), m['green']))
+    return join_part(name, out)
+
+
+def part_door(m):
+    return _door(m, 'door', DOOR_W)
+
+
+def part_door_large(m):
+    return _door(m, 'door_large', DOOR_LARGE_W)
+
+
+def part_egg_hatch(m):
+    hy = BODY_Y / 2
+    z = FLOOR_Z + HATCH_Z
+    out = [box('leaf', (HATCH_W - 0.01, 0.040, HATCH_H - 0.01), (HATCH_X, -hy - 0.012, z), m['green'])]
+    out += frame('hframe', HATCH_W, HATCH_H, (HATCH_X, -hy - 0.012, z), 'y', m['zinc'], t=0.030, d=0.026)
+    out.append(box('bar', (HATCH_W - 0.14, 0.022, 0.022), (HATCH_X, -hy - 0.052, z), m['zinc']))
+    for sx in (-1, 1):
+        out.append(box('arm_%d' % sx, (0.020, 0.044, 0.020),
+                       (HATCH_X + sx * (HATCH_W / 2 - 0.08), -hy - 0.033, z), m['zinc']))
+    return join_part('egg_hatch', out)
+
+
+def part_windows(m):
+    """Both sliding windows: half welded mesh, half slid-across panel."""
+    hx = BODY_X / 2
+    out = []
+    for sx, side in ((-1, 'l'), (1, 'r')):
+        x = sx * hx
+        out += frame('win_%s' % side, WIN_W, WIN_H, (x + sx * 0.012, WIN_Y, FLOOR_Z + WIN_Z),
+                     'x', m['zinc'], t=0.040, d=0.040)
+        out.append(box('win_%s_recess' % side, (0.010, WIN_W, WIN_H),
+                       (x - sx * 0.02, WIN_Y, FLOOR_Z + WIN_Z), m['dark']))
+        out += grid_mesh('win_%s_mesh' % side, WIN_W / 2 - 0.01, WIN_H,
+                         (x + sx * 0.012, WIN_Y - WIN_W / 4, FLOOR_Z + WIN_Z), m['zinc'])
+        out.append(box('win_%s_slider' % side, (0.022, WIN_W / 2 - 0.01, WIN_H - 0.02),
+                       (x + sx * 0.018, WIN_Y + WIN_W / 4, FLOOR_Z + WIN_Z), m['white']))
+    return join_part('windows', out)
+
+
+def _pop(m, name, auto):
+    hx = BODY_X / 2
+    z = FLOOR_Z + POP_H / 2
+    out = [box('recess', (0.012, POP_W, POP_H), (hx - 0.02, POP_Y, z), m['dark'])]
+    out += frame('pframe', POP_W, POP_H, (hx + 0.012, POP_Y, z), 'x', m['zinc'], t=0.030, d=0.030)
+    # White-faced: the flap is a piece of the same sandwich panel, and it is
+    # its white inner skin that shows outwards when it is shut.
+    out.append(box('flap', (0.025, POP_W - 0.02, POP_H - 0.02), (hx + 0.030, POP_Y, z), m['white']))
+    out.append(box('flap_edge', (0.012, POP_W, POP_H), (hx + 0.018, POP_Y, z), m['zinc']))
+    out.append(box('hinge', (0.030, 0.10, 0.055),
+                   (hx + 0.030, POP_Y, z + POP_H / 2 + 0.045), m['zinc']))
+    # Jambs running down to the base rail, as in the close-up.
+    for sy in (-1, 1):
+        out.append(box('jamb_%d' % sy, (0.016, 0.030, POP_H / 2 + 0.16),
+                       (hx + 0.016, POP_Y + sy * (POP_W / 2 + 0.015),
+                        z - POP_H / 4 - 0.08), m['zinc']))
+    if auto:
+        # 24 V drive sits above the opening, with the lift cord down to it.
+        out.append(box('drive', (0.090, 0.150, 0.130),
+                       (hx + 0.055, POP_Y, FLOOR_Z + POP_H + 0.17), m['white']))
+        out.append(box('cord', (0.008, 0.008, 0.17),
+                       (hx + 0.042, POP_Y, FLOOR_Z + POP_H + 0.02), m['zinc']))
+    return join_part(name, out)
+
+
+def part_pop_hole(m):
+    return _pop(m, 'pop_hole', False)
+
+
+def part_pop_hole_auto(m):
+    return _pop(m, 'pop_hole_auto', True)
+
+
+def part_chassis(m):
+    out = []
+    fz = 0.055 + FRAME_H / 2
+    for sy in (-1, 1):
+        out.append(box('rail_y%d' % sy, (FRAME_X, STEEL_T, FRAME_H),
+                       (0, sy * (FRAME_Y / 2 - STEEL_T / 2), fz), m['zinc']))
+    for sx in (-1, 1):
+        out.append(box('side_x%d' % sx, (STEEL_T, FRAME_Y, FRAME_H),
+                       (sx * (FRAME_X / 2 - STEEL_T / 2), 0, fz), m['zinc']))
+    for k in (-1, 0, 1):
+        out.append(box('cross_%d' % (k + 1), (STEEL_T, FRAME_Y, FRAME_H * 0.75),
+                       (k * FRAME_X / 4, 0, fz), m['zinc']))
+    return join_part('chassis', out)
+
+
+def part_skids(m):
+    """Runners along X with ski tips, inside the stated 2.74 m footprint."""
+    out = []
+    half, tip, rise, w, h = SKID_LEN / 2, 0.42, 0.11, 0.09, 0.055
+    for sy in (-1, 1):
+        y = sy * (FRAME_Y / 2 - 0.09)
+        pts, n = [], 7
+        for i in range(n + 1):
+            t = i / n
+            pts.append((-half + tip * t, rise * (1 - t) ** 2))
+        flat = half - tip
+        pts += [(-flat, 0.0), (flat, 0.0)]
+        for i in range(n + 1):
+            t = i / n
+            pts.append((flat + tip * t, rise * t ** 2))
+        verts, faces = [], []
+        for x, z in pts:
+            verts += [(x, y - w / 2, z), (x, y + w / 2, z),
+                      (x, y + w / 2, z + h), (x, y - w / 2, z + h)]
+        for r in range(len(pts) - 1):
+            a, b = r * 4, (r + 1) * 4
+            for i in range(4):
+                j = (i + 1) % 4
+                faces.append((a + i, a + j, b + j, b + i))
+        faces.append((3, 2, 1, 0))
+        L = (len(pts) - 1) * 4
+        faces.append((L, L + 1, L + 2, L + 3))
+        o = mesh_obj('skid_y%d' % sy, verts, faces, m['zinc'])
+        recalc(o)
+        out.append(o)
+    return join_part('skids', out)
+
+
+def part_wheels(m):
+    """Axle and two wheels, drawn where they sit once the coop is on them.
+
+    Modelled LOW by LIFT, so the app raises the whole coop by LIFT when the
+    wheels are chosen and the tyres meet the ground with the runners clear.
+    """
+    out = []
+    zc = WHEEL_R - LIFT
+    tyre = [(0.170, -WHEEL_W / 2), (0.265, -WHEEL_W / 2), (WHEEL_R, -WHEEL_W / 2 + 0.02),
+            (WHEEL_R, WHEEL_W / 2 - 0.02), (0.265, WHEEL_W / 2), (0.170, WHEEL_W / 2)]
+    rim = [(0.060, -0.055), (0.170, -0.040), (0.170, 0.040), (0.060, 0.055)]
+    for sy in (-1, 1):
+        y = sy * (FRAME_Y / 2 - 0.02)
+        out.append(revolve('tyre_y%d' % sy, tyre, (AXLE_X, y, zc), axis='y',
+                           segs=28, material=m['rubber']))
+        out.append(revolve('rim_y%d' % sy, rim, (AXLE_X, y, zc), axis='y',
+                           segs=24, material=m['zinc']))
+        # Shallow lugs: a smooth tyre at this size reads as a toy.
+        for k in range(14):
+            a = 2 * math.pi * k / 14
+            c, s = math.cos(a), math.sin(a)
+            out.append(bar_between('lug_%d_%d' % (sy, k),
+                                   (AXLE_X + c * WHEEL_R, y - WHEEL_W / 2 + 0.02, zc + s * WHEEL_R),
+                                   (AXLE_X + c * WHEEL_R, y + WHEEL_W / 2 - 0.02, zc + s * WHEEL_R),
+                                   0.050, 0.016, m['rubber']))
+        out.append(box('hub_arm_y%d' % sy, (0.070, 0.26, 0.070),
+                       (AXLE_X, y - sy * 0.17, zc), m['zinc']))
+    out.append(box('axle', (0.080, FRAME_Y - 0.5, 0.080), (AXLE_X, 0, zc), m['zinc']))
+    out.append(bar_between('axle_brace_f', (AXLE_X, -FRAME_Y / 2 + 0.3, zc),
+                           (AXLE_X + 0.55, 0, 0.055), 0.055, 0.055, m['zinc']))
+    out.append(bar_between('axle_brace_b', (AXLE_X, FRAME_Y / 2 - 0.3, zc),
+                           (AXLE_X + 0.55, 0, 0.055), 0.055, 0.055, m['zinc']))
+    return join_part('wheels', out)
+
+
+def part_drawbar_stowed(m):
+    """Folded flat against the +X wall, towing eye up - 13-Q40-Deichsel.jpg."""
+    hx, hy = BODY_X / 2, BODY_Y / 2
+    wz = FLOOR_Z - WALL_FOOT
+    apex = (hx + 0.09, 0.0, FLOOR_Z + 1.58)
+    out = []
+    for sy in (-1, 1):
+        out.append(bar_between('leg_y%d' % sy, apex, (hx + 0.07, sy * (hy - 0.18), wz + 0.02),
+                               0.055, 0.055, m['zinc']))
+    out.append(box('brace', (0.050, 2 * (hy - 0.18) - 0.6, 0.050), (hx + 0.07, 0, wz + 0.62), m['zinc']))
+    out.append(box('hitch', (0.075, 0.075, 0.16), (hx + 0.09, 0, FLOOR_Z + 1.63), m['zinc']))
+    out.append(revolve('eye', [(0.055, -0.022), (0.055, 0.022), (0.030, 0.022), (0.030, -0.022)],
+                       (hx + 0.10, 0, FLOOR_Z + 1.72), axis='x', material=m['zinc']))
+    return join_part('drawbar_stowed', out)
+
+
+def part_drawbar(m):
+    """Folded out: an A-frame reaching the stated 1.42 m past the runners.
+
+    Modelled in CHASSIS coordinates, with NO lift offset. The drawbar is
+    bolted to the frame, so when the wheels lower and the coop rises, the
+    hitch rises with it. An earlier version subtracted LIFT here the way
+    part_wheels does - but the wheels have to meet the GROUND, which moves
+    the other way, so that left the legs hanging 6.5 cm clear of the frame
+    they are supposed to be bolted to.
+
+    No jockey wheel: none of the Huehnerbaron photos has one, and an invented
+    one has to be told where the ground is, which is exactly the mistake
+    above. 13-Q40-Deichsel.jpg shows a bare A-frame with a brace and an eye.
+    """
+    fx = FRAME_X / 2
+    z_frame = 0.055 + FRAME_H / 2              # the frame's own centreline
+    ry = FRAME_Y / 2 - 0.22                    # inboard of the runners
+    # "2,73 x 2,74 + Deichsel 1,42" measures from the far end of the runners.
+    hitch = (SKID_LEN / 2 + DRAWBAR_REACH, 0.0, 0.30)
+
+    out = []
+    roots = []
+    for sy in (-1, 1):
+        root = (fx - 0.06, sy * ry, z_frame)
+        roots.append(root)
+        out.append(bar_between('leg_y%d' % sy, root, hitch, 0.060, 0.060, m['zinc']))
+        # The plate it bolts through, so the leg does not just stop in mid air.
+        out.append(box('gusset_y%d' % sy, (0.16, 0.070, 0.14),
+                       (fx - 0.04, sy * ry, z_frame), m['zinc']))
+
+    # The brace meets the legs where they actually are, rather than spanning
+    # a guessed width and poking out past them.
+    t = 0.42
+    span = [tuple(r[i] + t * (hitch[i] - r[i]) for i in range(3)) for r in roots]
+    out.append(bar_between('brace', span[0], span[1], 0.045, 0.045, m['zinc']))
+
+    out.append(box('hitch_block', (0.22, 0.090, 0.090),
+                   (hitch[0] - 0.07, 0, hitch[2]), m['zinc']))
+    out.append(revolve('eye', [(0.058, -0.024), (0.058, 0.024), (0.032, 0.024), (0.032, -0.024)],
+                       (hitch[0] + 0.05, 0, hitch[2]), axis='x', material=m['zinc']))
+    return join_part('drawbar', out)
+
+
+def part_skirt(m):
+    """Raubtierschutz-Boden: galvanised sheet closing the gap under the floor."""
+    out = []
+    for sy in (-1, 1):
+        out.append(box('skirt_y%d' % sy, (FRAME_X, 0.008, 0.19), (0, sy * FRAME_Y / 2, 0.035), m['zinc']))
+    for sx in (-1, 1):
+        out.append(box('skirt_x%d' % sx, (0.008, FRAME_Y, 0.19), (sx * FRAME_X / 2, 0, 0.035), m['zinc']))
+    for sy in (-1, 1):
+        for k in range(5):
+            x = -FRAME_X / 2 + FRAME_X * (k + 0.5) / 5
+            out.append(box('nut_%d_%d' % (sy, k), (0.030, 0.030, 0.030),
+                           (x, sy * (FRAME_Y / 2 + 0.014), 0.10), m['dark']))
+    return join_part('skirt', out)
+
+
+def part_light(m):
+    """Exterior motion light - Pro pack and up."""
+    hy = BODY_Y / 2
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.085, location=(-0.25, -hy - 0.055, FLOOR_Z + 1.90))
+    o = bpy.context.active_object
+    o.name = o.data.name = 'lamp'
+    o.scale = (1.0, 0.75, 0.62)
+    bpy.ops.object.transform_apply(scale=True)
+    o.data.materials.append(m['white'])
+    bpy.ops.object.shade_smooth()
+    bpy.ops.object.select_all(action='DESELECT')
+    return join_part('light', [o])
+
+
+def part_power(m):
+    """230 V inlet and the blue CEE socket - Pro pack and up."""
+    hx = BODY_X / 2
+    # Low and well back, close under the gutter end - not up by the roof,
+    # where an earlier pass had it.
+    out = [box('box', (0.075, 0.13, 0.20), (hx + 0.05, 1.00, FLOOR_Z + 1.42), m['white']),
+           box('socket', (0.040, 0.075, 0.075), (hx + 0.10, 1.00, FLOOR_Z + 1.30), m['cee'])]
+    return join_part('power', out)
+
+
+def part_solar(m):
+    """24 V PV on the roof - Elite pack.
+
+    Built straight onto the roof plane. Setting rotation_euler would turn it
+    about the world origin, two metres below, which slides it off the roof as
+    well as tilting it.
+    """
+    out = []
+    w, d, t, lift = 1.30, 0.70, 0.030, 0.055
+
+    def on_roof(x, y):
+        return (x, y, roof_u(y) + ROOF_T + lift)
+
+    cy = -0.10
+    c = [(-w / 2, cy - d / 2), (w / 2, cy - d / 2), (w / 2, cy + d / 2), (-w / 2, cy + d / 2)]
+    verts = [on_roof(x, y) for x, y in c]
+    verts += [(x, y, z + t) for x, y, z in verts]
+    faces = [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
+    out.append(mesh_obj('panel', verts, faces, m['pv']))
+
+    for sy in (-1, 1):
+        y = cy + sy * (d / 2 - 0.06)
+        out.append(bar_between('rail_%d' % sy, on_roof(-w / 2, y), on_roof(w / 2, y),
+                               0.040, lift, m['zinc']))
+    out.append(box('controller', (0.16, 0.22, 0.09),
+                   (-0.80, 0.62, roof_u(0.62) + ROOF_T + 0.045), m['white']))
+    return join_part('solar', out)
+
+
+# --------------------------------------------------------------- inside --
+#
+# Read off 25-Unbenannt-1_8476eb29.png, the labelled CAD cutaway on the Q40
+# product page. Four labels give the layout, and the drawing settles a
+# question about the OUTSIDE too: "Eiersammelbehaelter" and "Tuer" sit on the
+# same run of wall, between the same two corner brackets, with only a panel
+# joint between them. So the egg hatch and the door really are on ONE wall,
+# as 26-hauptbild.jpg shows and as part_shell already has them. The drawing
+# omits the drawbar and the pop hole - it is an interior drawing, not a
+# contradiction.
+#
+#   Nest            on the door wall behind the egg hatch, so an egg rolls
+#                   forward into the trough the hatch opens onto
+#   Kotrost         a raised droppings grid over the hatch half of the floor
+#   Sitzstangen     poles on a stepped ladder above the grid, rising towards
+#                   the low back wall
+#   100 L Wassertank on a stand in the back corner, on the door side
+#
+# The grid resolves a note in the spec that looked like a conflict. The Q40
+# floor IS solid Siebdruck throughout, and there IS a perforated platform:
+# the grid stands ON the floor on short legs, it does not replace it. Only
+# the 120 and 200 have a slatted floor proper.
+#
+# Two honest simplifications, both because they cost faces and say nothing:
+# the drawing's grid is a moulded honeycomb mat and this is a square lattice
+# of bars, and the nest is one group nest rather than drawn with dividers
+# the cutaway does not show.
+
+IN_X = BODY_X / 2 - PANEL_T
+IN_Y = BODY_Y / 2 - PANEL_T
+
+# Nest. The hatch is centred 1.15 m above the floor and is 0.22 deep, so a
+# hand reaching in from outside finds the trough just under a metre up -
+# which is what fixes the tray height. The tray falls TOWARDS the wall, so
+# an egg leaves the hen and rolls out of reach.
+NEST_X0, NEST_X1 = -IN_X, -0.04
+NEST_Y1 = -IN_Y + 0.56
+NEST_TRAY_R, NEST_TRAY_W = 1.07, 1.00   # room side, wall side
+NEST_LID_W, NEST_LID_R = 1.62, 1.44
+
+# Droppings grid: the hatch half of the floor, clear of the door.
+GRID_X0, GRID_X1 = -IN_X, 0.26
+GRID_Y0, GRID_Y1 = -0.48, IN_Y
+GRID_H = 0.30
+
+PERCH_N = 5
+PERCH_X0, PERCH_X1 = -1.10, 0.22
+PERCH_Y0, PERCH_Y1 = -0.22, 0.90
+PERCH_Z0, PERCH_Z1 = 0.60, 1.04
+PERCH_R = 0.023
+
+TANK = (0.80, 0.42, 0.32)               # 107 L: the stated 100 plus freeboard
+TANK_C = (0.70, 0.80)
+TANK_STAND = 0.55
+
+
+def pole(name, x0, x1, y, z, r, material):
+    """A round perch. Capped, or the ends read as holes from inside."""
+    xc, L = (x0 + x1) / 2, x1 - x0
+    prof = [(0.002, -L / 2), (r, -L / 2), (r, L / 2), (0.002, L / 2)]
+    return revolve(name, prof, (xc, y, z), axis='x', segs=12, material=material)
+
+
+def part_nest(m):
+    """Roll-away group nest, against the door wall behind the egg hatch."""
+    F = FLOOR_Z
+    xc, w = (NEST_X0 + NEST_X1) / 2, NEST_X1 - NEST_X0
+    yw, yr = -IN_Y, NEST_Y1
+    out = []
+
+    out.append(bar_between('tray', (xc, yr, F + NEST_TRAY_R), (xc, yw + 0.16, F + NEST_TRAY_W),
+                           w, 0.022, m['white']))
+    # The trough, and a lip each side of it so the egg stops where the hand
+    # reaching through the hatch will be.
+    out.append(box('trough', (w, 0.16, 0.018), (xc, yw + 0.08, F + 0.941), m['white']))
+    out.append(box('trough_wall', (w, 0.018, 0.110), (xc, yw + 0.009, F + 1.005), m['white']))
+    out.append(box('trough_lip', (w, 0.018, 0.050), (xc, yw + 0.160, F + 0.975), m['white']))
+
+    for sx, x in ((-1, NEST_X0), (1, NEST_X1)):
+        out.append(box('end_x%d' % sx, (0.020, yr - yw, 0.58),
+                       (x - sx * 0.010, (yw + yr) / 2, F + 1.31), m['white']))
+    # The room side carries a green band in the drawing; the rest is white.
+    out.append(box('front', (w, 0.022, 0.160), (xc, yr, F + 1.08), m['green']))
+    # "Nest roof half-opens inside for cleaning": two leaves on a centre
+    # hinge, not one slab.
+    leaf = (w - 0.014) / 2
+    for sx in (-1, 1):
+        lx = xc + sx * (leaf + 0.014) / 2
+        out.append(bar_between('lid_x%d' % sx, (lx, yw + 0.012, F + NEST_LID_W),
+                               (lx, yr + 0.060, F + NEST_LID_R), leaf, 0.022, m['white']))
+    out.append(bar_between('hinge', (xc, yw + 0.012, F + NEST_LID_W + 0.014),
+                           (xc, yr + 0.060, F + NEST_LID_R + 0.014), 0.030, 0.016, m['zinc']))
+
+    for sx in (-1, 1):
+        for sy, y in ((-1, yw + 0.10), (1, yr - 0.08)):
+            out.append(box('leg_%d%d' % (sx, sy), (0.045, 0.045, NEST_TRAY_W),
+                           (xc + sx * (w / 2 - 0.08), y, F + NEST_TRAY_W / 2), m['zinc']))
+    out.append(box('rail', (w - 0.10, 0.040, 0.040), (xc, (yw + yr) / 2, F + 0.94), m['zinc']))
+    # Something to land on: the tray is a metre up. TWO slats - the spec
+    # says so, and one slat is a perch, not a landing area.
+    for i, dy in enumerate((0.08, 0.20)):
+        out.append(pole('approach_%d' % i, NEST_X0 + 0.06, NEST_X1 - 0.06,
+                        yr + dy, F + 0.90, PERCH_R, m['wood']))
+    return join_part('nest', out)
+
+
+def part_kotrost(m):
+    """The raised droppings grid. Stands ON the solid floor, on short legs."""
+    F = FLOOR_Z
+    z = F + GRID_H
+    x0, x1, y0, y1 = GRID_X0, GRID_X1, GRID_Y0, GRID_Y1
+    w, d = x1 - x0, y1 - y0
+    xc, yc = (x0 + x1) / 2, (y0 + y1) / 2
+    out = []
+
+    for sy, y in ((-1, y0), (1, y1)):
+        out.append(box('rail_y%d' % sy, (w, 0.045, 0.060),
+                       (xc, y - sy * 0.0225, z - 0.030), m['zinc']))
+    for sx, x in ((-1, x0), (1, x1)):
+        out.append(box('rail_x%d' % sx, (0.045, d - 0.09, 0.060),
+                       (x - sx * 0.0225, yc, z - 0.030), m['zinc']))
+    for i, x in enumerate((x0 + 0.08, xc, x1 - 0.08)):
+        for j, y in enumerate((y0 + 0.08, y1 - 0.08)):
+            out.append(box('leg_%d%d' % (i, j), (0.045, 0.045, GRID_H - 0.060),
+                           (x, y, F + (GRID_H - 0.060) / 2), m['zinc']))
+
+    sw, sd = w - 0.09, d - 0.09
+    ny = max(2, int(round(sw / 0.048)))
+    for i in range(ny + 1):
+        out.append(box('slat_y%d' % i, (0.016, sd, 0.014),
+                       (x0 + 0.045 + sw * i / ny, yc, z - 0.022), m['grid']))
+    nx = max(2, int(round(sd / 0.048)))
+    for i in range(nx + 1):
+        out.append(box('slat_x%d' % i, (sw, 0.016, 0.014),
+                       (xc, y0 + 0.045 + sd * i / nx, z - 0.008), m['grid']))
+    return join_part('kotrost', out)
+
+
+def part_perches(m):
+    """Sitzstangenleiter: rungs rising towards the low back wall.
+
+    The rungs rise linearly, so the stringer that carries them is a straight
+    line through their centres - which is the whole reason bar_between
+    exists, since an axis-aligned box on a sloping line does not touch it.
+    """
+    F = FLOOR_Z
+    out = []
+    for i in range(PERCH_N):
+        t = i / (PERCH_N - 1)
+        out.append(pole('perch_%d' % i, PERCH_X0, PERCH_X1,
+                        PERCH_Y0 + t * (PERCH_Y1 - PERCH_Y0),
+                        F + PERCH_Z0 + t * (PERCH_Z1 - PERCH_Z0), PERCH_R, m['wood']))
+    for sx, x in ((-1, PERCH_X0 + 0.08), (1, PERCH_X1 - 0.08)):
+        out.append(bar_between('stringer_x%d' % sx,
+                               (x, PERCH_Y0, F + PERCH_Z0), (x, PERCH_Y1, F + PERCH_Z1),
+                               0.045, 0.045, m['zinc']))
+        for tag, y, zt in (('f', PERCH_Y0, PERCH_Z0), ('b', PERCH_Y1, PERCH_Z1)):
+            out.append(box('foot_%s%d' % (tag, sx), (0.040, 0.040, zt - GRID_H),
+                           (x, y, F + (GRID_H + zt) / 2), m['zinc']))
+    return join_part('perches', out)
+
+
+def part_water_tank(m):
+    """100 L tank on a stand, in the back corner on the door side."""
+    F = FLOOR_Z
+    cx, cy = TANK_C
+    w, d, h = TANK
+    z0 = F + TANK_STAND
+    out = [box('shelf', (w + 0.06, d + 0.06, 0.028), (cx, cy, z0 - 0.014), m['zinc'])]
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            out.append(box('leg_%d%d' % (sx, sy), (0.040, 0.040, TANK_STAND - 0.028),
+                           (cx + sx * (w / 2 - 0.03), cy + sy * (d / 2 - 0.03),
+                            F + (TANK_STAND - 0.028) / 2), m['zinc']))
+    out.append(box('body', (w, d, h - 0.05), (cx, cy, z0 + (h - 0.05) / 2), m['tank']))
+    out.append(box('crown', (w - 0.07, d - 0.07, 0.05), (cx, cy, z0 + h - 0.025), m['tank']))
+    out.append(revolve('cap', [(0.001, 0.0), (0.062, 0.0), (0.062, -0.030), (0.001, -0.030)],
+                       (cx + 0.24, cy - d / 2, z0 + 0.18), axis='y', material=m['tank']))
+    out.append(revolve('outlet', [(0.001, 0.0), (0.018, 0.0), (0.018, -0.090), (0.001, -0.090)],
+                       (cx - 0.28, cy - d / 2, z0 + 0.06), axis='y', material=m['zinc']))
+
+    # "100 L water tank + bell drinker, hoses and mounts" is ONE line in the
+    # spec, so it is one part here. 34-...-ausstiegsklappe.jpg looks straight
+    # through the pop hole at the red bell standing on the floor, which is
+    # also what stopped an earlier pass reading that photo as two openings.
+    bx, by = BELL_C
+    out.append(revolve('bell_pan', [(0.100, 0.000), (0.210, 0.000), (0.210, 0.055),
+                                    (0.195, 0.055), (0.195, 0.014), (0.100, 0.014)],
+                       (bx, by, F), axis='z', segs=20, material=m['red']))
+    out.append(revolve('bell', [(0.004, 0.095), (0.165, 0.095), (0.150, 0.150),
+                                (0.082, 0.230), (0.082, 0.430), (0.004, 0.430)],
+                       (bx, by, F), axis='z', segs=20, material=m['red']))
+    out.append(box('bell_cord', (0.008, 0.008, 0.075), (bx, by, F + 0.465), m['zinc']))
+    out.append(bar_between('hose', (cx - 0.28, cy - d / 2 - 0.08, z0 + 0.06),
+                           (bx, by, F + 0.50), 0.018, 0.018, m['zinc']))
+    return join_part('water_tank', out)
+
+
+# The spec lists both of these as standard in EVERY pack, and the cutaway
+# drawing simply leaves them out - it labels four things, not everything.
+# An interior view that showed the nest and the tank but no feed and no
+# drinker would misrepresent what is in the box.
+FEED_C = (0.80, -0.30)
+BELL_C = (0.58, 0.26)
+
+
+def part_nest_lever(m):
+    """Manual Nestaustrieb: the side lever that tilts the nest floor.
+
+    Split out of part_nest for the same reason pop_hole and pop_hole_auto
+    are two parts - the Nestschieber option replaces the lever with a drive,
+    and a replacement needs something to replace.
+    """
+    F = FLOOR_Z
+    x, yw, yr = NEST_X1 + 0.030, -IN_Y, NEST_Y1
+    out = [box('pivot', (0.060, 0.070, 0.070), (x, yr - 0.14, F + 1.22), m['zinc'])]
+    out.append(bar_between('lever', (x, yr - 0.14, F + 1.22), (x, yr - 0.02, F + 1.50),
+                           0.030, 0.030, m['zinc']))
+    out.append(box('grip', (0.036, 0.036, 0.090), (x, yr - 0.015, F + 1.55), m['handle']))
+    out.append(bar_between('rod', (x, yr - 0.16, F + 1.19), (x, yw + 0.30, F + 1.11),
+                           0.020, 0.020, m['zinc']))
+    return join_part('nest_lever', out)
+
+
+def part_nest_slider(m):
+    """Nestschieber: the automatic version, in the lever's place."""
+    F = FLOOR_Z
+    x, yw, yr = NEST_X1 + 0.075, -IN_Y, NEST_Y1
+    out = [box('bracket', (0.020, 0.170, 0.150), (NEST_X1 + 0.015, yr - 0.14, F + 1.26), m['zinc'])]
+    out.append(box('drive', (0.120, 0.170, 0.130), (x, yr - 0.14, F + 1.26), m['white']))
+    out.append(bar_between('rod', (x - 0.03, yr - 0.16, F + 1.19), (x - 0.03, yw + 0.30, F + 1.11),
+                           0.020, 0.020, m['zinc']))
+    out.append(box('cable', (0.010, 0.010, 0.24), (x, yr - 0.235, F + 1.40), m['zinc']))
+    return join_part('nest_slider', out)
+
+
+def part_feeder(m):
+    """CLUCK-O-MATIC 6: galvanised hopper over a ring trough, on three legs.
+
+    Standing on the Siebdruck half of the floor, clear of the door swing and
+    of the droppings grid - you have to be able to fill it and sweep round it.
+    """
+    F = FLOOR_Z
+    cx, cy = FEED_C
+    legs_h = 0.14
+    out = []
+    for k in range(3):
+        a = 2 * math.pi * k / 3 + math.pi / 6
+        out.append(box('leg_%d' % k, (0.030, 0.030, legs_h),
+                       (cx + 0.170 * math.cos(a), cy + 0.170 * math.sin(a), F + legs_h / 2),
+                       m['zinc']))
+    # The trough is a ring channel: outer wall, floor, inner wall.
+    out.append(revolve('pan', [(0.165, 0.000), (0.230, 0.000), (0.230, 0.080),
+                               (0.216, 0.080), (0.216, 0.016), (0.179, 0.016),
+                               (0.179, 0.080), (0.165, 0.080)],
+                       (cx, cy, F + legs_h), axis='z', segs=20, material=m['zinc']))
+    # The hopper stops short of the trough floor; that gap IS the six feed
+    # openings, which the dividers below cut it into.
+    out.append(revolve('hopper', [(0.004, 0.060), (0.180, 0.060), (0.130, 0.440), (0.004, 0.440)],
+                       (cx, cy, F + legs_h), axis='z', segs=20, material=m['zinc']))
+    out.append(revolve('lid', [(0.004, 0.435), (0.192, 0.425), (0.192, 0.445), (0.004, 0.520)],
+                       (cx, cy, F + legs_h), axis='z', segs=20, material=m['zinc']))
+    for k in range(6):
+        a = 2 * math.pi * k / 6
+        out.append(bar_between('div_%d' % k,
+                               (cx + 0.170 * math.cos(a), cy + 0.170 * math.sin(a), F + legs_h + 0.012),
+                               (cx + 0.228 * math.cos(a), cy + 0.228 * math.sin(a), F + legs_h + 0.012),
+                               0.012, 0.070, m['zinc']))
+    out.append(box('level', (0.030, 0.012, 0.130), (cx, cy - 0.158, F + legs_h + 0.27), m['white']))
+    return join_part('feeder', out)
+
+
+BUILDERS = {
+    'shell': part_shell,
+    'roof': part_roof,
+    'door': part_door,
+    'door_large': part_door_large,
+    'egg_hatch': part_egg_hatch,
+    'windows': part_windows,
+    'pop_hole': part_pop_hole,
+    'pop_hole_auto': part_pop_hole_auto,
+    'chassis': part_chassis,
+    'skids': part_skids,
+    'wheels': part_wheels,
+    'drawbar': part_drawbar,
+    'drawbar_stowed': part_drawbar_stowed,
+    'skirt': part_skirt,
+    'light': part_light,
+    'power': part_power,
+    'solar': part_solar,
+    'nest': part_nest,
+    'kotrost': part_kotrost,
+    'perches': part_perches,
+    'water_tank': part_water_tank,
+    'nest_lever': part_nest_lever,
+    'nest_slider': part_nest_slider,
+    'feeder': part_feeder,
+}
+
+# What the configurator shows before anything is ticked.
+BASE = ['shell', 'roof', 'door', 'egg_hatch', 'windows', 'pop_hole', 'chassis', 'skids',
+        'nest', 'nest_lever', 'kotrost', 'perches', 'feeder', 'water_tank']
+
+
+def build_all():
+    clear()
+    m = M()
+    made = {}
+    for name, fn in BUILDERS.items():
+        made[name] = fn(m)
+    print('%d parts: %s' % (len(made), ', '.join(sorted(made))))
+    return made
+
+
+def show(names):
+    """Only these parts visible - for previewing one configuration."""
+    for o in collection().objects:
+        hidden = o.name not in names
+        o.hide_set(hidden)
+        o.hide_render = hidden
+
+
+def lighting():
+    if bpy.data.objects.get('sun') is None:
+        sun = bpy.data.lights.new('sun', 'SUN')
+        sun.energy, sun.angle = 3.5, math.radians(2.5)
+        o = bpy.data.objects.new('sun', sun)
+        o.rotation_euler = (math.radians(55), 0, math.radians(35))
+        bpy.context.scene.collection.objects.link(o)
+    w = bpy.context.scene.world or bpy.data.worlds.new('World')
+    bpy.context.scene.world = w
+    w.use_nodes = True
+    bg = next(n for n in w.node_tree.nodes if n.type == 'BACKGROUND')
+    bg.inputs['Color'].default_value = (0.40, 0.48, 0.60, 1.0)
+    bg.inputs['Strength'].default_value = 1.1
+
+
+def stage(running='wheels', extras=()):
+    """Show ONE configuration, the way the app would, and lift it if needed.
+
+    build_all() leaves all 17 parts stacked - both doors in one hole, both
+    pop holes, and both drawbars at once - which is right for export and
+    unreadable to look at. Call this afterwards to see a real coop.
+
+    The lift is a VIEWING transform only. export_kit() zeroes it first, so
+    staging a configuration can never leak into the exported kit.
+    """
+    names = list(BASE) + list(extras)
+    names += ['wheels', 'drawbar'] if running == 'wheels' else ['drawbar_stowed']
+
+    lift = LIFT if running == 'wheels' else 0.0
+    for o in collection().objects:
+        o.location.z = lift
+    show(names)
+    print('showing %s: %s' % (running, ', '.join(sorted(names))))
+    return names
+
+
+def preview(running='wheels', extras=()):
+    """Build everything, then stage one configuration."""
+    build_all()
+    lighting()
+    return stage(running, extras)

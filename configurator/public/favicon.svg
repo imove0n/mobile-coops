@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <rect width="32" height="32" rx="6" fill="#2f3d24"/>
+  <!-- the mono-pitch box, a wheel, and the drawbar: the coop in miniature -->
+  <path d="M7 12l18-4v3L7 15z" fill="#8ea86a"/>
+  <rect x="8" y="13" width="16" height="12" fill="#556b3d"/>
+  <rect x="17" y="16" width="5" height="9" fill="#8ea86a"/>
+  <circle cx="12" cy="26" r="3" fill="#cfd8dd"/>
+  <path d="M22 24h6" stroke="#cfd8dd" stroke-width="1.6" stroke-linecap="round"/>
+</svg>

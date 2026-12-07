@@ -1,0 +1,32 @@
+# Pages for grab_pages.mjs. One per line. # comments ignored.
+# Run:  node grab_pages.mjs        (add --force to re-fetch)
+
+# --- the coop range, so we know what a configurator would have to cover
+https://www.huehnerbaron.de/collections/huehnermobil
+https://www.huehnerbaron.de/products/mobiler-huhnerstall-100-huhner
+https://www.huehnerbaron.de/products/mobiler-huhnerstall-fur-bis-zu-200-huhner
+https://www.huehnerbaron.de/products/cluckmobil-maxi-huhnerstall-inkl-zubehor-fur-12-huhner
+https://www.huehnerbaron.de/products/cluckmobil-tiny-huhnerstall-inkl-zubehor-fur-3-huhner
+https://www.huehnerbaron.de/collections/chickentraktor
+
+# --- add-ons that physically bolt to or sit in the coop
+#     (these are the ones that matter for a 3D configurator)
+https://www.huehnerbaron.de/collections/legenester-fuer-huehner
+https://www.huehnerbaron.de/collections/nestmatten-fuer-legenester
+https://www.huehnerbaron.de/products/pyramidenformige-klappbare-sitzstangen-in-zwei-grossen
+https://www.huehnerbaron.de/collections/futterautomaten-huehner
+https://www.huehnerbaron.de/collections/huhnertranken
+https://www.huehnerbaron.de/collections/ventilatoren
+https://www.huehnerbaron.de/products/stallheizung-solar-solairsave-heizen-mit-sonnenenergie-ohne-stromkosten
+
+# --- things that stand next to the coop
+https://www.huehnerbaron.de/collections/abdeckplanen
+https://www.huehnerbaron.de/collections/nebengebaude
+https://www.huehnerbaron.de/collections/hygieneschleuse
+https://www.huehnerbaron.de/collections/sandbad
+https://www.huehnerbaron.de/products/glasfaser-silo-auf-radern-mit-stabiler-geschweisste-struktur-in-vers-grossen-3
+https://www.huehnerbaron.de/products/mobile-handwaschstation-aquaport-waschbecken-mit-frisch-abwassertank
+
+# --- the whole shop, to catch anything the above misses
+https://www.huehnerbaron.de/collections/stall-hof-weide-zubehor
+https://www.huehnerbaron.de/collections/shop

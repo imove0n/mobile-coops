@@ -1,0 +1,60 @@
+{
+  "model": "huehnermobil-q40",
+  "parts": [
+    "chassis",
+    "door",
+    "door_large",
+    "drawbar",
+    "drawbar_stowed",
+    "egg_hatch",
+    "feeder",
+    "kotrost",
+    "light",
+    "nest",
+    "nest_lever",
+    "nest_slider",
+    "perches",
+    "pop_hole",
+    "pop_hole_auto",
+    "power",
+    "roof",
+    "shell",
+    "skids",
+    "skirt",
+    "solar",
+    "water_tank",
+    "wheels",
+    "windows"
+  ],
+  "base": [
+    "shell",
+    "roof",
+    "door",
+    "egg_hatch",
+    "windows",
+    "pop_hole",
+    "chassis",
+    "skids",
+    "nest",
+    "nest_lever",
+    "kotrost",
+    "perches",
+    "feeder",
+    "water_tank"
+  ],
+  "lift": 0.17,
+  "body": {
+    "x": 2.4,
+    "y": 2.3
+  },
+  "footprint": {
+    "x": 2.74,
+    "y": 2.73
+  },
+  "clear": {
+    "front": 2.1,
+    "back": 1.72
+  },
+  "drawbarReach": 1.42,
+  "kitBytes": 86188
+}

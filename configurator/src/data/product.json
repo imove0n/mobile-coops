@@ -1,0 +1,247 @@
+{
+  "_README": [
+    "Everything here was read off the captured Huehnerbaron pages on 2026-12-07.",
+    "`confirmed: false` means BioGreen has to check it before this goes live.",
+    "A null price is NOT free and NOT a guess - it is 'auf Anfrage', which is",
+    "what the source actually says. Nothing in this file is invented: where a",
+    "number was unavailable it stays null and the UI says so."
+  ],
+  "model": {
+    "id": "q0040",
+    "name": "Hühnermobil Q0040",
+    "hens": {
+      "freeRange": 40,
+      "organic": 26
+    },
+    "hensAlt": {
+      "freeRange": 45,
+      "organic": 33
+    },
+    "hensConflict": true,
+    "_hensNote": "Product page says 40/26, collection page says 45/33. Ask BioGreen.",
+    "area": 4.79,
+    "weightKg": 700,
+    "body": {
+      "x": 2.4,
+      "y": 2.3,
+      "h": 2.4
+    },
+    "footprint": {
+      "x": 2.74,
+      "y": 2.73
+    },
+    "clear": {
+      "front": 2.1,
+      "back": 1.72
+    },
+    "panelMm": 40,
+    "floor": "18 mm Siebdruckplatte"
+  },
+  "packs": [
+    {
+      "id": "starter",
+      "name": {
+        "de": "Starter Pack",
+        "en": "Starter Pack"
+      },
+      "price": 7499,
+      "rrp": null,
+      "confirmed": false,
+      "_source": "Collection page: 'ab 7.499 €'. Read as the cheapest pack.",
+      "includes": [
+        "baseFittings"
+      ]
+    },
+    {
+      "id": "pro",
+      "name": {
+        "de": "Pro Pack",
+        "en": "Pro Pack"
+      },
+      "price": 7999,
+      "rrp": 8999,
+      "confirmed": false,
+      "_source": "Product page showed 7.999 € (regular 8.999 €) with the variant selector on Pro Pack.",
+      "includes": [
+        "baseFittings",
+        "power",
+        "light"
+      ]
+    },
+    {
+      "id": "elite",
+      "name": {
+        "de": "Elite Pack",
+        "en": "Elite Pack"
+      },
+      "price": null,
+      "rrp": null,
+      "confirmed": false,
+      "_source": "Not shown on the captured page. Price needed from BioGreen.",
+      "includes": [
+        "baseFittings",
+        "power",
+        "light",
+        "autoPopHole",
+        "solar"
+      ]
+    }
+  ],
+  "running": [
+    {
+      "id": "skids",
+      "name": {
+        "de": "Kufen",
+        "en": "Skids"
+      },
+      "price": 0,
+      "confirmed": true,
+      "_source": "Standard. Collection page: lifted by forklift or front loader.",
+      "parts": [
+        "drawbar_stowed"
+      ]
+    },
+    {
+      "id": "wheels",
+      "name": {
+        "de": "Räder + Deichsel",
+        "en": "Wheels + drawbar"
+      },
+      "price": null,
+      "confirmed": false,
+      "_source": "Collection page: 'Räder + Deichsel auf Anfrage' for the 40.",
+      "parts": [
+        "wheels",
+        "drawbar"
+      ],
+      "lifts": true
+    }
+  ],
+  "options": [
+    {
+      "id": "skirt",
+      "name": {
+        "de": "Raubtierschutz-Boden",
+        "en": "Predator skirt"
+      },
+      "blurb": {
+        "de": "Verzinkte Bleche entlang des Rahmens, schließen den Spalt unter dem Boden.",
+        "en": "Galvanised panels along the frame, closing the gap under the floor."
+      },
+      "price": null,
+      "confirmed": false,
+      "parts": [
+        "skirt"
+      ],
+      "visible": true
+    },
+    {
+      "id": "autoPopHole",
+      "name": {
+        "de": "Automatische Ausstiegsklappe",
+        "en": "Automatic pop hole"
+      },
+      "blurb": {
+        "de": "24-V-Antrieb statt Handbetrieb. Im Elite Pack enthalten.",
+        "en": "24 V drive instead of the manual flap. Included in the Elite Pack."
+      },
+      "price": null,
+      "confirmed": false,
+      "parts": [
+        "pop_hole_auto"
+      ],
+      "replaces": [
+        "pop_hole"
+      ],
+      "visible": true,
+      "includedIn": [
+        "elite"
+      ]
+    },
+    {
+      "id": "largeDoor",
+      "name": {
+        "de": "Große Tür",
+        "en": "Large door"
+      },
+      "blurb": {
+        "de": "Breiteres Türblatt für besseren Zugang beim Ausmisten.",
+        "en": "A wider leaf, for getting in and out when mucking out."
+      },
+      "price": null,
+      "confirmed": false,
+      "parts": [
+        "door_large"
+      ],
+      "replaces": [
+        "door"
+      ],
+      "visible": true
+    },
+    {
+      "id": "solar",
+      "name": {
+        "de": "Photovoltaik 24 V",
+        "en": "24 V photovoltaics"
+      },
+      "blurb": {
+        "de": "PV-Modul auf dem Dach mit Verteilerkasten. Im Elite Pack enthalten.",
+        "en": "Roof panel plus distribution box. Included in the Elite Pack."
+      },
+      "price": null,
+      "confirmed": false,
+      "parts": [
+        "solar"
+      ],
+      "visible": true,
+      "includedIn": [
+        "elite"
+      ],
+      "requires": "power"
+    },
+    {
+      "id": "nestSlider",
+      "name": {
+        "de": "Nestschieber",
+        "en": "Nest slider"
+      },
+      "blurb": {
+        "de": "Automatischer Nestaustrieb statt Handhebel. Im Nest, in der Innenansicht sichtbar.",
+        "en": "Automatic nest ejector instead of the hand lever. Inside the nest; shown in the interior view."
+      },
+      "price": null,
+      "confirmed": false,
+      "parts": [
+        "nest_slider"
+      ],
+      "visible": false,
+      "replaces": [
+        "nest_lever"
+      ]
+    }
+  ],
+  "baseFittings": {
+    "de": [
+      "Abroll-Familienlegenest mit Eierklappe",
+      "Nestaustrieb (Handhebel)",
+      "CLUCK-O-MATIC 6 Futterautomat, verzinkt",
+      "100-l-Wassertank mit Glockentränke",
+      "Ausstiegsklappe, handbetrieben",
+      "Sitzstangenleiter, 3 Stufen",
+      "Schiebefenster mit Schutzgitter",
+      "Abschließbare Tür"
+    ],
+    "en": [
+      "Roll-away family nest with egg hatch",
+      "Manual nest ejector",
+      "CLUCK-O-MATIC 6 feeder, galvanised",
+      "100 l water tank with bell drinker",
+      "Manual pop hole",
+      "Perch ladder, 3 steps",
+      "Sliding windows with predator mesh",
+      "Lockable door"
+    ]
+  },
+  "pricesCapturedOn": "2026-12-07",
+  "currency": "EUR"
+}
