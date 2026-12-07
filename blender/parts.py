@@ -584,20 +584,23 @@ def part_roof(m):
     ring = [(GUTTER_R, -0.5), (GUTTER_R, 0.5), (GUTTER_R - 0.006, 0.5), (GUTTER_R - 0.006, -0.5)]
     out.append(revolve('gutter', [(r, t * 2 * rx) for r, t in ring],
                        (0, y1 + GUTTER_R, z1 - 0.01), axis='x', material=m['roof']))
-    # The downpipe comes off the end of the gutter, turns the corner and runs
-    # down the DRAWBAR wall - not the back wall, where it used to be, facing
-    # the wrong way. 34-Q0040-SP-09-ausstiegsklappe.jpg looks straight at
-    # that corner: the pipe is on the post, and the shoe at the bottom
-    # discharges out over the side, clear of the pop hole on the same wall.
-    dp_x, dp_y = hx + 0.058, hy - 0.11
+    # The downpipe stays on the BACK wall, hard by the drawbar corner, which
+    # is where the gutter ends and the only place it can be. Only the SHOE
+    # turns: it leaves the pipe sideways, along +X, and throws the water out
+    # past the corner where it shows in the side view - not straight out of
+    # the back, which is what it used to do. 34-Q0040-SP-09-
+    # ausstiegsklappe.jpg catches that corner and the elbow reads edge-on.
+    dp_x, dp_y = hx - 0.09, hy + 0.055
     foot = 0.96
     pipe = [(0.032, -0.5), (0.032, 0.5), (0.026, 0.5), (0.026, -0.5)]
     out.append(revolve('downpipe', [(r, t * (z1 - foot)) for r, t in pipe],
                        (dp_x, dp_y, (z1 + foot) / 2), axis='z', material=m['roof']))
-    # The swan neck back to the gutter, which ends at the corner behind it.
-    run = (y1 + GUTTER_R) - dp_y
+    # The swan neck back under the gutter, a few centimetres behind it.
+    run = GUTTER_R + 0.09
     out.append(revolve('downpipe_head', [(r, t * run) for r, t in pipe],
                        (dp_x, dp_y + run / 2, z1 - 0.01), axis='y', material=m['roof']))
+    # Half the shoe's length past the pipe axis, so it starts on the pipe and
+    # ends 0.11 clear of the side wall rather than straddling it.
     out.append(revolve('downpipe_spout', [(r, t * 0.20) for r, t in pipe],
                        (dp_x + 0.10, dp_y, foot), axis='x', material=m['roof']))
     return join_part('roof', out)
