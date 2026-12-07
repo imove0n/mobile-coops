@@ -313,6 +313,74 @@ def revolve(name, profile, centre, axis='y', segs=24, material=None, smooth=True
     return o
 
 
+def sweep(name, path, r_out, r_in=None, segs=16, material=None, smooth=True):
+    """A pipe swept along a centreline, for the ones that bend.
+
+    revolve() gives a straight pipe or a whole torus, and a bend that leaves
+    one and runs into the other is neither. The cross-section frame is
+    carried ALONG the path rather than rebuilt at each station, so the tube
+    cannot flip where the path turns through vertical - which is exactly
+    where a downpipe bend does its turning.
+
+    r_in makes it hollow, so the mouth reads as an open pipe end.
+    """
+    from mathutils import Matrix, Vector
+    pts = [Vector(p) for p in path]
+    n = len(pts)
+    tan = []
+    for i in range(n):
+        d = pts[1] - pts[0] if i == 0 else (
+            pts[-1] - pts[-2] if i == n - 1 else pts[i + 1] - pts[i - 1])
+        tan.append(d.normalized())
+
+    up = Vector((0.0, 0.0, 1.0))
+    if abs(tan[0].dot(up)) > 0.99:
+        up = Vector((1.0, 0.0, 0.0))
+    nrm = [tan[0].cross(up).normalized()]
+    for i in range(1, n):
+        ax = tan[i - 1].cross(tan[i])
+        v = nrm[-1]
+        if ax.length > 1e-9:
+            v = Matrix.Rotation(tan[i - 1].angle(tan[i]), 4, ax.normalized()) @ v
+        nrm.append((v - tan[i] * v.dot(tan[i])).normalized())
+
+    radii = (r_out,) if r_in is None else (r_out, r_in)
+    ring = len(radii) * segs
+    verts = []
+    for p, t, u in zip(pts, tan, nrm):
+        b = t.cross(u).normalized()
+        for r in radii:
+            for s in range(segs):
+                a = 2 * math.pi * s / segs
+                verts.append(tuple(p + u * (r * math.cos(a)) + b * (r * math.sin(a))))
+
+    faces = []
+    for i in range(n - 1):
+        for w in range(len(radii)):
+            a0, a1 = i * ring + w * segs, (i + 1) * ring + w * segs
+            for s in range(segs):
+                s2 = (s + 1) % segs
+                faces.append((a0 + s, a0 + s2, a1 + s2, a1 + s))
+    if len(radii) == 2:                      # annulus across each open end
+        for i in (0, n - 1):
+            a0, a1 = i * ring, i * ring + segs
+            for s in range(segs):
+                s2 = (s + 1) % segs
+                faces.append((a0 + s, a0 + s2, a1 + s2, a1 + s))
+    else:
+        faces.append(tuple(range(segs)))
+        faces.append(tuple(range((n - 1) * ring, (n - 1) * ring + segs)))
+
+    o = mesh_obj(name, verts, faces, material)
+    recalc(o)                                 # sorts the winding out for us
+    if smooth:
+        bpy.context.view_layer.objects.active = o
+        o.select_set(True)
+        bpy.ops.object.shade_smooth()
+        o.select_set(False)
+    return o
+
+
 def squash(o, about, sx=1.0, sy=1.0, sz=1.0):
     """Scale a finished mesh about a point, in place.
 
@@ -585,24 +653,32 @@ def part_roof(m):
     out.append(revolve('gutter', [(r, t * 2 * rx) for r, t in ring],
                        (0, y1 + GUTTER_R, z1 - 0.01), axis='x', material=m['roof']))
     # The downpipe stays on the BACK wall, hard by the drawbar corner, which
-    # is where the gutter ends and the only place it can be. Only the SHOE
-    # turns: it leaves the pipe sideways, along +X, and throws the water out
-    # past the corner where it shows in the side view - not straight out of
-    # the back, which is what it used to do. 34-Q0040-SP-09-
-    # ausstiegsklappe.jpg catches that corner and the elbow reads edge-on.
+    # is where the gutter ends and the only place it can be. What faced the
+    # wrong way was the SHOE. It is not a stub poking out of the side of the
+    # pipe. A close-up BioGreen sent over (not in reference/, so it is cited
+    # nowhere else) shows a swept bend that leaves the drop and SLOPES down
+    # and out, throwing the water clear of the panel instead of dribbling it
+    # down the ribs. Sixty degrees of turn, which puts the mouth thirty
+    # degrees below horizontal and 0.07 past the side wall.
+    #
+    # Drop and shoe are ONE sweep. Butting a separate elbow onto the bottom
+    # of a revolved pipe leaves two skins over the overlap fighting for the
+    # same pixels, and the join shows as a ragged ring.
     dp_x, dp_y = hx - 0.09, hy + 0.055
-    foot = 0.96
-    pipe = [(0.032, -0.5), (0.032, 0.5), (0.026, 0.5), (0.026, -0.5)]
-    out.append(revolve('downpipe', [(r, t * (z1 - foot)) for r, t in pipe],
-                       (dp_x, dp_y, (z1 + foot) / 2), axis='z', material=m['roof']))
+    foot = 1.00                        # where the drop stops and the bend starts
+    bend_r, turn, lip = 0.085, math.radians(60), 0.14
+    bx = dp_x + bend_r                 # the bend's centre of curvature
+    path = [(dp_x, dp_y, z1 + 0.02), (dp_x, dp_y, foot + 0.12)]
+    path += [(bx - bend_r * math.cos(a), dp_y, foot - bend_r * math.sin(a))
+             for a in (turn * k / 8 for k in range(9))]
+    path.append((path[-1][0] + lip * math.sin(turn), dp_y,
+                 path[-1][2] - lip * math.cos(turn)))
+    out.append(sweep('downpipe', path, 0.032, 0.026, segs=16, material=m['roof']))
     # The swan neck back under the gutter, a few centimetres behind it.
+    pipe = [(0.032, -0.5), (0.032, 0.5), (0.026, 0.5), (0.026, -0.5)]
     run = GUTTER_R + 0.09
     out.append(revolve('downpipe_head', [(r, t * run) for r, t in pipe],
                        (dp_x, dp_y + run / 2, z1 - 0.01), axis='y', material=m['roof']))
-    # Half the shoe's length past the pipe axis, so it starts on the pipe and
-    # ends 0.11 clear of the side wall rather than straddling it.
-    out.append(revolve('downpipe_spout', [(r, t * 0.20) for r, t in pipe],
-                       (dp_x + 0.10, dp_y, foot), axis='x', material=m['roof']))
     return join_part('roof', out)
 
 
