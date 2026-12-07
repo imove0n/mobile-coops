@@ -59,7 +59,7 @@
       "host": "door",
       "label": "door",
       "pivot": [
-        0.88,
+        1.18,
         1.225,
         1.19
       ],
@@ -75,7 +75,7 @@
       "host": "door_large",
       "label": "door",
       "pivot": [
-        1.11,
+        1.18,
         1.225,
         1.19
       ],
@@ -91,7 +91,7 @@
       "host": "egg_hatch",
       "label": "eggHatch",
       "pivot": [
-        -0.55,
+        -0.64,
         1.54,
         1.18
       ],
@@ -164,5 +164,5 @@
     "back": 1.72
   },
   "drawbarReach": 1.42,
-  "kitBytes": 118080
+  "kitBytes": 118348
 }

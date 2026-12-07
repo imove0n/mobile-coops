@@ -61,11 +61,41 @@ OVER_FRONT, OVER_BACK, OVER_SIDE = 0.16, 0.10, 0.05
 ROOF_T = 0.05
 GUTTER_R = 0.045
 
-# Openings - measured off the photographs against the known 2.40 m width.
-DOOR_W, DOOR_H, DOOR_X = 0.80, 1.95, 0.46
+# Openings on the door wall, measured off 26-Q0040-SP-01-hauptbild.jpg.
+#
+# Not by eye this time. The galvanised trim is bright and desaturated where
+# the green is neither, so the jambs can be found by scanning a row of
+# pixels; the two corner posts and the panel joint at the half-way mark give
+# three correspondences, which is enough to fit the perspective along the
+# wall and read the rest off in metres. That fit returns the door opening as
+# 0.801 m - DOOR_W, arrived at independently - so it can be trusted for the
+# two things it says were wrong:
+#
+#   door opening   1.561 -> 2.362 m from the left corner, i.e. hard against
+#                  the right-hand corner post, not 0.34 m in from it
+#   egg hatch      0.037 -> 1.082 m, a 1.045 m frame, not 0.84 m
+#
+# The hatch width is its own corroboration: at 1.045 m it spans the whole
+# roll-away nest behind it (1.07 m), which is what a family nest needs if a
+# hand is to reach the length of the trough.
+DOOR_W, DOOR_H = 0.80, 1.95
 DOOR_LARGE_W = 1.26                 # the "grosse Tuer" option
+DOOR_X1 = 1.16                      # right edge of the opening, off the corner
 DOOR_WIN = (0.40, 0.44, 1.46)
-HATCH_W, HATCH_H, HATCH_Z, HATCH_X = 0.78, 0.22, 1.15, -0.55
+# The top corners of the door surround are cut off at 45 degrees. It is the
+# one thing about this coop you could sketch from memory.
+DOOR_CHAMFER = 0.105
+HATCH_W, HATCH_H, HATCH_Z, HATCH_X = 0.98, 0.22, 1.15, -0.64
+
+
+def door_cx(width):
+    """Centre of a door leaf of this width.
+
+    Both leaves hang from the SAME hinge, hard by the corner post, so a
+    wider one grows inboard rather than sliding across. Centring each on a
+    fixed DOOR_X instead would push the 1.26 m leaf 0.19 m past the corner.
+    """
+    return DOOR_X1 - width / 2
 WIN_W, WIN_H, WIN_Z, WIN_Y = 1.37, 0.58, 1.32, -0.15
 # The Ausstiegsklappe sits further forward than an earlier pass had it, and
 # its sill is on the floor: 34-...-ausstiegsklappe.jpg looks straight through
@@ -83,10 +113,17 @@ POP_W, POP_H, POP_Y = 0.35, 0.50, 0.37
 # what you look at through the hole, so it has to be cut like the panel.
 LINING_T = 0.008
 
-# The exterior lamp, read off 26-Q0040-SP-01-hauptbild.jpg against the known
-# 2.40 m wall. A stock oval bulkhead fitting, about 255 x 175 mm.
-LAMP_W, LAMP_H, LAMP_D = 0.255, 0.175, 0.105
-LAMP_C = (-0.25, FLOOR_Z + 1.90)    # x along the door wall, and height
+# The exterior lamp, measured on the same fitted perspective as the door and
+# the hatch: it spans 1.08 -> 1.44 m from the left corner, so its centre is
+# 1.26 m along - just inboard of the door, NOT out over the egg hatch where
+# an earlier pass put it, 0.31 m too far.
+#
+# The width comes out at 0.36 m and the height at 0.17, but both are read
+# through the studio shot's bloom, which adds about the same amount all
+# round. Discounting it leaves a flatter oval than the first attempt: this
+# is a 300 x 160 fitting, not 255 x 175.
+LAMP_W, LAMP_H, LAMP_D = 0.300, 0.162, 0.105
+LAMP_C = (0.06, FLOOR_Z + 1.93)     # x along the door wall, and height
 
 # The 230 V inlet on the drawbar wall: a stock IP65 four-module enclosure,
 # about 150 x 215 mm, with the blue CEE connector slung under it. Hard by the
@@ -461,7 +498,8 @@ def part_shell(m):
             cut(w, box('c%d' % i, size, centre))
 
     # The widest door variant is cut, so either leaf drops into the hole.
-    pierce((w_front, l_front), (DOOR_LARGE_W, 0.4, DOOR_H), (DOOR_X, -hy, FLOOR_Z + DOOR_H / 2))
+    pierce((w_front, l_front), (DOOR_LARGE_W, 0.4, DOOR_H),
+           (door_cx(DOOR_LARGE_W), -hy, FLOOR_Z + DOOR_H / 2))
     pierce((w_front, l_front), (HATCH_W, 0.4, HATCH_H), (HATCH_X, -hy, FLOOR_Z + HATCH_Z))
     for w, l, sx in ((w_left, l_left, -1), (w_right, l_right, 1)):
         pierce((w, l), (0.4, WIN_W, WIN_H), (sx * hx, WIN_Y, FLOOR_Z + WIN_Z))
@@ -573,17 +611,18 @@ def _door(m, name, width):
     hy = BODY_Y / 2
     z = FLOOR_Z + DOOR_H / 2
     dw, dh, dz = DOOR_WIN
-    x0, x1 = DOOR_X - width / 2, DOOR_X + width / 2
+    cx = door_cx(width)
+    x0, x1 = cx - width / 2, cx + width / 2
     rd = PANEL_T + LINING_T
 
-    leaf = [box('leaf', (width - 0.01, 0.045, DOOR_H - 0.01), (DOOR_X, -hy - 0.012, z), m['green'])]
-    leaf += frame('dframe', width, DOOR_H, (DOOR_X, -hy - 0.012, z), 'y', m['zinc'])
-    leaf.append(box('glass', (dw, 0.006, dh), (DOOR_X, -hy - 0.030, FLOOR_Z + dz), m['glass']))
-    leaf += frame('dwin', dw, dh, (DOOR_X, -hy - 0.034, FLOOR_Z + dz), 'y', m['zinc'], t=0.025, d=0.020)
+    leaf = [box('leaf', (width - 0.01, 0.045, DOOR_H - 0.01), (cx, -hy - 0.012, z), m['green'])]
+    leaf += frame('dframe', width, DOOR_H, (cx, -hy - 0.012, z), 'y', m['zinc'])
+    leaf.append(box('glass', (dw, 0.006, dh), (cx, -hy - 0.030, FLOOR_Z + dz), m['glass']))
+    leaf += frame('dwin', dw, dh, (cx, -hy - 0.034, FLOOR_Z + dz), 'y', m['zinc'], t=0.025, d=0.020)
     # White inside, like the panel it is cut from - and now something you
     # actually see, because the leaf turns its back to you when it opens.
     leaf.append(box('leaf_lining', (width - 0.03, 0.006, DOOR_H - 0.03),
-                    (DOOR_X, -hy + 0.013, z), m['white']))
+                    (cx, -hy + 0.013, z), m['white']))
     # A green lever EACH side of the brass lock case, as in 17-Q40-grosse-
     # Tuer.jpg. The inner one only ever shows on an open door.
     for sy, dy in ((-1, -0.075), (1, 0.024)):
@@ -596,23 +635,34 @@ def _door(m, name, width):
     for k in (-1, 0, 1):
         fixed.append(box('hinge_%d' % (k + 1), (0.05, 0.05, 0.10),
                          (x1 + 0.01, -hy - 0.03, z + k * 0.72), m['zinc']))
-    # The shell is cut to the LARGE door, so a standard leaf leaves a slot
-    # EACH SIDE of it. One infill used to be enough only because the inner
-    # lining was an uncut slab and quietly plugged the other side; now that
-    # the lining is cut too, an unfilled slot is daylight.
+    # The shell is cut to the LARGE door, and both leaves hang from the same
+    # hinge at the corner, so a standard leaf leaves its slot entirely on the
+    # INBOARD side - one infill, not one each side. An unfilled slot is
+    # daylight now that the inner lining is cut too.
     if width < DOOR_LARGE_W:
-        gap = (DOOR_LARGE_W - width) / 2
-        for sx in (-1, 1):
-            cx = DOOR_X + sx * (width / 2 + gap / 2)
-            fixed.append(box('infill_%d' % sx, (gap, PANEL_T, DOOR_H + 0.02),
-                             (cx, -hy + PANEL_T / 2, z), m['green']))
-            fixed.append(box('infill_lin_%d' % sx, (gap, LINING_T, DOOR_H + 0.02),
-                             (cx, -hy + PANEL_T + LINING_T / 2, z), m['white']))
-    fixed += reveal('rev', width, DOOR_H, (DOOR_X, -hy + rd / 2, z), 'y', m['zinc'], rd)
+        gap = DOOR_LARGE_W - width
+        gx = x0 - gap / 2
+        fixed.append(box('infill', (gap, PANEL_T, DOOR_H + 0.02),
+                         (gx, -hy + PANEL_T / 2, z), m['green']))
+        fixed.append(box('infill_lin', (gap, LINING_T, DOOR_H + 0.02),
+                         (gx, -hy + PANEL_T + LINING_T / 2, z), m['white']))
+    fixed += reveal('rev', width, DOOR_H, (cx, -hy + rd / 2, z), 'y', m['zinc'], rd)
     # The threshold runs a little further into the room than the rest of the
     # reveal: it is a galvanised sill you step over, not just an edge.
     fixed.append(box('sill', (width + 0.02, rd + 0.055, 0.012),
-                     (DOOR_X, -hy + (rd + 0.055) / 2, FLOOR_Z + 0.006), m['zinc']))
+                     (cx, -hy + (rd + 0.055) / 2, FLOOR_Z + 0.006), m['zinc']))
+    # The cut-off top corners. The surround carries them, so they read on an
+    # open door as well as a shut one; the leaf behind stays square, and the
+    # triangle they cover is door-green against wall-green, which at this
+    # size is a joint you could not see if it were there.
+    ct = DOOR_CHAMFER
+    for sx in (-1, 1):
+        fixed.append(bar_between('chamfer_%d' % sx,
+                                 (cx + sx * (width / 2 + 0.012), -hy - 0.016,
+                                  FLOOR_Z + DOOR_H - ct),
+                                 (cx + sx * (width / 2 - ct), -hy - 0.016,
+                                  FLOOR_Z + DOOR_H + 0.012),
+                                 0.030, 0.030, m['zinc']))
     return {name: join_part(name, fixed),
             name + '_leaf': join_part(name + '_leaf', leaf)}
 
@@ -1399,9 +1449,11 @@ def openings():
     out = []
     # Outward is -Y, and the hinge stands off the leaf's outer face, so the
     # leaf clears its own frame on the way round - as a butt hinge does.
-    for name, width in (('door', DOOR_W), ('door_large', DOOR_LARGE_W)):
+    # Both leaves share one hinge line, because both hang off the same corner
+    # post - which is why this no longer depends on the width at all.
+    for name in ('door', 'door_large'):
         out.append(_hinge(name + '_leaf', name,
-                          (DOOR_X + width / 2 + 0.020, -hy - 0.040, FLOOR_Z + DOOR_H / 2),
+                          (DOOR_X1 + 0.020, -hy - 0.040, FLOOR_Z + DOOR_H / 2),
                           (0, 0, 1), 1.75, 'door'))
     out.append(_hinge('egg_hatch_leaf', 'egg_hatch',
                       (HATCH_X, -hy - 0.030, FLOOR_Z + HATCH_Z + HATCH_H / 2 + 0.030),
