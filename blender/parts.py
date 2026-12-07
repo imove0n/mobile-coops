@@ -534,6 +534,27 @@ def part_shell(m):
         out.append(box('base_trim_x%d' % sx, (0.022, BODY_Y + 0.03, 0.085),
                        (sx * (hx + 0.009), 0, wz + 0.042), m['zinc']))
 
+    # A galvanised-framed fitting on the BACK wall, in from the downpipe
+    # corner: a dark recessed panel with a small hood projecting over it.
+    # It is in every photograph that shows this corner - 34-...-
+    # ausstiegsklappe.jpg and 35-...-versetzbar.jpg both have it - and the
+    # back wall was otherwise bare, which is what made it noticeable.
+    #
+    # What it DOES is not established. A vent, a cable gland and a feed
+    # inlet all look like this from outside, so it is modelled as seen and
+    # named for where it sits rather than for a function it might not have.
+    # The size is read off the close-up against the 100 mm rib pitch; of
+    # everything on this coop it is the figure most worth confirming.
+    bw, bh = 0.22, 0.40
+    bx, bz = 0.65, FLOOR_Z + 0.85
+    out.append(box('wallbox_plate', (bw, 0.014, bh), (bx, hy + 0.007, bz), m['zinc']))
+    out.append(box('wallbox_face', (bw - 0.060, 0.012, bh - 0.075),
+                   (bx, hy + 0.017, bz - 0.022), m['dark']))
+    out.append(box('wallbox_hood', (bw - 0.044, 0.048, 0.072),
+                   (bx, hy + 0.031, bz + bh / 2 - 0.042), m['zinc']))
+    out.append(box('wallbox_hood_face', (bw - 0.076, 0.009, 0.042),
+                   (bx, hy + 0.055, bz + bh / 2 - 0.048), m['dark']))
+
     # There is NO second hatch beside the pop hole. 13-Q40-Deichsel.jpg looks
     # like two stacked openings, so an earlier pass modelled a 'nest lever'
     # hatch as well. 34-...-ausstiegsklappe.jpg settles it: the upper dark
@@ -563,14 +584,22 @@ def part_roof(m):
     ring = [(GUTTER_R, -0.5), (GUTTER_R, 0.5), (GUTTER_R - 0.006, 0.5), (GUTTER_R - 0.006, -0.5)]
     out.append(revolve('gutter', [(r, t * 2 * rx) for r, t in ring],
                        (0, y1 + GUTTER_R, z1 - 0.01), axis='x', material=m['roof']))
-    dp_y = hy + 0.055
+    # The downpipe comes off the end of the gutter, turns the corner and runs
+    # down the DRAWBAR wall - not the back wall, where it used to be, facing
+    # the wrong way. 34-Q0040-SP-09-ausstiegsklappe.jpg looks straight at
+    # that corner: the pipe is on the post, and the shoe at the bottom
+    # discharges out over the side, clear of the pop hole on the same wall.
+    dp_x, dp_y = hx + 0.058, hy - 0.11
+    foot = 0.96
     pipe = [(0.032, -0.5), (0.032, 0.5), (0.026, 0.5), (0.026, -0.5)]
-    out.append(revolve('downpipe', [(r, t * (z1 - 0.95)) for r, t in pipe],
-                       (hx - 0.09, dp_y, (z1 - 0.95) / 2 + 0.95), axis='z', material=m['roof']))
-    out.append(revolve('downpipe_head', [(r, t * (GUTTER_R + 0.09)) for r, t in pipe],
-                       (hx - 0.09, dp_y + (GUTTER_R + 0.09) / 2, z1 - 0.01), axis='y', material=m['roof']))
+    out.append(revolve('downpipe', [(r, t * (z1 - foot)) for r, t in pipe],
+                       (dp_x, dp_y, (z1 + foot) / 2), axis='z', material=m['roof']))
+    # The swan neck back to the gutter, which ends at the corner behind it.
+    run = (y1 + GUTTER_R) - dp_y
+    out.append(revolve('downpipe_head', [(r, t * run) for r, t in pipe],
+                       (dp_x, dp_y + run / 2, z1 - 0.01), axis='y', material=m['roof']))
     out.append(revolve('downpipe_spout', [(r, t * 0.20) for r, t in pipe],
-                       (hx - 0.09, dp_y + 0.10, 0.96), axis='y', material=m['roof']))
+                       (dp_x + 0.10, dp_y, foot), axis='x', material=m['roof']))
     return join_part('roof', out)
 
 
