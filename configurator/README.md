@@ -23,7 +23,7 @@ the planner are simply absent here:
 | Geometry | assembled at runtime from a lattice | modelled in place in Blender |
 | Kit | 26 parts, instanced, shared materials | 30 parts, shown/hidden |
 | Textures | wood grain, so materials must be **baked** | flat PBR, **nothing to bake** |
-| Kit size | 624 KB | **103 KB** |
+| Kit size | 624 KB | **110 KB** |
 | State | modules, fences, area, undo/redo | three fields |
 
 Because every part is modelled at its final world position, the runtime does

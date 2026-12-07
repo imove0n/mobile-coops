@@ -83,6 +83,11 @@ POP_W, POP_H, POP_Y = 0.35, 0.50, 0.37
 # what you look at through the hole, so it has to be cut like the panel.
 LINING_T = 0.008
 
+# The exterior lamp, read off 26-Q0040-SP-01-hauptbild.jpg against the known
+# 2.40 m wall. A stock oval bulkhead fitting, about 255 x 175 mm.
+LAMP_W, LAMP_H, LAMP_D = 0.255, 0.175, 0.105
+LAMP_C = (-0.25, FLOOR_Z + 1.90)    # x along the door wall, and height
+
 # Running gear. The wheels lower to lift the runners clear, so choosing them
 # raises the whole coop; the app reads LIFT out of the manifest.
 WHEEL_R, WHEEL_W = 0.285, 0.190
@@ -166,6 +171,11 @@ def M():
         # tray rather than as a surface lying on it.
         'turf': mat('nest_turf', (0.055, 0.058, 0.050), rough=0.95),
         'curtain': mat('nest_curtain', (0.075, 0.115, 0.040), rough=0.55),
+        # The exterior lamp is glossy moulded polycarbonate, brighter and
+        # much shinier than the matt white panel skin it is screwed to.
+        'lamp': mat('lamp_white', (0.86, 0.87, 0.86), rough=0.26),
+        'seam': mat('lamp_seam', (0.26, 0.27, 0.26), rough=0.45),
+        'lens': mat('pir_lens', (0.105, 0.108, 0.115), rough=0.32),
     }
 
 
@@ -257,6 +267,25 @@ def revolve(name, profile, centre, axis='y', segs=24, material=None, smooth=True
         o.select_set(True)
         bpy.ops.object.shade_smooth()
         o.select_set(False)
+    return o
+
+
+def squash(o, about, sx=1.0, sy=1.0, sz=1.0):
+    """Scale a finished mesh about a point, in place.
+
+    Setting o.scale would scale about the WORLD origin, because mesh_obj and
+    revolve both leave the object's origin at (0, 0, 0) and carry the
+    position in the vertices. Same trap as rotation - see bar_between.
+
+    This is how an oval dome gets built: a dome IS a surface of revolution,
+    and an oval one is that same dome squashed.
+    """
+    ax, ay, az = about
+    for v in o.data.vertices:
+        v.co.x = ax + (v.co.x - ax) * sx
+        v.co.y = ay + (v.co.y - ay) * sy
+        v.co.z = az + (v.co.z - az) * sz
+    o.data.update()
     return o
 
 
@@ -829,17 +858,76 @@ def part_skirt(m):
 
 
 def part_light(m):
-    """Exterior motion light - Pro pack and up."""
-    hy = BODY_Y / 2
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.085, location=(-0.25, -hy - 0.055, FLOOR_Z + 1.90))
-    o = bpy.context.active_object
-    o.name = o.data.name = 'lamp'
-    o.scale = (1.0, 0.75, 0.62)
-    bpy.ops.object.transform_apply(scale=True)
-    o.data.materials.append(m['white'])
-    bpy.ops.object.shade_smooth()
-    bpy.ops.object.select_all(action='DESELECT')
-    return join_part('light', [o])
+    """Exterior light with motion sensor - Pro pack and up.
+
+    An oval bulkhead lamp, the sort sold as an "Ovalleuchte":
+
+        a flat oval backplate screwed to the panel
+        a shallow dome standing proud of it
+        a dark seam straight across the middle, where the two shells meet
+        the PIR module slung underneath, lens looking down and out
+
+    26-Q0040-SP-01-hauptbild.jpg shows all four. An earlier pass had one
+    squashed UV sphere and none of them, which read as a white egg stuck to
+    the wall - and the sensor, which is the whole reason this fitting is
+    listed in the Pro pack, was simply absent.
+    """
+    y0 = -BODY_Y / 2
+    cx, cz = LAMP_C
+    rx, rz = LAMP_W / 2, LAMP_H / 2
+    flat = rz / rx                 # squash a round dome by this to get the oval
+    # The dome sits well inside the plate: in the photograph the plate's rim
+    # shows all the way round as a bright ring, and a dome that nearly
+    # reaches the edge swallows it.
+    r, d = rx - 0.021, LAMP_D
+    nose = -0.015                  # how far the dome starts off the wall
+    out = []
+
+    # Backplate, with a rounded edge rather than a cut one.
+    plate = [(0.000, 0.000), (rx - 0.006, 0.000), (rx, -0.006),
+             (rx, -0.011), (rx - 0.006, -0.016), (0.000, -0.016)]
+    out.append(squash(revolve('plate', plate, (cx, y0, cz), axis='y', segs=32,
+                              material=m['lamp'], smooth=False),
+                      (cx, y0, cz), sz=flat))
+
+    # The dome: a quarter ellipse spun about the wall normal, then flattened.
+    arc = [(max(0.004, r * math.cos(k * math.pi / 24)),
+            nose - d * math.sin(k * math.pi / 24)) for k in range(13)]
+    out.append(squash(revolve('dome', arc + [(0.0, nose)], (cx, y0, cz),
+                              axis='y', segs=32, material=m['lamp']),
+                      (cx, y0, cz), sz=flat))
+
+    # The seam. It is the one feature that stops this reading as a blob, and
+    # it is the dome's own equator - so in plan it follows an ellipse, and a
+    # straight bar laid across the face would sink in at both ends. Built as
+    # a closed tube swept along that ellipse; the squash does not touch it,
+    # because the equator is where the squash has no effect.
+    n, sv, sf = 18, [], []
+    for k in range(n + 1):
+        c, s = math.cos(math.pi * k / n), math.sin(math.pi * k / n)
+        for rr, dd in ((r + 0.003, d + 0.003), (r - 0.013, d - 0.013)):
+            x, y = cx + rr * c, y0 + nose - dd * s
+            sv += [(x, y, cz - 0.005), (x, y, cz + 0.005)]
+    for k in range(n):
+        b, nb = 4 * k, 4 * (k + 1)
+        sf += [(b + 0, b + 1, nb + 1, nb + 0), (b + 1, b + 3, nb + 3, nb + 1),
+               (b + 3, b + 2, nb + 2, nb + 3), (b + 2, b + 0, nb + 0, nb + 2)]
+    sf += [(0, 1, 3, 2), (4 * n + 2, 4 * n + 3, 4 * n + 1, 4 * n + 0)]
+    seam = mesh_obj('seam', sv, sf, m['seam'])
+    recalc(seam)
+    out.append(seam)
+
+    # The PIR module. Small, but it is what says "motion sensor" rather than
+    # "light", and the ribs are the Fresnel segments on its window.
+    pw, pd, ph = 0.064, 0.038, 0.054
+    px, py, pz = cx, y0 + nose - 0.046, cz - rz - ph / 2 + 0.012
+    out.append(box('pir', (pw, pd, ph), (px, py, pz), m['lamp']))
+    out.append(box('pir_lens', (pw - 0.012, 0.009, ph - 0.018),
+                   (px, py - pd / 2 - 0.003, pz), m['lens']))
+    for i in range(3):
+        out.append(box('pir_rib%d' % i, (pw - 0.014, 0.004, 0.0025),
+                       (px, py - pd / 2 - 0.008, pz - 0.014 + i * 0.014), m['lamp']))
+    return join_part('light', out)
 
 
 def part_power(m):
