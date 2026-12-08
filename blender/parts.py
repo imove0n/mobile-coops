@@ -81,13 +81,32 @@ GUTTER_R = 0.045
 # roll-away nest behind it (1.07 m), which is what a family nest needs if a
 # hand is to reach the length of the trough.
 DOOR_W, DOOR_H = 0.80, 1.95
-DOOR_LARGE_W = 1.26                 # the "grosse Tuer" option
+# 1.10, not 1.26. On 86 the door runs from about 50% of the wall to the
+# corner post, which is 1.10 wide; 1.26 was a guess at "a wider leaf" and
+# it put the leaf's edge hard against the egg hatch - the audit has been
+# carrying that contact as expected for days. Moving the hatch to where the
+# nest says it goes would have driven the two through each other.
+DOOR_LARGE_W = 1.10                 # the "grosse Tuer" option
 DOOR_X1 = 1.16                      # right edge of the opening, off the corner
 DOOR_WIN = (0.40, 0.44, 1.46)
 # The top corners of the door surround are cut off at 45 degrees. It is the
 # one thing about this coop you could sketch from memory.
 DOOR_CHAMFER = 0.105
-HATCH_W, HATCH_H, HATCH_Z, HATCH_X = 0.98, 0.22, 1.15, -0.64
+# The egg hatch sits further along the wall than this had it. Two things
+# say so and they agree.
+#
+# 86, the hero shot: the hatch runs from about 10% to 48% of the door wall,
+# and this had it at 3% to 44% - the whole thing a wall-thickness too far
+# into the corner, which is what you can see as a bare strip of green down
+# the left side that is not there on the real one.
+#
+# And the NEST, which is the reason the hatch exists: it spans 1.7% to 48.3%
+# of the same wall. A hatch you reach the eggs through should finish where
+# the nest finishes, and the photograph's 48% is the nest's 48.3%. It did
+# not - it stopped 0.11 short, so the far end of the roll-away was behind
+# panel. Lining its right edge up with the end of the nest puts its left
+# edge at 9.6%, which is the photograph's 10%.
+HATCH_W, HATCH_H, HATCH_Z, HATCH_X = 0.98, 0.22, 1.15, -0.52
 
 
 def door_cx(width):

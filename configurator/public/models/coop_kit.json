@@ -93,7 +93,7 @@
       "host": "egg_hatch",
       "label": "eggHatch",
       "pivot": [
-        -0.64,
+        -0.52,
         1.54,
         1.18
       ],
@@ -160,5 +160,5 @@
     "back": 1.72
   },
   "drawbarReach": 1.42,
-  "kitBytes": 123800
+  "kitBytes": 123732
 }

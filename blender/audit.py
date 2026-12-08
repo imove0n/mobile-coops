@@ -60,7 +60,7 @@ EXPECTED = {
     ('chassis', 'drawbar'), ('chassis', 'drawbar_stowed'), ('chassis', 'skids'),
     ('chassis', 'skirt'), ('chassis', 'wheels'), ('drawbar', 'skirt'),
     ('skids', 'skirt'), ('light', 'shell'), ('power', 'shell'),
-    ('drawbar', 'shell'), ('door_large_leaf', 'egg_hatch_leaf'),
+    ('drawbar', 'shell'),
     ('door', 'light'), ('door_large', 'light'),
     # auto_blank fills the driven door's hole exactly, so its edges are
     # flush with the cut. Expected in the same way a frame bedded into the
