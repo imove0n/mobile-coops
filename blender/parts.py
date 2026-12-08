@@ -637,17 +637,27 @@ def part_shell(m):
     # What it DOES is still not established. A vent, a cable gland and a
     # feed inlet all look like this from outside, so it is modelled as seen
     # and named for where it sits rather than for a function it might not
-    # have. The size is read off the close-up against the 100 mm rib pitch;
-    # of everything on this coop it is the figure most worth confirming.
-    bw, bh = 0.22, 0.40
-    by, bz = BOX_Y, FLOOR_Z + 0.85
+    # have.
+    #
+    # Size and height re-read off 76, which is the only sharp close-up of
+    # it, against two references on that same wall: the chassis rail at
+    # 0.175 and the window frame's bottom edge at 1.245, 638 px apart, which
+    # fixes the vertical scale at 1.68 mm/px. That puts the fitting's centre
+    # at 0.73 and its height at 0.14 - not 0.40 at 1.10, which is what it
+    # had been and which pushed it 55 mm up into the window frame.
+    #
+    # Still an estimate off one photograph of a wall seen at an angle. The
+    # height is the sounder of the two figures; the width leans on the rib
+    # pitch and is the softer.
+    bw, bh = 0.18, 0.14
+    by, bz = BOX_Y, FLOOR_Z + 0.48
     out.append(box('wallbox_plate', (0.014, bw, bh), (hx + 0.007, by, bz), m['zinc']))
-    out.append(box('wallbox_face', (0.012, bw - 0.060, bh - 0.075),
-                   (hx + 0.017, by, bz - 0.022), m['dark']))
-    out.append(box('wallbox_hood', (0.048, bw - 0.044, 0.072),
-                   (hx + 0.031, by, bz + bh / 2 - 0.042), m['zinc']))
-    out.append(box('wallbox_hood_face', (0.009, bw - 0.076, 0.042),
-                   (hx + 0.055, by, bz + bh / 2 - 0.048), m['dark']))
+    out.append(box('wallbox_face', (0.012, bw - 0.050, bh - 0.040),
+                   (hx + 0.017, by, bz - 0.010), m['dark']))
+    out.append(box('wallbox_hood', (0.040, bw - 0.044, 0.034),
+                   (hx + 0.027, by, bz + bh / 2 - 0.019), m['zinc']))
+    out.append(box('wallbox_hood_face', (0.009, bw - 0.076, 0.020),
+                   (hx + 0.047, by, bz + bh / 2 - 0.023), m['dark']))
 
     # There is NO second hatch beside the pop hole. 13-Q40-Deichsel.jpg looks
     # like two stacked openings, so an earlier pass modelled a 'nest lever'

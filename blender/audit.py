@@ -16,6 +16,13 @@ boxes, because a bounding box says the roof and the drawbar collide:
     moving      every leaf, swept through its whole travel, against the rest
     ground      the lowest point of each configuration, after its lift
 
+ONE BLIND SPOT, worth knowing before trusting a clean run: parts are JOINED
+before export, so a clash between two things inside the same part is
+invisible here. The wall fitting lives inside `shell`, and ('shell',
+'windows') is expected - so when that fitting grew up into the window frame
+this said nothing at all. Anything added to an existing part still has to
+be looked at.
+
 A hit is NOT automatically a defect. Frames are meant to sit in walls and the
 chassis is meant to pass through the shell, so the output is a ranked list to
 read, not a pass/fail. EXPECTED below carries the ones that have been looked
