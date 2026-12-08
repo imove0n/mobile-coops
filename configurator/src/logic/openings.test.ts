@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { hinges, leafFor, openable, NO_HINGES, type Opening } from './openings'
+import { hinges, leafFor, openable, slides, NO_HINGES, type Opening } from './openings'
 import { resolveParts } from './resolve'
 import type { Manifest } from '../scene/useKit'
 import type { Config } from './types'
@@ -11,6 +11,13 @@ const OPENING = (part: string, host: string, label = 'door'): Opening => ({
   pivot: [0, 1, 0],
   axis: [0, 1, 0],
   angle: 1.5,
+})
+
+const SLIDING = (part: string, host: string, label = 'popHole'): Opening => ({
+  part,
+  host,
+  label,
+  travel: [0, 0.545, 0],
 })
 
 const MANIFEST = (openings: Opening[]): Manifest =>
@@ -102,5 +109,25 @@ describe('the parts a configuration resolves to', () => {
     expect(parts).toContain('pop_hole_auto_leaf')
     expect(parts).not.toContain('pop_hole')
     expect(parts).not.toContain('pop_hole_leaf')
+  })
+})
+
+describe('slides', () => {
+  it('tells a lifted leaf from a swung one', () => {
+    // The driven pop hole is a door on guides, so the manifest gives it a
+    // travel and no pivot. Everything else gets a hinge. Reading the wrong
+    // one would rotate a door about the world origin, which is the loudest
+    // possible failure and also the easiest to prevent.
+    expect(slides(SLIDING('pop_hole_auto_leaf', 'pop_hole_auto'))).toBe(true)
+    expect(slides(OPENING('door_leaf', 'door'))).toBe(false)
+  })
+
+  it('indexes a slide the same way as a hinge', () => {
+    // Clicking the surround has to open it whichever kind it is.
+    const h = hinges(MANIFEST([SLIDING('pop_hole_auto_leaf', 'pop_hole_auto')]))
+    expect(leafFor('pop_hole_auto', h)).toBe('pop_hole_auto_leaf')
+    expect(openable(['shell', 'pop_hole_auto', 'pop_hole_auto_leaf'], h)).toEqual([
+      'pop_hole_auto_leaf',
+    ])
   })
 })

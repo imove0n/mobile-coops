@@ -8,9 +8,10 @@
  * move and with no per-part special case.
  *
  * The exception is anything that OPENS. A leaf is modelled shut like the
- * rest, and the hinge it turns about comes out of the manifest - so the one
- * transform this app applies to a part it did not place is a rotation about
- * a line Blender measured. See logic/openings.ts.
+ * rest, and how it moves comes out of the manifest - so the only transforms
+ * this app applies to a part it did not place are a rotation about a line
+ * Blender measured, and a slide along a vector Blender measured. See
+ * logic/openings.ts.
  */
 import { useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { useFrame, type ThreeEvent } from '@react-three/fiber'
@@ -24,7 +25,7 @@ import {
   Vector3,
   type Object3D,
 } from 'three'
-import { NO_HINGES, type Hinges, type Opening } from '../logic/openings'
+import { NO_HINGES, slides, type Hinges, type Slide, type Swing } from '../logic/openings'
 import { useKit } from './useKit'
 
 interface Props {
@@ -112,7 +113,7 @@ function Hinged({
   opening,
   open,
   ...picked
-}: { node: Object3D; opening: Opening; open: boolean } & Picked) {
+}: { node: Object3D; opening: Swing; open: boolean } & Picked) {
   const ref = useRef<Group>(null)
   const angle = useRef(0)
   const axis = useMemo(() => new Vector3(...opening.axis).normalize(), [opening])
@@ -140,6 +141,49 @@ function Hinged({
     <group ref={ref} position={opening.pivot}>
       <Pickable {...picked}>
         <primitive object={node} position={back} />
+      </Pickable>
+    </group>
+  )
+}
+
+/**
+ * One leaf that is LIFTED rather than swung.
+ *
+ * Simpler than Hinged, and deliberately so: a translation does not care
+ * where the object's origin is, so none of the -pivot/+pivot business
+ * above is needed. The geometry stays exactly where Blender put it and the
+ * group carries it up.
+ */
+function Sliding({
+  node,
+  opening,
+  open,
+  ...picked
+}: { node: Object3D; opening: Slide; open: boolean } & Picked) {
+  const ref = useRef<Group>(null)
+  const at = useRef(0)
+  const travel = useMemo(() => new Vector3(...opening.travel), [opening])
+
+  useFrame((_, dt) => {
+    const g = ref.current
+    if (!g) return
+    const target = open ? 1 : 0
+    const gap = target - at.current
+    if (Math.abs(gap) < 1e-4) {
+      if (at.current !== target) {
+        at.current = target
+        g.position.copy(travel).multiplyScalar(target)
+      }
+      return
+    }
+    at.current += gap * Math.min(1, dt * SWING)
+    g.position.copy(travel).multiplyScalar(at.current)
+  })
+
+  return (
+    <group ref={ref}>
+      <Pickable {...picked}>
+        <primitive object={node} />
       </Pickable>
     </group>
   )
@@ -238,15 +282,16 @@ export function Coop({
       {visible.map((node) => {
         const opening = hinges.byLeaf.get(node.name)
         if (opening) {
-          return (
-            <Hinged
-              key={node.name}
-              node={node}
-              opening={opening}
-              open={swung.has(node.name)}
-              leaf={node.name}
-              {...handlers}
-            />
+          const props = {
+            node,
+            open: swung.has(node.name),
+            leaf: node.name,
+            ...handlers,
+          }
+          return slides(opening) ? (
+            <Sliding key={node.name} opening={opening} {...props} />
+          ) : (
+            <Hinged key={node.name} opening={opening} {...props} />
           )
         }
 

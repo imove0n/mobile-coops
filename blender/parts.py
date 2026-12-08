@@ -219,6 +219,9 @@ def M():
         'lamp': mat('lamp_white', (0.86, 0.87, 0.86), rough=0.26),
         'seam': mat('lamp_seam', (0.26, 0.27, 0.26), rough=0.45),
         'lens': mat('pir_lens', (0.105, 0.108, 0.115), rough=0.32),
+        # The driven pop hole is moulded ABS: dark, but a MOULDING, not a
+        # hole. 'dark' at 0.01 is the shadow colour and reads as a void.
+        'abs': mat('door_abs', (0.034, 0.035, 0.038), rough=0.40),
     }
 
 
@@ -837,48 +840,98 @@ def part_windows(m):
     return join_part('windows', out)
 
 
-def _pop(m, name, auto):
-    """The Ausstiegsklappe, in two parts, hinged at the head.
+def _pop_surround(m, p):
+    """The galvanised lining, frame and jambs that both pop holes share.
 
-    08-Q40--Tuer.jpg is this flap standing open and settles its shape: a
-    white panel on a galvanised backing plate noticeably WIDER than the hole,
-    swinging up and out on a hinge at the top. The dark slab that used to sit
-    in the opening is gone - it was there to suggest depth behind a flap that
-    could not open, and now that one can, it would only block the view in.
+    One hole is cut in the shell for both variants, so whatever is bolted
+    round it is the same either way. Only what fills it differs - and it
+    differs completely, which is why they are two builders now and not one
+    with an `auto` flag.
     """
     hx = BODY_X / 2
     z = FLOOR_Z + POP_H / 2
     rd = PANEL_T + LINING_T
-    ow, oh = POP_W + 0.085, POP_H + 0.085
-
-    leaf = [box('flap_edge', (0.014, ow, oh), (hx + 0.019, POP_Y, z), m['zinc']),
-            box('flap', (0.026, ow - 0.070, oh - 0.070), (hx + 0.036, POP_Y, z), m['white'])]
-
-    fixed = frame('pframe', POP_W, POP_H, (hx + 0.012, POP_Y, z), 'x', m['zinc'], t=0.030, d=0.030)
-    fixed += reveal('prev', POP_W, POP_H, (hx - rd / 2, POP_Y, z), 'x', m['zinc'], rd)
-    fixed.append(box('hinge', (0.030, 0.10, 0.045),
-                     (hx + 0.030, POP_Y, z + POP_H / 2 + 0.058), m['zinc']))
+    out = frame(p + 'frame', POP_W, POP_H, (hx + 0.012, POP_Y, z), 'x',
+                m['zinc'], t=0.030, d=0.030)
+    out += reveal(p + 'rev', POP_W, POP_H, (hx - rd / 2, POP_Y, z), 'x', m['zinc'], rd)
     # Jambs running down to the base rail, as in the close-up.
     for sy in (-1, 1):
-        fixed.append(box('jamb_%d' % sy, (0.016, 0.030, POP_H / 2 + 0.16),
-                         (hx + 0.016, POP_Y + sy * (POP_W / 2 + 0.015),
-                          z - POP_H / 4 - 0.08), m['zinc']))
-    if auto:
-        # 24 V drive sits above the opening, with the lift cord down to it.
-        fixed.append(box('drive', (0.090, 0.150, 0.130),
-                         (hx + 0.055, POP_Y, FLOOR_Z + POP_H + 0.21), m['white']))
-        fixed.append(box('cord', (0.008, 0.008, 0.15),
-                         (hx + 0.042, POP_Y, FLOOR_Z + POP_H + 0.07), m['zinc']))
-    return {name: join_part(name, fixed),
-            name + '_leaf': join_part(name + '_leaf', leaf)}
+        out.append(box(p + 'jamb_%d' % sy, (0.016, 0.030, POP_H / 2 + 0.16),
+                       (hx + 0.016, POP_Y + sy * (POP_W / 2 + 0.015),
+                        z - POP_H / 4 - 0.08), m['zinc']))
+    return out
 
 
 def part_pop_hole(m):
-    return _pop(m, 'pop_hole', False)
+    """The manual Ausstiegsklappe, in two parts, hinged at the head.
+
+    08-Q40--Tuer.jpg is this flap standing open and settles its shape: a
+    panel on a galvanised backing plate noticeably WIDER than the hole,
+    swinging up and out on a hinge along the top edge.
+
+    It is a sandwich panel like the walls, so it is GREEN outside and WHITE
+    inside. Shut, it disappears into the wall; open, it shows white. An
+    earlier pass skinned it white on BOTH faces, which put a white rectangle
+    on a green wall that appears on no photograph of a shut one.
+    """
+    hx = BODY_X / 2
+    z = FLOOR_Z + POP_H / 2
+    ow, oh = POP_W + 0.085, POP_H + 0.085
+    pw, ph = ow - 0.070, oh - 0.070
+    # Inner skin, galvanised core, outer skin: stacked along x and butted,
+    # not overlapping, so the core's rim is what shows all round from either
+    # side - which is the edge trim in both photographs.
+    leaf = [box('flap_in', (0.022, pw, ph), (hx + 0.001, POP_Y, z), m['white']),
+            box('flap_edge', (0.014, ow, oh), (hx + 0.019, POP_Y, z), m['zinc']),
+            box('flap_out', (0.022, pw, ph), (hx + 0.037, POP_Y, z), m['green'])]
+
+    fixed = _pop_surround(m, 'p')
+    fixed.append(box('hinge', (0.030, 0.10, 0.045),
+                     (hx + 0.030, POP_Y, z + POP_H / 2 + 0.058), m['zinc']))
+    return {'pop_hole': join_part('pop_hole', fixed),
+            'pop_hole_leaf': join_part('pop_hole_leaf', leaf)}
 
 
 def part_pop_hole_auto(m):
-    return _pop(m, 'pop_hole_auto', True)
+    """The driven pop hole - the Elite pack's automatic Huehnerklappe.
+
+    NOT the manual flap with a drive box bolted over it, which is what an
+    earlier pass made it. It is a different mechanism: a flat door that
+    SLIDES straight up inside a guide frame, pulled on a cord by a
+    controller at the head of the opening - display, three buttons, and the
+    cord drum standing proud at one end. The door passes BEHIND the
+    controller on its way up, which is why the controller is the part that
+    stands off the wall and the door is the flat one.
+
+    Dark moulded plastic on both faces, open or shut. The manual flap is a
+    piece of wall and changes colour as it swings; this one never does.
+    """
+    hx = BODY_X / 2
+    z = FLOOR_Z + POP_H / 2
+    gw, gh = POP_W + 0.040, POP_H + 0.030
+    # The controller OVERLAPS the head of the opening rather than sitting
+    # above it. It has to: the door stands off the wall in its guides, and
+    # with the head left open you look over the door's top edge, down the
+    # gap behind it and straight into the coop.
+    cz = FLOOR_Z + POP_H + 0.012
+    cx = hx + 0.062                      # controller face, clear of the door
+
+    fixed = _pop_surround(m, 'a')
+    fixed += frame('aguide', gw, gh, (hx + 0.026, POP_Y, z), 'x', m['abs'], t=0.022, d=0.020)
+    fixed.append(box('actrl', (0.052, POP_W + 0.010, 0.092), (cx, POP_Y, cz), m['abs']))
+    fixed.append(box('alcd', (0.006, 0.052, 0.034),
+                     (cx + 0.029, POP_Y - 0.052, cz - 0.004), m['grid']))
+    for i in range(3):
+        fixed.append(box('abtn%d' % i, (0.008, 0.012, 0.012),
+                         (cx + 0.028, POP_Y + 0.010, cz + 0.026 - i * 0.026), m['grid']))
+    drum = [(0.031, -0.5), (0.031, 0.5), (0.0, 0.5), (0.0, -0.5)]
+    fixed.append(revolve('adrum', [(r, t * 0.052) for r, t in drum],
+                         (cx + 0.013, POP_Y + 0.125, cz), axis='x', segs=20,
+                         material=m['abs'], smooth=False))
+
+    leaf = [box('adoor', (0.016, gw - 0.030, gh - 0.020), (hx + 0.028, POP_Y, z + 0.004), m['abs'])]
+    return {'pop_hole_auto': join_part('pop_hole_auto', fixed),
+            'pop_hole_auto_leaf': join_part('pop_hole_auto_leaf', leaf)}
 
 
 def part_chassis(m):
@@ -1546,6 +1599,18 @@ BASE = ['shell', 'roof', 'door', 'door_leaf', 'egg_hatch', 'egg_hatch_leaf',
 # turn about X, so rotation sense survives the conversion untouched: every
 # angle below is the plain right-hand rule about the Blender axis given.
 
+def _slide(leaf, host, travel, label):
+    """Something that is lifted rather than swung.
+
+    The driven pop hole runs straight up in its guides, so a pivot and an
+    angle cannot describe it at all - it needs the displacement instead.
+    No pivot is needed either way: a translation does not care where the
+    origin is, which is the one place in this file that trap does not bite.
+    """
+    return {'part': leaf, 'host': host, 'label': label,
+            'travel': [float(v) for v in travel]}
+
+
 def _hinge(leaf, host, pivot, axis, angle, label):
     return {'part': leaf, 'host': host, 'label': label,
             'pivot': [float(v) for v in pivot],
@@ -1566,10 +1631,16 @@ def openings():
     out.append(_hinge('egg_hatch_leaf', 'egg_hatch',
                       (HATCH_X, -hy - 0.030, FLOOR_Z + HATCH_Z + HATCH_H / 2 + 0.030),
                       (1, 0, 0), -1.15, 'eggHatch'))
-    for name in ('pop_hole', 'pop_hole_auto'):
-        out.append(_hinge(name + '_leaf', name,
-                          (BODY_X / 2 + 0.030, POP_Y, FLOOR_Z + POP_H + 0.058),
-                          (0, 1, 0), -1.20, 'popHole'))
+    # PAST vertical, not up to it. The flap is propped out like an awning,
+    # and that is the whole reason it reads white when it is open: short of
+    # 90 degrees you are still looking at its green outer face.
+    out.append(_hinge('pop_hole_leaf', 'pop_hole',
+                      (BODY_X / 2 + 0.030, POP_Y, FLOOR_Z + POP_H + 0.058),
+                      (0, 1, 0), -1.95, 'popHole'))
+    # The driven one does not swing. It lifts, far enough to clear the hole
+    # and tuck up behind its controller, exactly as the close-up shows it.
+    out.append(_slide('pop_hole_auto_leaf', 'pop_hole_auto',
+                      (0.0, 0.0, POP_H + 0.045), 'popHole'))
     # The nest lid hinges on a line that FALLS towards the room, so this one
     # axis is not a Blender axis. Taking it off the geometry instead of
     # rounding it to +Y is what keeps the leaf on its hinge as it lifts: a

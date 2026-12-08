@@ -23,7 +23,7 @@ the planner are simply absent here:
 | Geometry | assembled at runtime from a lattice | modelled in place in Blender |
 | Kit | 26 parts, instanced, shared materials | 30 parts, shown/hidden |
 | Textures | wood grain, so materials must be **baked** | flat PBR, **nothing to bake** |
-| Kit size | 624 KB | **118 KB** |
+| Kit size | 624 KB | **122 KB** |
 | State | modules, fences, area, undo/redo | three fields |
 
 Because every part is modelled at its final world position, the runtime does
@@ -67,9 +67,16 @@ staging can never leak into the exported kit.
 
 Four things move: the door, the egg hatch, the pop hole and one half of the
 nest lid. Each is **two parts** in the kit — a surround bolted to the wall
-and a leaf that swings — because one glTF node cannot have half of itself
+and a leaf that moves — because one glTF node cannot have half of itself
 rotate. `resolve.ts` always adds and removes the pair together; there is a
 test that no configuration can ever produce a surround with no leaf.
+
+Three of the four swing. The **driven** pop hole does not: it is a door on
+guides and goes straight up, so an opening in the manifest is a hinge
+(pivot, axis, angle) **or** a slide (one displacement), and `slides()`
+narrows which. A slide needs no pivot — a translation does not care where
+the object's origin is, so it is the one place in this project where the
+origin trap that `bar_between` and `squash` exist for does not bite.
 
 The hinges themselves are **not in this app**. `parts.openings()` states each
 one beside the geometry it belongs to and `export_kit()` writes it into the

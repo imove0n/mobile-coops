@@ -90,6 +90,20 @@ def _three(p):
     return [round(p[0], 5), round(p[2], 5), round(-p[1], 5)]
 
 
+def _opening(o):
+    """A hinge or a slide, with its vectors turned into three.js space.
+
+    A pivot is a point and a travel is a displacement, but the change of
+    basis here is a pure rotation, so both convert exactly the same way -
+    and so does the hinge axis. Hence one loop and no special cases.
+    """
+    o = dict(o)
+    for k in ('pivot', 'axis', 'travel'):
+        if k in o:
+            o[k] = _three(o[k])
+    return o
+
+
 def export_kit(out_dir, draco=True):
     """Every part into one GLB, plus the manifest the app reads."""
     os.makedirs(out_dir, exist_ok=True)
@@ -119,8 +133,7 @@ def export_kit(out_dir, draco=True):
         'parts': [o.name for o in objects],
         'base': list(parts_mod.BASE),
         'lift': parts_mod.LIFT,
-        'openings': [dict(o, pivot=_three(o['pivot']), axis=_three(o['axis']))
-                     for o in parts_mod.openings()],
+        'openings': [_opening(o) for o in parts_mod.openings()],
         'body': {'x': parts_mod.BODY_X, 'y': parts_mod.BODY_Y},
         'footprint': {'x': parts_mod.SKID_LEN, 'y': parts_mod.FRAME_Y},
         'clear': {'front': parts_mod.CLEAR_FRONT, 'back': parts_mod.CLEAR_BACK},
