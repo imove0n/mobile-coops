@@ -126,7 +126,7 @@
       "label": "popHole",
       "travel": [
         0.0,
-        0.46,
+        0.4,
         -0.0
       ]
     },
@@ -160,5 +160,5 @@
     "back": 1.72
   },
   "drawbarReach": 1.42,
-  "kitBytes": 123820
+  "kitBytes": 123800
 }

@@ -119,17 +119,14 @@ POP_W, POP_H, POP_X = 0.35, 0.50, 0.65
 #
 # So the driven opening is its own size: taller and narrower than the flap's,
 # read off 78 against an assumed 0.50 height.
-AUTO_W, AUTO_H, AUTO_Y = 0.24, 0.50, 0.37
-AUTO_DOOR_W, AUTO_DOOR_H = 0.25, 0.52
-AUTO_CTRL_H = 0.157
+AUTO_W, AUTO_H, AUTO_Y = 0.26, 0.36, 0.37
+AUTO_DOOR_W, AUTO_DOOR_H = AUTO_W + 0.025, AUTO_H + 0.040
+AUTO_CTRL_H = AUTO_W * 0.65
 
-# How far the driven door lifts. Capped, and by the window above it rather
-# than by the hole below it: the window frame on this wall comes down to
-# 1.245 and the shut door's head is at 0.77. At 0.46 the raised door spans
-# 0.710..1.230 and its bottom edge finishes exactly at the controller's,
-# which is why the controller is positioned off this figure rather than
-# independently of it. Uncovering the hole outright would need 0.51.
-AUTO_LIFT = 0.46
+# How far it lifts: enough to uncover the hole, with a little over. At this
+# height the window no longer caps it - raised, the door reaches 1.05 and
+# the window frame starts at 1.245.
+AUTO_LIFT = AUTO_H + 0.040
 
 
 
@@ -917,31 +914,36 @@ def part_pop_hole_auto(m):
     rd = PANEL_T + LINING_T
     # Controller bottom sits where the RAISED door's bottom will, so the two
     # meet instead of leaving a band of door across the head of the opening.
-    cz = FLOOR_Z + AUTO_LIFT - 0.005 + AUTO_CTRL_H / 2
+    cz = FLOOR_Z + AUTO_LIFT + AUTO_CTRL_H / 2 - 0.005
     cx = hx + 0.062                      # controller face, clear of the door
 
     out = reveal('arev', AUTO_W, AUTO_H, (hx - rd / 2, AUTO_Y, z), 'x', m['zinc'], rd)
     # The plate, not a frame: in 78 it is one sheet with screws round it,
     # running from below the sill up behind the controller.
-    # Proportioned off 79 by RATIO, which needs no scale and so cannot be
-    # got wrong the way an absolute reading can: there the opening fills 66%
-    # of the plate's width and the plate stands 2.35:1 tall. This plate used
-    # to be 73% and 2.48:1 - a mean galvanised border, which is what made
-    # the whole fitting read as a thin tall slot rather than as a door.
-    out.append(box('aplate', (0.010, AUTO_W + 0.123, AUTO_H + 0.342),
-                   (hx + 0.005, AUTO_Y, z + 0.100), m['zinc']))
-    out += frame('aguide', AUTO_W + 0.016, AUTO_H + 0.180,
-                 (hx + 0.020, AUTO_Y, z + 0.070), 'x', m['abs'], t=0.020, d=0.018)
+    # Everything round the opening follows 79 by RATIO rather than by fixed
+    # offsets. Ratios need no scale, so they cannot be got wrong the way an
+    # absolute reading can - and it means the assembly stays in proportion
+    # when the opening is resized, which it has been three times now.
+    #
+    # From 79: the plate is 1.51 x 1.66 the opening and sits 0.16 of the
+    # opening's height above its centre; the guide frame 1.23 x 1.45 at
+    # +0.18; the controller 1.27 wide; the drum 0.34 of the opening wide.
+    out.append(box('aplate', (0.010, AUTO_W * 1.51, AUTO_H * 1.66),
+                   (hx + 0.005, AUTO_Y, z + AUTO_H * 0.163), m['zinc']))
+    out += frame('aguide', AUTO_W * 1.23 - 0.040, AUTO_H * 1.45 - 0.040,
+                 (hx + 0.020, AUTO_Y, z + AUTO_H * 0.175), 'x', m['abs'], t=0.020, d=0.018)
 
-    out.append(box('actrl', (0.052, AUTO_W + 0.064, AUTO_CTRL_H), (cx, AUTO_Y, cz), m['abs']))
-    out.append(box('alcd', (0.006, 0.066, 0.058),
-                   (cx + 0.029, AUTO_Y - 0.048, cz - 0.012), m['grid']))
+    out.append(box('actrl', (0.052, AUTO_W * 1.27, AUTO_CTRL_H), (cx, AUTO_Y, cz), m['abs']))
+    out.append(box('alcd', (0.006, AUTO_W * 0.25, AUTO_CTRL_H * 0.37),
+                   (cx + 0.029, AUTO_Y - AUTO_W * 0.19, cz - 0.010), m['grid']))
     for i in range(3):
         out.append(box('abtn%d' % i, (0.008, 0.011, 0.011),
-                       (cx + 0.028, AUTO_Y + 0.012, cz + 0.026 - i * 0.026), m['grid']))
-    drum = [(0.040, -0.5), (0.040, 0.5), (0.0, 0.5), (0.0, -0.5)]
+                       (cx + 0.028, AUTO_Y + AUTO_W * 0.05,
+                        cz + AUTO_CTRL_H * 0.28 - i * AUTO_CTRL_H * 0.28), m['grid']))
+    dr = AUTO_W * 0.17
+    drum = [(dr, -0.5), (dr, 0.5), (0.0, 0.5), (0.0, -0.5)]
     out.append(revolve('adrum', [(r, t * 0.055) for r, t in drum],
-                       (cx + 0.016, AUTO_Y + 0.100, cz), axis='x', segs=20,
+                       (cx + 0.016, AUTO_Y + AUTO_W * 0.39, cz), axis='x', segs=20,
                        material=m['abs'], smooth=False))
 
     # The door, and the line of slots punched down the middle of it. They
@@ -952,10 +954,12 @@ def part_pop_hole_auto(m):
     # three millimetres wide.
     dz = FLOOR_Z + AUTO_DOOR_H / 2
     leaf = [box('adoor', (0.016, AUTO_DOOR_W, AUTO_DOOR_H), (hx + 0.028, AUTO_Y, dz), m['abs'])]
-    for i in range(14):
-        leaf.append(box('aslot%d' % i, (0.020, 0.006, 0.011),
+    n = 10
+    for i in range(n):
+        leaf.append(box('aslot%d' % i, (0.020, 0.006, 0.010),
                         (hx + 0.028, AUTO_Y,
-                         dz - AUTO_DOOR_H / 2 + 0.075 + i * 0.026), m['grid']))
+                         dz - AUTO_DOOR_H * 0.34 + i * AUTO_DOOR_H * 0.68 / (n - 1)),
+                        m['grid']))
     return {'pop_hole_auto': join_part('pop_hole_auto', out),
             'pop_hole_auto_leaf': join_part('pop_hole_auto_leaf', leaf)}
 
