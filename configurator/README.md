@@ -164,6 +164,30 @@ Two figures also conflict between the product page and the collection page
 - No cart. The planner hands off to Shopify variants; there are no variant
   IDs for the coop options yet, because there are no published prices.
 
+## Auditing the combinations
+
+`../shoot_configurator.mjs` looks at thirteen states. The configurator can
+reach **192**, and a part modelled on its own can sit inside a part that
+only appears when some box is ticked. The predator skirt ran straight
+through both tyres for weeks, in the DEFAULT running gear, because no
+screenshot happened to frame a wheel.
+
+```bash
+node ../audit_configs.mjs          # shots/configs.json, from the app's own resolver
+# then in Blender:  import audit; audit.run()
+```
+
+`audit_configs.mjs` runs `resolveParts` itself rather than restating the
+rules, so the audit can never check a coop nobody can order.
+`blender/audit.py` then collide-tests real geometry - BVH, not bounding
+boxes, which would say the roof and the drawbar collide - for every pair of
+parts that can be on the coop at once, for every leaf swept through its
+whole travel, and for ground clearance after the lift.
+
+A hit is **not** automatically a defect: frames are meant to sit in the
+panels they are screwed to. `EXPECTED` in that file carries the ones that
+have been looked at and are right; everything else prints.
+
 ## Checking a change in the real app
 
 `../shoot_configurator.mjs` drives the running dev server with Playwright and

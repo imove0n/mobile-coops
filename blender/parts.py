@@ -107,6 +107,20 @@ WIN_W, WIN_H, WIN_Z, WIN_Y = 1.37, 0.58, 1.32, -0.15
 # width and rounded.
 POP_W, POP_H, POP_Y = 0.35, 0.50, 0.37
 
+# How far the DRIVEN door lifts. Not as far as it would like.
+#
+# The window on this same wall comes down to 1.24 (its frame stands proud
+# below the opening), and the sliding leaf's head is at 0.76 shut. A door
+# that rose far enough to uncover the hole completely would need 0.51 and
+# would go straight through the window - which is what the first version
+# did. So it lifts to just under the window and stops with its bottom edge
+# tucked behind the controller, which covers the head of the opening in any
+# case. That is also where the close-up photograph has it.
+#
+# Checked by audit, not by eye: raised, the leaf spans 0.720..1.230, the
+# controller 0.716..0.808 and the window frame starts at 1.240.
+POP_LIFT = 0.471
+
 # How far the white inner skin stands off the panel it lines. The walls are
 # green outside and WHITE RIBBED INSIDE (17-Q40-grosse-Tuer.jpg, and the spec
 # says so in as many words) - and once a door can be opened, the lining is
@@ -1637,10 +1651,10 @@ def openings():
     out.append(_hinge('pop_hole_leaf', 'pop_hole',
                       (BODY_X / 2 + 0.030, POP_Y, FLOOR_Z + POP_H + 0.058),
                       (0, 1, 0), -1.95, 'popHole'))
-    # The driven one does not swing. It lifts, far enough to clear the hole
-    # and tuck up behind its controller, exactly as the close-up shows it.
+    # The driven one does not swing. It lifts, and POP_LIFT says how far -
+    # which is set by the window above it, not by the hole below it.
     out.append(_slide('pop_hole_auto_leaf', 'pop_hole_auto',
-                      (0.0, 0.0, POP_H + 0.045), 'popHole'))
+                      (0.0, 0.0, POP_LIFT), 'popHole'))
     # The nest lid hinges on a line that FALLS towards the room, so this one
     # axis is not a Blender axis. Taking it off the geometry instead of
     # rounding it to +Y is what keeps the leaf on its hinge as it lifts: a
