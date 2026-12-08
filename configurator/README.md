@@ -71,6 +71,12 @@ and a leaf that moves — because one glTF node cannot have half of itself
 rotate. `resolve.ts` always adds and removes the pair together; there is a
 test that no configuration can ever produce a surround with no leaf.
 
+The two pop holes are not variants of one fitting: the manual flap is on
+the BACK wall and the driven door on the DRAWBAR wall, in a different and
+narrower hole. The shell cannot be cut per configuration, so each variant
+carries a **blanking panel** over the other one's hole - green outside,
+white lining inside, like the wall it stands in.
+
 Three of the four swing. The **driven** pop hole does not: it is a door on
 guides and goes straight up, so an opening in the manifest is a hinge
 (pivot, axis, angle) **or** a slide (one displacement), and `slides()`

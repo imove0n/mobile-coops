@@ -11,8 +11,8 @@ is modelled where it belongs, so the runtime never does assembly maths.
 ORIENTATION, settled from the photographs rather than assumed:
 
     -Y   the FRONT: the tall wall, the door and the egg hatch
-    +Y   the BACK:  the low wall, the gutter, the downpipe AND the pop hole
-    +X   the DRAWBAR wall; the inlet and the dark wall fitting are on it
+    +Y   the BACK:  the low wall, the gutter, the downpipe, the MANUAL flap
+    +X   the DRAWBAR wall; the inlet and the DRIVEN pop-hole door
     -X   the far side; the axle sits towards this end
 
 13-Q40-Deichsel.jpg settles the towing axis. The drawbar stows flat against
@@ -107,23 +107,29 @@ WIN_W, WIN_H, WIN_Z, WIN_Y = 1.37, 0.58, 1.32, -0.15
 # width and rounded.
 POP_W, POP_H, POP_X = 0.35, 0.50, 0.65
 
-# ...and it is on the BACK wall, beside the downpipe - not on the drawbar
-# wall, where it was. 74 settles it: the drawbar coupling is in the bottom
-# left of that photograph and the downpipe is on the left too, and the only
-# wall with BOTH of those to its left is the back one. The dark fitting that
-# used to sit here swaps with it, onto the drawbar wall.
+# The two pop holes are NOT the same hole, and they are not even on the same
+# wall. The manual flap is on the BACK wall beside the downpipe (76); the
+# DRIVEN door is on the DRAWBAR wall, and the small dark fitting that used
+# to be modelled there was it all along - foreshortened, at distance, in a
+# photograph of the other wall. Measuring that as a separate 0.18 x 0.14
+# vent was an invention; its 40 x 80 px is a ratio of 0.50, and the driven
+# door in 78 is 145 x 300, a ratio of 0.48.
 #
-# 73 looks straight at the drawbar wall - door end left, window, A-frame,
-# inlet and downpipe all where this model has them - and what is low on that
-# wall is a small framed hatch with something orange inside, not a pop hole.
-BOX_Y = 0.37
+# So the driven opening is its own size: taller and narrower than the flap's,
+# read off 78 against an assumed 0.50 height.
+AUTO_W, AUTO_H, AUTO_Y = 0.24, 0.50, 0.37
+AUTO_DOOR_W, AUTO_DOOR_H = 0.25, 0.52
+AUTO_CTRL_H = 0.157
 
-# How far the DRIVEN door lifts: far enough to uncover the hole. On the
-# drawbar wall it could not - the window came down to 1.24 and the door
-# needed 0.51 - but the back wall carries no window, so the cap is gone.
-# blender/audit.py sweeps the whole travel and will say if that stops being
-# true.
-POP_LIFT = POP_H + 0.045
+# How far the driven door lifts. Capped, and by the window above it rather
+# than by the hole below it: the window frame on this wall comes down to
+# 1.245 and the shut door's head is at 0.77. At 0.46 the raised door spans
+# 0.710..1.230 and its bottom edge finishes exactly at the controller's,
+# which is why the controller is positioned off this figure rather than
+# independently of it. Uncovering the hole outright would need 0.51.
+AUTO_LIFT = 0.46
+
+
 
 # How far the white inner skin stands off the panel it lines. The walls are
 # green outside and WHITE RIBBED INSIDE (17-Q40-grosse-Tuer.jpg, and the spec
@@ -599,6 +605,11 @@ def part_shell(m):
     for w, l, sx in ((w_left, l_left, -1), (w_right, l_right, 1)):
         pierce((w, l), (0.4, WIN_W, WIN_H), (sx * hx, WIN_Y, FLOOR_Z + WIN_Z))
     pierce((w_back, l_back), (POP_W, 0.4, POP_H), (POP_X, hy, FLOOR_Z + POP_H / 2))
+    # The driven door is a different hole in a different wall, so the shell
+    # carries both. Whichever variant is not chosen brings a blanking panel
+    # with it - see part_pop_hole and part_pop_hole_auto - because a shell
+    # cannot be cut per configuration.
+    pierce((w_right, l_right), (0.4, AUTO_W, AUTO_H), (hx, AUTO_Y, FLOOR_Z + AUTO_H / 2))
     out += [w_front, w_back, w_left, w_right, l_front, l_back, l_left, l_right]
 
     out.append(box('floor', (BODY_X, BODY_Y, FLOOR_T), (0, 0, FLOOR_Z - FLOOR_T / 2), m['ply']))
@@ -629,43 +640,6 @@ def part_shell(m):
         out.append(box('base_trim_x%d' % sx, (0.022, BODY_Y + 0.03, 0.085),
                        (sx * (hx + 0.009), 0, wz + 0.042), m['zinc']))
 
-    # A galvanised-framed fitting on the DRAWBAR wall: a dark recessed panel
-    # with a small hood over it. It had been on the back wall and the pop
-    # hole on this one; 73 and 74 put them the other way round, so the two
-    # have swapped places and kept their own measurements.
-    #
-    # What it DOES is still not established. A vent, a cable gland and a
-    # feed inlet all look like this from outside, so it is modelled as seen
-    # and named for where it sits rather than for a function it might not
-    # have.
-    #
-    # Size and height re-read off 76, which is the only sharp close-up of
-    # it, against two references on that same wall: the chassis rail at
-    # 0.175 and the window frame's bottom edge at 1.245, 638 px apart, which
-    # fixes the vertical scale at 1.68 mm/px. That puts the fitting's centre
-    # at 0.73 and its height at 0.14 - not 0.40 at 1.10, which is what it
-    # had been and which pushed it 55 mm up into the window frame.
-    #
-    # Still an estimate off one photograph of a wall seen at an angle. The
-    # height is the sounder of the two figures; the width leans on the rib
-    # pitch and is the softer.
-    bw, bh = 0.18, 0.14
-    by, bz = BOX_Y, FLOOR_Z + 0.48
-    out.append(box('wallbox_plate', (0.014, bw, bh), (hx + 0.007, by, bz), m['zinc']))
-    out.append(box('wallbox_face', (0.012, bw - 0.050, bh - 0.040),
-                   (hx + 0.017, by, bz - 0.010), m['dark']))
-    out.append(box('wallbox_hood', (0.040, bw - 0.044, 0.034),
-                   (hx + 0.027, by, bz + bh / 2 - 0.019), m['zinc']))
-    out.append(box('wallbox_hood_face', (0.009, bw - 0.076, 0.020),
-                   (hx + 0.047, by, bz + bh / 2 - 0.023), m['dark']))
-
-    # There is NO second hatch beside the pop hole. 13-Q40-Deichsel.jpg looks
-    # like two stacked openings, so an earlier pass modelled a 'nest lever'
-    # hatch as well. 34-...-ausstiegsklappe.jpg settles it: the upper dark
-    # rectangle is the pop-hole FLAP, hinged at the top and swung up, and the
-    # orange below is the red bell drinker seen through the opening. One
-    # feature, not two - and the invented one sat out at y 1.14, in the
-    # corner, where nothing is.
     return join_part('shell', out)
 
 
@@ -874,12 +848,9 @@ def part_windows(m):
 
 
 def _pop_surround(m, p):
-    """The galvanised lining, frame and jambs that both pop holes share.
-
-    On the BACK wall, outward +Y. One hole is cut in the shell for both
-    variants, so whatever is bolted round it is the same either way; only
-    what fills it differs, and it differs completely.
-    """
+    """The manual flap's galvanised lining, frame and jambs. BACK wall,
+    outward +Y. The driven door is a different hole in a different wall and
+    shares none of this - see part_pop_hole_auto."""
     hy = BODY_Y / 2
     z = FLOOR_Z + POP_H / 2
     rd = PANEL_T + LINING_T
@@ -918,6 +889,13 @@ def part_pop_hole(m):
     fixed = _pop_surround(m, 'p')
     fixed.append(box('hinge', (0.10, 0.030, 0.045),
                      (POP_X, hy + 0.030, z + POP_H / 2 + 0.058), m['zinc']))
+    # And the blank over the driven door's hole in the drawbar wall, which
+    # this variant leaves empty.
+    hx = BODY_X / 2
+    fixed.append(box('blank_a', (PANEL_T, AUTO_W, AUTO_H),
+                     (hx - PANEL_T / 2, AUTO_Y, FLOOR_Z + AUTO_H / 2), m['green']))
+    fixed.append(box('blank_a_lin', (LINING_T, AUTO_W, AUTO_H),
+                     (hx - PANEL_T - LINING_T / 2, AUTO_Y, FLOOR_Z + AUTO_H / 2), m['white']))
     return {'pop_hole': join_part('pop_hole', fixed),
             'pop_hole_leaf': join_part('pop_hole_leaf', leaf)}
 
@@ -925,40 +903,57 @@ def part_pop_hole(m):
 def part_pop_hole_auto(m):
     """The driven pop hole - the Elite pack's automatic Huehnerklappe.
 
-    A flat door that SLIDES straight up inside a guide frame, pulled on a
-    cord by a controller at the head of the opening - display, three
-    buttons, and the cord drum standing proud at one end. The door passes
-    BEHIND the controller on its way up, which is why the controller is the
-    part that stands off the wall and the door is the flat one.
+    On the DRAWBAR wall, in its own hole, which is taller and narrower than
+    the manual flap's. Built from 78, which is the only sharp photograph of
+    it, from the wall outwards:
 
-    Dark moulded plastic on both faces, open or shut. The manual flap is a
-    piece of wall and changes colour as it swings; this one never does.
+        a flat galvanised plate screwed on, well taller than the opening
+        a black guide frame inside that, which the door runs in
+        the door: a flat dark panel, sliding straight up
+        the controller across the head - display, three buttons, cord drum
+
+    The door passes BEHIND the controller as it rises, which is why the
+    controller is the part that stands off the wall and the door is flat.
+    Dark moulded plastic both faces, open or shut: the manual flap is a
+    piece of wall and changes colour as it swings, this one never does.
     """
-    hy = BODY_Y / 2
-    z = FLOOR_Z + POP_H / 2
-    gw, gh = POP_W + 0.040, POP_H + 0.030
-    # The controller OVERLAPS the head of the opening rather than sitting
-    # above it. It has to: the door stands off the wall in its guides, and
-    # with the head left open you look over the door's top edge, down the
-    # gap behind it and straight into the coop.
-    cz = FLOOR_Z + POP_H + 0.012
-    cy = hy + 0.062                      # controller face, clear of the door
+    hx, hy = BODY_X / 2, BODY_Y / 2
+    z = FLOOR_Z + AUTO_H / 2
+    rd = PANEL_T + LINING_T
+    # Controller bottom sits where the RAISED door's bottom will, so the two
+    # meet instead of leaving a band of door across the head of the opening.
+    cz = FLOOR_Z + AUTO_LIFT - 0.005 + AUTO_CTRL_H / 2
+    cx = hx + 0.062                      # controller face, clear of the door
 
-    fixed = _pop_surround(m, 'a')
-    fixed += frame('aguide', gw, gh, (POP_X, hy + 0.026, z), 'y', m['abs'], t=0.022, d=0.020)
-    fixed.append(box('actrl', (POP_W + 0.010, 0.052, 0.092), (POP_X, cy, cz), m['abs']))
-    fixed.append(box('alcd', (0.052, 0.006, 0.034),
-                     (POP_X - 0.052, cy + 0.029, cz - 0.004), m['grid']))
+    out = reveal('arev', AUTO_W, AUTO_H, (hx - rd / 2, AUTO_Y, z), 'x', m['zinc'], rd)
+    # The plate, not a frame: in 78 it is one sheet with screws round it,
+    # running from below the sill up behind the controller.
+    out.append(box('aplate', (0.010, AUTO_W + 0.090, AUTO_H + 0.320),
+                   (hx + 0.005, AUTO_Y, z + 0.090), m['zinc']))
+    out += frame('aguide', AUTO_W + 0.016, AUTO_H + 0.180,
+                 (hx + 0.020, AUTO_Y, z + 0.070), 'x', m['abs'], t=0.020, d=0.018)
+
+    out.append(box('actrl', (0.052, AUTO_W + 0.040, AUTO_CTRL_H), (cx, AUTO_Y, cz), m['abs']))
+    out.append(box('alcd', (0.006, 0.066, 0.058),
+                   (cx + 0.029, AUTO_Y - 0.048, cz - 0.012), m['grid']))
     for i in range(3):
-        fixed.append(box('abtn%d' % i, (0.012, 0.008, 0.012),
-                         (POP_X + 0.010, cy + 0.028, cz + 0.026 - i * 0.026), m['grid']))
-    drum = [(0.031, -0.5), (0.031, 0.5), (0.0, 0.5), (0.0, -0.5)]
-    fixed.append(revolve('adrum', [(r, t * 0.052) for r, t in drum],
-                         (POP_X + 0.125, cy + 0.013, cz), axis='y', segs=20,
-                         material=m['abs'], smooth=False))
+        out.append(box('abtn%d' % i, (0.008, 0.011, 0.011),
+                       (cx + 0.028, AUTO_Y + 0.012, cz + 0.026 - i * 0.026), m['grid']))
+    drum = [(0.037, -0.5), (0.037, 0.5), (0.0, 0.5), (0.0, -0.5)]
+    out.append(revolve('adrum', [(r, t * 0.055) for r, t in drum],
+                       (cx + 0.016, AUTO_Y + 0.088, cz), axis='x', segs=20,
+                       material=m['abs'], smooth=False))
 
-    leaf = [box('adoor', (gw - 0.030, 0.016, gh - 0.020), (POP_X, hy + 0.028, z + 0.004), m['abs'])]
-    return {'pop_hole_auto': join_part('pop_hole_auto', fixed),
+    # And the blank over the manual flap's hole in the back wall, which this
+    # variant leaves empty. Green outside, white lining inside, like the wall.
+    out.append(box('blank_p', (POP_W, PANEL_T, POP_H),
+                   (POP_X, hy - PANEL_T / 2, FLOOR_Z + POP_H / 2), m['green']))
+    out.append(box('blank_p_lin', (POP_W, LINING_T, POP_H),
+                   (POP_X, hy - PANEL_T - LINING_T / 2, FLOOR_Z + POP_H / 2), m['white']))
+
+    leaf = [box('adoor', (0.016, AUTO_DOOR_W, AUTO_DOOR_H),
+                (hx + 0.028, AUTO_Y, FLOOR_Z + AUTO_DOOR_H / 2), m['abs'])]
+    return {'pop_hole_auto': join_part('pop_hole_auto', out),
             'pop_hole_auto_leaf': join_part('pop_hole_auto_leaf', leaf)}
 
 
@@ -1687,10 +1682,10 @@ def openings():
     out.append(_hinge('pop_hole_leaf', 'pop_hole',
                       (POP_X, hy + 0.030, FLOOR_Z + POP_H + 0.058),
                       (1, 0, 0), 1.95, 'popHole'))
-    # The driven one does not swing. It lifts, and POP_LIFT says how far -
-    # which is set by the window above it, not by the hole below it.
+    # The driven one does not swing. It lifts, and AUTO_LIFT says how far -
+    # set by the window above it, not by the hole below it.
     out.append(_slide('pop_hole_auto_leaf', 'pop_hole_auto',
-                      (0.0, 0.0, POP_LIFT), 'popHole'))
+                      (0.0, 0.0, AUTO_LIFT), 'popHole'))
     # The nest lid hinges on a line that FALLS towards the room, so this one
     # axis is not a Blender axis. Taking it off the geometry instead of
     # rounding it to +Y is what keeps the leaf on its hinge as it lifts: a
