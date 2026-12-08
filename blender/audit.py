@@ -62,6 +62,10 @@ EXPECTED = {
     ('skids', 'skirt'), ('light', 'shell'), ('power', 'shell'),
     ('drawbar', 'shell'), ('door_large_leaf', 'egg_hatch_leaf'),
     ('door', 'light'), ('door_large', 'light'),
+    # auto_blank fills the driven door's hole exactly, so its edges are
+    # flush with the cut. Expected in the same way a frame bedded into the
+    # panel it is screwed to is.
+    ('auto_blank', 'shell'),
 }
 
 

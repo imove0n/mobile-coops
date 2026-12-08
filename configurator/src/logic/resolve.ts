@@ -25,6 +25,10 @@ export const BASE_PARTS = [
   'windows',
   'pop_hole',
   'pop_hole_leaf',
+  // The driven door is an EXTRA, on the other wall, not a swap for the
+  // flap: the flap is on every coop. So the only thing the option takes
+  // away is the panel blanking the hole the driven door goes in.
+  'auto_blank',
   'chassis',
   'skids',
   // The fittings. All four are labelled on the product's own CAD cutaway,
@@ -83,6 +87,7 @@ const CUTAWAY_GHOST = [
   'pop_hole_leaf',
   'pop_hole_auto',
   'pop_hole_auto_leaf',
+  'auto_blank',
   'skirt',
 ]
 

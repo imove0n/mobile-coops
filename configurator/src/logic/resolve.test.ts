@@ -31,10 +31,15 @@ describe('resolveParts', () => {
     expect(parts).not.toContain('door')
   })
 
-  it('swaps the pop hole for the automatic one', () => {
+  it('adds the automatic pop hole BESIDE the manual flap, not instead of it', () => {
+    // These two are not variants of one fitting. The flap is on the back
+    // wall of every coop; the driven door is an extra on the drawbar wall,
+    // in its own hole. All the option takes away is the panel blanking
+    // that hole.
     const { parts } = resolveParts(cfg({ options: ['autoPopHole'] }), LIFT)
     expect(parts).toContain('pop_hole_auto')
-    expect(parts).not.toContain('pop_hole')
+    expect(parts).toContain('pop_hole')
+    expect(parts).not.toContain('auto_blank')
   })
 
   it('gives the Pro pack its light and power inlet', () => {
@@ -50,7 +55,8 @@ describe('resolveParts', () => {
     const { parts } = resolveParts(cfg({ pack: 'elite', options: [] }), LIFT)
     expect(parts).toContain('solar')
     expect(parts).toContain('pop_hole_auto')
-    expect(parts).not.toContain('pop_hole')
+    expect(parts).toContain('pop_hole')
+    expect(parts).not.toContain('auto_blank')
   })
 
   it('never lists a part twice, however it was asked for', () => {

@@ -103,12 +103,33 @@ describe('the parts a configuration resolves to', () => {
     }
   })
 
-  it('swaps the driven pop hole in as a pair', () => {
-    const parts = resolveParts(CONFIG({ pack: 'elite' }), 0.17).parts
-    expect(parts).toContain('pop_hole_auto')
-    expect(parts).toContain('pop_hole_auto_leaf')
-    expect(parts).not.toContain('pop_hole')
-    expect(parts).not.toContain('pop_hole_leaf')
+  it('adds the driven pop hole WITHOUT taking the manual flap away', () => {
+    // They are not alternatives. The flap is on the back wall of every
+    // coop; the driven door is an extra on the drawbar wall. All the
+    // option removes is the panel blanking the hole it goes in.
+    const plain = resolveParts(CONFIG(), 0.17).parts
+    const elite = resolveParts(CONFIG({ pack: 'elite' }), 0.17).parts
+
+    expect(plain).toContain('auto_blank')
+    expect(plain).not.toContain('pop_hole_auto')
+
+    expect(elite).toContain('pop_hole_auto')
+    expect(elite).toContain('pop_hole_auto_leaf')
+    expect(elite).toContain('pop_hole')
+    expect(elite).toContain('pop_hole_leaf')
+    expect(elite).not.toContain('auto_blank')
+  })
+
+  it('never leaves the driven door’s hole open', () => {
+    // Exactly one of the two must be there in every configuration: the
+    // door, or the panel blanking its hole. Neither means a hole in the
+    // wall; both means a blank behind a door.
+    for (const options of [[], ['autoPopHole'], ['autoPopHole', 'largeDoor'], ['skirt']])
+      for (const pack of ['starter', 'pro', 'elite'] as const) {
+        const parts = resolveParts(CONFIG({ pack, options: options as never }), 0.17).parts
+        const filled = Number(parts.includes('pop_hole_auto')) + Number(parts.includes('auto_blank'))
+        expect(filled, `${pack} ${options.join('-')}`).toBe(1)
+      }
   })
 })
 

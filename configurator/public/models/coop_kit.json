@@ -1,6 +1,7 @@
 {
   "model": "huehnermobil-q40",
   "parts": [
+    "auto_blank",
     "chassis",
     "door",
     "door_large",
@@ -44,6 +45,7 @@
     "pop_hole_leaf",
     "chassis",
     "skids",
+    "auto_blank",
     "nest",
     "nest_lid",
     "nest_lever",
@@ -158,5 +160,5 @@
     "back": 1.72
   },
   "drawbarReach": 1.42,
-  "kitBytes": 125072
+  "kitBytes": 123820
 }

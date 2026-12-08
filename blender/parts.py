@@ -12,7 +12,9 @@ ORIENTATION, settled from the photographs rather than assumed:
 
     -Y   the FRONT: the tall wall, the door and the egg hatch
     +Y   the BACK:  the low wall, the gutter, the downpipe, the MANUAL flap
-    +X   the DRAWBAR wall; the inlet and the DRIVEN pop-hole door
+                   - which is on EVERY coop, driven door or not
+    +X   the DRAWBAR wall; the inlet, and the DRIVEN pop-hole door when it
+         is ordered; otherwise auto_blank fills its hole
     -X   the far side; the axle sits towards this end
 
 13-Q40-Deichsel.jpg settles the towing axis. The drawbar stows flat against
@@ -889,13 +891,6 @@ def part_pop_hole(m):
     fixed = _pop_surround(m, 'p')
     fixed.append(box('hinge', (0.10, 0.030, 0.045),
                      (POP_X, hy + 0.030, z + POP_H / 2 + 0.058), m['zinc']))
-    # And the blank over the driven door's hole in the drawbar wall, which
-    # this variant leaves empty.
-    hx = BODY_X / 2
-    fixed.append(box('blank_a', (PANEL_T, AUTO_W, AUTO_H),
-                     (hx - PANEL_T / 2, AUTO_Y, FLOOR_Z + AUTO_H / 2), m['green']))
-    fixed.append(box('blank_a_lin', (LINING_T, AUTO_W, AUTO_H),
-                     (hx - PANEL_T - LINING_T / 2, AUTO_Y, FLOOR_Z + AUTO_H / 2), m['white']))
     return {'pop_hole': join_part('pop_hole', fixed),
             'pop_hole_leaf': join_part('pop_hole_leaf', leaf)}
 
@@ -949,13 +944,6 @@ def part_pop_hole_auto(m):
                        (cx + 0.016, AUTO_Y + 0.100, cz), axis='x', segs=20,
                        material=m['abs'], smooth=False))
 
-    # And the blank over the manual flap's hole in the back wall, which this
-    # variant leaves empty. Green outside, white lining inside, like the wall.
-    out.append(box('blank_p', (POP_W, PANEL_T, POP_H),
-                   (POP_X, hy - PANEL_T / 2, FLOOR_Z + POP_H / 2), m['green']))
-    out.append(box('blank_p_lin', (POP_W, LINING_T, POP_H),
-                   (POP_X, hy - PANEL_T - LINING_T / 2, FLOOR_Z + POP_H / 2), m['white']))
-
     # The door, and the line of slots punched down the middle of it. They
     # are the dotted line on the raised panel in 79, and 81 is what they
     # look like from INSIDE - daylight through them, so they read pale on a
@@ -970,6 +958,26 @@ def part_pop_hole_auto(m):
                          dz - AUTO_DOOR_H / 2 + 0.075 + i * 0.026), m['grid']))
     return {'pop_hole_auto': join_part('pop_hole_auto', out),
             'pop_hole_auto_leaf': join_part('pop_hole_auto_leaf', leaf)}
+
+
+def part_auto_blank(m):
+    """The panel that fills the driven door's hole when it is not ordered.
+
+    The two pop holes are NOT alternatives: the manual flap on the back wall
+    is on every coop, driven door or no driven door. Only the DRAWBAR wall's
+    hole is optional, so only it needs blanking - and the blank has to be
+    its own part, because it comes off when the driven door goes on while
+    the flap stays put either way.
+
+    Green outside, white lining inside, like the wall it stands in.
+    """
+    hx = BODY_X / 2
+    z = FLOOR_Z + AUTO_H / 2
+    return join_part('auto_blank', [
+        box('ab_out', (PANEL_T, AUTO_W, AUTO_H), (hx - PANEL_T / 2, AUTO_Y, z), m['green']),
+        box('ab_lin', (LINING_T, AUTO_W, AUTO_H),
+            (hx - PANEL_T - LINING_T / 2, AUTO_Y, z), m['white']),
+    ])
 
 
 def part_chassis(m):
@@ -1617,6 +1625,7 @@ BUILDERS = {
     'egg_hatch': part_egg_hatch,
     'windows': part_windows,
     'pop_hole': part_pop_hole,
+    'auto_blank': part_auto_blank,
     'pop_hole_auto': part_pop_hole_auto,
     'chassis': part_chassis,
     'skids': part_skids,
@@ -1640,7 +1649,8 @@ BUILDERS = {
 # base parts in their own right: a door with no leaf is a hole.
 BASE = ['shell', 'roof', 'door', 'door_leaf', 'egg_hatch', 'egg_hatch_leaf',
         'windows', 'pop_hole', 'pop_hole_leaf', 'chassis', 'skids',
-        'nest', 'nest_lid', 'nest_lever', 'kotrost', 'perches', 'feeder',
+        'auto_blank',
+    'nest', 'nest_lid', 'nest_lever', 'kotrost', 'perches', 'feeder',
         'water_tank']
 
 

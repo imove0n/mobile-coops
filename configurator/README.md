@@ -21,9 +21,9 @@ the planner are simply absent here:
 | | Hochbeet planner | This |
 | --- | --- | --- |
 | Geometry | assembled at runtime from a lattice | modelled in place in Blender |
-| Kit | 26 parts, instanced, shared materials | 30 parts, shown/hidden |
+| Kit | 26 parts, instanced, shared materials | 31 parts, shown/hidden |
 | Textures | wood grain, so materials must be **baked** | flat PBR, **nothing to bake** |
-| Kit size | 624 KB | **122 KB** |
+| Kit size | 624 KB | **124 KB** |
 | State | modules, fences, area, undo/redo | three fields |
 
 Because every part is modelled at its final world position, the runtime does
@@ -35,7 +35,7 @@ clear of the ground — see below.
 ## The pipeline
 
 ```
-blender/parts.py      build_all()   30 parts, each joined into one object
+blender/parts.py      build_all()   31 parts, each joined into one object
 blender/export.py     export_kit()  → public/models/coop_kit.glb + .json
 ```
 
@@ -56,7 +56,7 @@ export.build_and_export('c:/Users/Hermes/OneDrive/Desktop/mobile-coops/configura
 `coop_kit.json` is written by the same run that produces the geometry, so the
 lift and the dimensions in the app can never be out of step with the model.
 
-`build_all()` leaves **all 30 parts stacked** — both doors in one hole, both
+`build_all()` leaves **all 31 parts stacked** — both doors in one hole, both
 pop holes, and both drawbars at once. That is what the export needs and it is
 unreadable to look at, so follow it with `parts.stage('wheels')` (or
 `'skids'`) to see one real configuration. `stage()` also applies the lift as a
@@ -71,11 +71,14 @@ and a leaf that moves — because one glTF node cannot have half of itself
 rotate. `resolve.ts` always adds and removes the pair together; there is a
 test that no configuration can ever produce a surround with no leaf.
 
-The two pop holes are not variants of one fitting: the manual flap is on
-the BACK wall and the driven door on the DRAWBAR wall, in a different and
-narrower hole. The shell cannot be cut per configuration, so each variant
-carries a **blanking panel** over the other one's hole - green outside,
-white lining inside, like the wall it stands in.
+The two pop holes are not variants of one fitting and they do not replace
+each other. The manual flap is on the BACK wall of **every** coop; the
+driven door is an **extra**, on the DRAWBAR wall, in a different and
+narrower hole. The shell cannot be cut per configuration, so a separate
+`auto_blank` part fills the driven door's hole when it is not ordered -
+green outside, white lining inside, like the wall it stands in. Exactly
+one of the two is present in every configuration, and there is a test for
+that.
 
 Three of the four swing. The **driven** pop hole does not: it is a door on
 guides and goes straight up, so an opening in the manifest is a hinge

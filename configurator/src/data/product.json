@@ -142,8 +142,8 @@
         "en": "Automatic pop hole"
       },
       "blurb": {
-        "de": "24-V-Antrieb statt Handbetrieb. Im Elite Pack enthalten.",
-        "en": "24 V drive instead of the manual flap. Included in the Elite Pack."
+        "de": "24-V-Antrieb an der Deichselwand, zusaetzlich zur Handklappe. Im Elite Pack enthalten.",
+        "en": "24 V drive on the drawbar wall, as well as the manual flap. Included in the Elite Pack."
       },
       "price": null,
       "confirmed": false,
@@ -152,8 +152,7 @@
         "pop_hole_auto_leaf"
       ],
       "replaces": [
-        "pop_hole",
-        "pop_hole_leaf"
+        "auto_blank"
       ],
       "visible": true,
       "includedIn": [
