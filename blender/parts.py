@@ -827,6 +827,7 @@ def part_egg_hatch(m):
     top of the opening and keeps the eggs off the panel; open, it stands up
     at the front of the tray and keeps them from rolling off.
     """
+    from mathutils import Vector
     hy = BODY_Y / 2
     z = FLOOR_Z + HATCH_Z
     rd = PANEL_T + LINING_T
@@ -865,6 +866,29 @@ def part_egg_hatch(m):
         leaf.append(box('dh_post_%d' % sx, (0.014, 0.014, 0.030),
                         (hxx + sx * 0.043, fy, hz + 0.015), m['zinc']))
 
+    # THE CHAIN, and it has to be on the LEAF or it connects nothing.
+    #
+    # It is drawn in the position it takes when the hatch is OPEN: from the
+    # tray's outer left corner up to the eye at the head of the opening,
+    # which is what 92 shows. Worked back through the quarter turn that
+    # puts it HERE, lying from the leaf's inner face 0.25 into the coop and
+    # 0.19 down - so with the hatch shut the chain is inside the nest.
+    #
+    # That is a real intersection and audit.py carries it as expected with
+    # this reasoning rather than being quietly widened to cover it. A stay
+    # is slack shut and taut open; one rigid part cannot be both, and of
+    # the two states only the open one is a thing anybody looks at. The
+    # shut chain is behind a closed hatch and invisible from outside.
+    cx = HATCH_X - HATCH_W / 2 + 0.045
+    s = Vector((cx, -hy - 0.020, z + 0.040))
+    d = Vector((0.0, 0.790, -0.613))          # the open diagonal, turned back
+    n, run = 9, 0.316
+    for i in range(n):
+        p0 = s + d * (run * i / n + 0.004)
+        p1 = s + d * (run * (i + 1) / n - 0.004)
+        w1, h1 = (0.004, 0.015) if i % 2 else (0.015, 0.004)
+        leaf.append(bar_between('chain_%d' % i, tuple(p0), tuple(p1), w1, h1, m['zinc']))
+
     # Grab rail across the outer face, as 86 has it shut.
     leaf.append(box('bar', (HATCH_W - 0.14, 0.022, 0.022), (HATCH_X, -hy - 0.060, z), m['zinc']))
     for sx in (-1, 1):
@@ -880,24 +904,10 @@ def part_egg_hatch(m):
                          (HATCH_X + sx * (HATCH_W / 2 + 0.028), -hy - 0.016,
                           z + HATCH_H / 2 + 0.030), m['zinc']))
 
-    # The chain, on the FIXED side and hanging INSIDE the opening.
-    #
-    # It cannot be on the leaf. A stay is slack shut and taut open, and one
-    # rigid part cannot be both: worked back through the quarter turn, a
-    # chain drawn taut in the open position points 0.28 m into the coop
-    # when the hatch is shut, straight through the nest. Hung inside the
-    # opening it reads right where you actually look at it - down the left
-    # end, as 89 has it - and the shut leaf hides it.
-    cx = HATCH_X - HATCH_W / 2 + 0.055
-    cy = -hy + 0.030
-    for i in range(7):
-        s = 0.022
-        zz = z + HATCH_H / 2 - 0.022 - i * s
-        if i % 2:
-            fixed.append(box('chain_%d' % i, (0.004, 0.016, s * 0.95), (cx, cy, zz), m['zinc']))
-        else:
-            fixed.append(box('chain_%d' % i, (0.016, 0.004, s * 0.95), (cx, cy, zz), m['zinc']))
-    fixed.append(box('chain_eye', (0.026, 0.026, 0.012), (cx, cy, z + HATCH_H / 2 - 0.004), m['zinc']))
+    # The chain anchor on the wall, top left of the opening.
+    cx = HATCH_X - HATCH_W / 2 + 0.045
+    fixed.append(box('chain_eye', (0.024, 0.024, 0.022),
+                     (cx, -hy - 0.016, z + HATCH_H / 2 + 0.030), m['zinc']))
 
     return {'egg_hatch': join_part('egg_hatch', fixed),
             'egg_hatch_leaf': join_part('egg_hatch_leaf', leaf)}

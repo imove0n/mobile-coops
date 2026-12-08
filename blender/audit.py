@@ -66,6 +66,13 @@ EXPECTED = {
     # flush with the cut. Expected in the same way a frame bedded into the
     # panel it is screwed to is.
     ('auto_blank', 'shell'),
+    # The egg hatch's chain stay. Drawn where it hangs with the hatch OPEN,
+    # which is the only state anybody looks at it in; the quarter turn that
+    # shuts the hatch lays it 0.25 m into the nest. A stay is slack shut
+    # and taut open and one rigid part cannot be both, so this is a
+    # deliberate compromise, recorded rather than hidden. Shut, it is
+    # behind a closed hatch and cannot be seen from outside.
+    ('egg_hatch_leaf', 'nest'),
 }
 
 
