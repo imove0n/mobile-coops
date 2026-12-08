@@ -812,21 +812,62 @@ def part_door_large(m):
 
 
 def part_egg_hatch(m):
-    """Top-hinged, so it lifts like an awning and the trough is under it."""
+    """BOTTOM-hinged: it falls forward into a tray, it does not lift.
+
+    88 is this hatch open and it is a different mechanism from the awning
+    that used to be here. The leaf drops to horizontal and becomes a
+    galvanised shelf you can set eggs on while you work - a rim standing up
+    along the front, cheeks at both ends, chain stays taking the weight.
+    Hinged at the head it swung up out of the way and left you nowhere to
+    put an egg, which is the one thing this fitting is for.
+
+    So the face that is INSIDE the coop while the hatch is shut is the one
+    you look down into once it is open, and it is galvanised, not green.
+    The rim is on that same face: shut, it stands into the coop along the
+    top of the opening and keeps the eggs off the panel; open, it stands up
+    at the front of the tray and keeps them from rolling off.
+    """
     hy = BODY_Y / 2
     z = FLOOR_Z + HATCH_Z
     rd = PANEL_T + LINING_T
-    leaf = [box('leaf', (HATCH_W - 0.01, 0.040, HATCH_H - 0.01), (HATCH_X, -hy - 0.012, z), m['green'])]
-    leaf += frame('hframe', HATCH_W, HATCH_H, (HATCH_X, -hy - 0.012, z), 'y', m['zinc'], t=0.030, d=0.026)
+    w, h = HATCH_W - 0.01, HATCH_H - 0.01
+
+    leaf = [box('leaf_out', (w, 0.020, h), (HATCH_X, -hy - 0.022, z), m['green']),
+            box('leaf_in', (w, 0.020, h), (HATCH_X, -hy - 0.002, z), m['zinc'])]
+    leaf += frame('hframe', HATCH_W, HATCH_H, (HATCH_X, -hy - 0.012, z), 'y',
+                  m['zinc'], t=0.030, d=0.026)
+
+    # The tray. Three sides only - the hinged edge has none, or it could
+    # not lie flat.
+    # 26 mm, and that is all there is room for. Shut, the rim stands INTO
+    # the opening, and the nest's front board is at y -1.110 - 8 mm PROUD
+    # of the lining, not behind it. From the leaf's inner face at -1.142
+    # that leaves 32 mm, less a margin. 88 shows a deeper rim than this;
+    # a deeper one here goes through the nest, which the audit found at 55
+    # and still found at 36.
+    lip = 0.026
+    leaf.append(box('lip_front', (w, lip, 0.016),
+                    (HATCH_X, -hy + 0.008 + lip / 2, z + h / 2 - 0.008), m['zinc']))
+    for sx in (-1, 1):
+        leaf.append(box('lip_end_%d' % sx, (0.016, lip, h),
+                        (HATCH_X + sx * (w / 2 - 0.008), -hy + 0.008 + lip / 2, z), m['zinc']))
+
+    # Handle across the outer face, as 86 has it shut.
     leaf.append(box('bar', (HATCH_W - 0.14, 0.022, 0.022), (HATCH_X, -hy - 0.052, z), m['zinc']))
     for sx in (-1, 1):
         leaf.append(box('arm_%d' % sx, (0.020, 0.044, 0.020),
                         (HATCH_X + sx * (HATCH_W / 2 - 0.08), -hy - 0.033, z), m['zinc']))
 
     fixed = reveal('hrev', HATCH_W, HATCH_H, (HATCH_X, -hy + rd / 2, z), 'y', m['zinc'], rd)
+    # Hinges at the SILL now, and the stay brackets up at the head where the
+    # chains anchor. The chains themselves are not modelled: slack shut and
+    # taut open is two shapes, and one rigid part cannot be both.
     for sx in (-1, 1):
         fixed.append(box('hinge_%d' % sx, (0.055, 0.045, 0.028),
                          (HATCH_X + sx * (HATCH_W / 2 - 0.11), -hy - 0.022,
+                          z - HATCH_H / 2 - 0.030), m['zinc']))
+        fixed.append(box('stay_%d' % sx, (0.030, 0.030, 0.034),
+                         (HATCH_X + sx * (HATCH_W / 2 + 0.028), -hy - 0.016,
                           z + HATCH_H / 2 + 0.030), m['zinc']))
     return {'egg_hatch': join_part('egg_hatch', fixed),
             'egg_hatch_leaf': join_part('egg_hatch_leaf', leaf)}
@@ -1720,9 +1761,12 @@ def openings():
         out.append(_hinge(name + '_leaf', name,
                           (DOOR_X1 + 0.020, -hy - 0.040, FLOOR_Z + DOOR_H / 2),
                           (0, 0, 1), 1.75, 'door'))
+    # Bottom hinge, and a quarter turn exactly: the leaf finishes level and
+    # becomes the tray. Short of 90 it hangs and the eggs roll off; past it
+    # the chains would be slack.
     out.append(_hinge('egg_hatch_leaf', 'egg_hatch',
-                      (HATCH_X, -hy - 0.030, FLOOR_Z + HATCH_Z + HATCH_H / 2 + 0.030),
-                      (1, 0, 0), -1.15, 'eggHatch'))
+                      (HATCH_X, -hy - 0.030, FLOOR_Z + HATCH_Z - HATCH_H / 2 - 0.030),
+                      (1, 0, 0), math.pi / 2, 'eggHatch'))
     # PAST vertical, not up to it. The flap is propped out like an awning,
     # and that is the whole reason it reads white when it is open: short of
     # 90 degrees you are still looking at its green outer face. Outward is

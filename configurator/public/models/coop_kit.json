@@ -94,7 +94,7 @@
       "label": "eggHatch",
       "pivot": [
         -0.52,
-        1.54,
+        1.26,
         1.18
       ],
       "axis": [
@@ -102,7 +102,7 @@
         0.0,
         -0.0
       ],
-      "angle": -1.15
+      "angle": 1.5707963267948966
     },
     {
       "part": "pop_hole_leaf",
@@ -160,5 +160,5 @@
     "back": 1.72
   },
   "drawbarReach": 1.42,
-  "kitBytes": 123732
+  "kitBytes": 124020
 }
