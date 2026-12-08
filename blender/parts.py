@@ -928,20 +928,25 @@ def part_pop_hole_auto(m):
     out = reveal('arev', AUTO_W, AUTO_H, (hx - rd / 2, AUTO_Y, z), 'x', m['zinc'], rd)
     # The plate, not a frame: in 78 it is one sheet with screws round it,
     # running from below the sill up behind the controller.
-    out.append(box('aplate', (0.010, AUTO_W + 0.090, AUTO_H + 0.320),
-                   (hx + 0.005, AUTO_Y, z + 0.090), m['zinc']))
+    # Proportioned off 79 by RATIO, which needs no scale and so cannot be
+    # got wrong the way an absolute reading can: there the opening fills 66%
+    # of the plate's width and the plate stands 2.35:1 tall. This plate used
+    # to be 73% and 2.48:1 - a mean galvanised border, which is what made
+    # the whole fitting read as a thin tall slot rather than as a door.
+    out.append(box('aplate', (0.010, AUTO_W + 0.123, AUTO_H + 0.342),
+                   (hx + 0.005, AUTO_Y, z + 0.100), m['zinc']))
     out += frame('aguide', AUTO_W + 0.016, AUTO_H + 0.180,
                  (hx + 0.020, AUTO_Y, z + 0.070), 'x', m['abs'], t=0.020, d=0.018)
 
-    out.append(box('actrl', (0.052, AUTO_W + 0.040, AUTO_CTRL_H), (cx, AUTO_Y, cz), m['abs']))
+    out.append(box('actrl', (0.052, AUTO_W + 0.064, AUTO_CTRL_H), (cx, AUTO_Y, cz), m['abs']))
     out.append(box('alcd', (0.006, 0.066, 0.058),
                    (cx + 0.029, AUTO_Y - 0.048, cz - 0.012), m['grid']))
     for i in range(3):
         out.append(box('abtn%d' % i, (0.008, 0.011, 0.011),
                        (cx + 0.028, AUTO_Y + 0.012, cz + 0.026 - i * 0.026), m['grid']))
-    drum = [(0.037, -0.5), (0.037, 0.5), (0.0, 0.5), (0.0, -0.5)]
+    drum = [(0.040, -0.5), (0.040, 0.5), (0.0, 0.5), (0.0, -0.5)]
     out.append(revolve('adrum', [(r, t * 0.055) for r, t in drum],
-                       (cx + 0.016, AUTO_Y + 0.088, cz), axis='x', segs=20,
+                       (cx + 0.016, AUTO_Y + 0.100, cz), axis='x', segs=20,
                        material=m['abs'], smooth=False))
 
     # And the blank over the manual flap's hole in the back wall, which this
@@ -951,8 +956,18 @@ def part_pop_hole_auto(m):
     out.append(box('blank_p_lin', (POP_W, LINING_T, POP_H),
                    (POP_X, hy - PANEL_T - LINING_T / 2, FLOOR_Z + POP_H / 2), m['white']))
 
-    leaf = [box('adoor', (0.016, AUTO_DOOR_W, AUTO_DOOR_H),
-                (hx + 0.028, AUTO_Y, FLOOR_Z + AUTO_DOOR_H / 2), m['abs'])]
+    # The door, and the line of slots punched down the middle of it. They
+    # are the dotted line on the raised panel in 79, and 81 is what they
+    # look like from INSIDE - daylight through them, so they read pale on a
+    # dark panel from either side. Modelled as inserts rather than boolean
+    # holes: fourteen cuts through a panel is a lot of geometry for marks
+    # three millimetres wide.
+    dz = FLOOR_Z + AUTO_DOOR_H / 2
+    leaf = [box('adoor', (0.016, AUTO_DOOR_W, AUTO_DOOR_H), (hx + 0.028, AUTO_Y, dz), m['abs'])]
+    for i in range(14):
+        leaf.append(box('aslot%d' % i, (0.020, 0.006, 0.011),
+                        (hx + 0.028, AUTO_Y,
+                         dz - AUTO_DOOR_H / 2 + 0.075 + i * 0.026), m['grid']))
     return {'pop_hole_auto': join_part('pop_hole_auto', out),
             'pop_hole_auto_leaf': join_part('pop_hole_auto_leaf', leaf)}
 
