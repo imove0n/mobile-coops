@@ -55,12 +55,6 @@ EXPECTED = {
     ('skids', 'skirt'), ('light', 'shell'), ('power', 'shell'),
     ('drawbar', 'shell'), ('door_large_leaf', 'egg_hatch_leaf'),
     ('door', 'light'), ('door_large', 'light'),
-    # True of the coop, not a modelling slip: with Kufen the drawbar folds
-    # flat over this wall (BioGreen confirmed it really does cross the pop
-    # hole), so the flap cannot prop fully open while it is stowed. One
-    # static leaf cannot have two angles, so the flap keeps the angle it
-    # opens to on a wheeled coop.
-    ('drawbar_stowed', 'pop_hole_leaf'),
 }
 
 

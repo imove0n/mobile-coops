@@ -107,16 +107,16 @@
       "host": "pop_hole",
       "label": "popHole",
       "pivot": [
-        1.23,
+        0.65,
         0.808,
-        -0.37
+        -1.18
       ],
       "axis": [
+        1.0,
         0.0,
-        0.0,
-        -1.0
+        -0.0
       ],
-      "angle": -1.95
+      "angle": 1.95
     },
     {
       "part": "pop_hole_auto_leaf",
@@ -124,7 +124,7 @@
       "label": "popHole",
       "travel": [
         0.0,
-        0.471,
+        0.545,
         -0.0
       ]
     },
@@ -158,5 +158,5 @@
     "back": 1.72
   },
   "drawbarReach": 1.42,
-  "kitBytes": 122236
+  "kitBytes": 122256
 }
