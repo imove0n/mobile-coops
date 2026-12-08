@@ -127,17 +127,23 @@ POP_LIFT = 0.471
 # what you look at through the hole, so it has to be cut like the panel.
 LINING_T = 0.008
 
-# The exterior lamp, measured on the same fitted perspective as the door and
-# the hatch: it spans 1.08 -> 1.44 m from the left corner, so its centre is
-# 1.26 m along - just inboard of the door, NOT out over the egg hatch where
-# an earlier pass put it, 0.31 m too far.
+# The exterior lamp. Measured on the same fitted perspective as the door and
+# the hatch, it spans 1.08 -> 1.44 m from the left corner. But that
+# photograph is of a STANDARD-door coop, and the LARGE door's opening starts
+# at 1.10 m from the same corner - so on a large-door coop the lamp would be
+# buried 90 mm inside the leaf, which the audit duly found.
+#
+# It cannot go up: 150 mm of wall between the door head and the wall top,
+# and the lamp is 162 mm tall. So it moves along to 0.88 m from the corner,
+# clear of either door. BioGreen to confirm where it really goes on a
+# large-door build; the measured 1.26 m demonstrably cannot be it.
 #
 # The width comes out at 0.36 m and the height at 0.17, but both are read
 # through the studio shot's bloom, which adds about the same amount all
 # round. Discounting it leaves a flatter oval than the first attempt: this
 # is a 300 x 160 fitting, not 255 x 175.
 LAMP_W, LAMP_H, LAMP_D = 0.300, 0.162, 0.105
-LAMP_C = (0.06, FLOOR_Z + 1.93)     # x along the door wall, and height
+LAMP_C = (-0.32, FLOOR_Z + 1.93)    # x along the door wall, and height
 
 # The 230 V inlet on the drawbar wall: a stock IP65 four-module enclosure,
 # about 150 x 215 mm, with the blue CEE connector slung under it. Hard by the
@@ -1008,7 +1014,13 @@ def part_wheels(m):
             (WHEEL_R, WHEEL_W / 2 - 0.02), (0.265, WHEEL_W / 2), (0.170, WHEEL_W / 2)]
     rim = [(0.060, -0.055), (0.170, -0.040), (0.170, 0.040), (0.060, 0.055)]
     for sy in (-1, 1):
-        y = sy * (FRAME_Y / 2 - 0.02)
+        # OUTBOARD of the frame, as on any trailer. They used to straddle it
+        # - tyre 1.25..1.44, frame edge 1.365 - so the chassis rail, the
+        # predator skirt and the runners all passed through the middle of
+        # both wheels. The skirt cut each tyre in half and it went unnoticed
+        # for weeks, in the DEFAULT running gear, because no screenshot
+        # happened to frame a wheel. blender/audit.py now does.
+        y = sy * (FRAME_Y / 2 + WHEEL_W / 2 + 0.016)
         out.append(revolve('tyre_y%d' % sy, tyre, (AXLE_X, y, zc), axis='y',
                            segs=28, material=m['rubber']))
         out.append(revolve('rim_y%d' % sy, rim, (AXLE_X, y, zc), axis='y',
@@ -1021,9 +1033,18 @@ def part_wheels(m):
                                    (AXLE_X + c * WHEEL_R, y - WHEEL_W / 2 + 0.02, zc + s * WHEEL_R),
                                    (AXLE_X + c * WHEEL_R, y + WHEEL_W / 2 - 0.02, zc + s * WHEEL_R),
                                    0.050, 0.016, m['rubber']))
-        out.append(box('hub_arm_y%d' % sy, (0.070, 0.26, 0.070),
-                       (AXLE_X, y - sy * 0.17, zc), m['zinc']))
-    out.append(box('axle', (0.080, FRAME_Y - 0.5, 0.080), (AXLE_X, 0, zc), m['zinc']))
+        # Bridges hub to frame and stops there. Running it all the way in
+        # to the axle would put it through the predator skirt and then
+        # through the wall's foot, which continues below the floor into the
+        # chassis depth - two clashes for a stub nobody can see the inboard
+        # end of anyway.
+        # Clear of the skirt's fixing nuts too, which stand 14 mm proud of
+        # the panel and one of which sits right at the axle station.
+        out.append(box('hub_arm_y%d' % sy, (0.070, 0.075, 0.070),
+                       (AXLE_X, y - sy * 0.0375, zc), m['zinc']))
+    # Short of the wall panels: at FRAME_Y - 0.5 its end caps finished
+    # inside them, 40 mm of axle buried in each side wall.
+    out.append(box('axle', (0.080, FRAME_Y - 0.57, 0.080), (AXLE_X, 0, zc), m['zinc']))
     out.append(bar_between('axle_brace_f', (AXLE_X, -FRAME_Y / 2 + 0.3, zc),
                            (AXLE_X + 0.55, 0, 0.055), 0.055, 0.055, m['zinc']))
     out.append(bar_between('axle_brace_b', (AXLE_X, FRAME_Y / 2 - 0.3, zc),
@@ -1035,15 +1056,20 @@ def part_drawbar_stowed(m):
     """Folded flat against the +X wall, towing eye up - 13-Q40-Deichsel.jpg."""
     hx, hy = BODY_X / 2, BODY_Y / 2
     wz = FLOOR_Z - WALL_FOOT
-    apex = (hx + 0.09, 0.0, FLOOR_Z + 1.58)
+    # It really does fold across the pop hole - confirmed by BioGreen - but
+    # it has to lie OVER the fittings on this wall, not through them. The
+    # driven door's controller and cord drum stand 0.10 off the panel, so
+    # the frame stands off 0.145 and clears them.
+    off = 0.145
+    apex = (hx + off + 0.02, 0.0, FLOOR_Z + 1.58)
     out = []
     for sy in (-1, 1):
-        out.append(bar_between('leg_y%d' % sy, apex, (hx + 0.07, sy * (hy - 0.18), wz + 0.02),
+        out.append(bar_between('leg_y%d' % sy, apex, (hx + off, sy * (hy - 0.18), wz + 0.02),
                                0.055, 0.055, m['zinc']))
-    out.append(box('brace', (0.050, 2 * (hy - 0.18) - 0.6, 0.050), (hx + 0.07, 0, wz + 0.62), m['zinc']))
-    out.append(box('hitch', (0.075, 0.075, 0.16), (hx + 0.09, 0, FLOOR_Z + 1.63), m['zinc']))
+    out.append(box('brace', (0.050, 2 * (hy - 0.18) - 0.6, 0.050), (hx + off, 0, wz + 0.62), m['zinc']))
+    out.append(box('hitch', (0.075, 0.075, 0.16), (hx + off + 0.02, 0, FLOOR_Z + 1.63), m['zinc']))
     out.append(revolve('eye', [(0.055, -0.022), (0.055, 0.022), (0.030, 0.022), (0.030, -0.022)],
-                       (hx + 0.10, 0, FLOOR_Z + 1.72), axis='x', material=m['zinc']))
+                       (hx + off + 0.03, 0, FLOOR_Z + 1.72), axis='x', material=m['zinc']))
     return join_part('drawbar_stowed', out)
 
 
@@ -1094,7 +1120,8 @@ def part_skirt(m):
     """Raubtierschutz-Boden: galvanised sheet closing the gap under the floor."""
     out = []
     for sy in (-1, 1):
-        out.append(box('skirt_y%d' % sy, (FRAME_X, 0.008, 0.19), (0, sy * FRAME_Y / 2, 0.035), m['zinc']))
+        out.append(box('skirt_y%d' % sy, (FRAME_X, 0.008, 0.19),
+                       (0, sy * FRAME_Y / 2, 0.035), m['zinc']))
     for sx in (-1, 1):
         out.append(box('skirt_x%d' % sx, (0.008, FRAME_Y, 0.19), (sx * FRAME_X / 2, 0, 0.035), m['zinc']))
     for sy in (-1, 1):
@@ -1662,10 +1689,16 @@ def openings():
     y0, y1 = -IN_Y + 0.012, NEST_Y1 + 0.060
     dy, dz = y1 - y0, NEST_LID_R - NEST_LID_W
     n = math.hypot(dy, dz)
+    # Fifty degrees, not seventy-two. Past about 52 the lid runs into the
+    # roof - which the audit found, and which is simply true of the real
+    # one: the roof falls towards this corner and there is nowhere else for
+    # the lid to go. It went unnoticed because the interior view takes the
+    # roof OFF, so the only view the lid can be seen in is the one view
+    # where there is nothing for it to hit.
     out.append(_hinge('nest_lid', 'nest',
                       ((NEST_X0 + NEST_X1) / 2, (y0 + y1) / 2,
                        FLOOR_Z + (NEST_LID_W + NEST_LID_R) / 2 + 0.014),
-                      (0.0, dy / n, dz / n), -1.25, 'nestLid'))
+                      (0.0, dy / n, dz / n), -0.87, 'nestLid'))
     return out
 
 
