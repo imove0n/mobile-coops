@@ -832,43 +832,73 @@ def part_egg_hatch(m):
     rd = PANEL_T + LINING_T
     w, h = HATCH_W - 0.01, HATCH_H - 0.01
 
-    leaf = [box('leaf_out', (w, 0.020, h), (HATCH_X, -hy - 0.022, z), m['green']),
-            box('leaf_in', (w, 0.020, h), (HATCH_X, -hy - 0.002, z), m['zinc'])]
-    leaf += frame('hframe', HATCH_W, HATCH_H, (HATCH_X, -hy - 0.012, z), 'y',
+    # The leaf sits ON the wall face, not 8 mm into the opening: that 8 mm
+    # was the whole reason the rim had to be 26.
+    leaf = [box('leaf_out', (w, 0.020, h), (HATCH_X, -hy - 0.030, z), m['green']),
+            box('leaf_in', (w, 0.020, h), (HATCH_X, -hy - 0.010, z), m['zinc'])]
+    leaf += frame('hframe', HATCH_W, HATCH_H, (HATCH_X, -hy - 0.020, z), 'y',
                   m['zinc'], t=0.030, d=0.026)
 
-    # The tray. Three sides only - the hinged edge has none, or it could
-    # not lie flat.
-    # 26 mm, and that is all there is room for. Shut, the rim stands INTO
-    # the opening, and the nest's front board is at y -1.110 - 8 mm PROUD
-    # of the lining, not behind it. From the leaf's inner face at -1.142
-    # that leaves 32 mm, less a margin. 88 shows a deeper rim than this;
-    # a deeper one here goes through the nest, which the audit found at 55
-    # and still found at 36.
-    lip = 0.026
+    # The pan. Three sides - the hinged edge has none or the leaf could not
+    # lie flat. 36 mm is what fits: shut, the rim stands INTO the opening
+    # and the nest's board is 40 mm behind the wall face.
+    lip = 0.036
     leaf.append(box('lip_front', (w, lip, 0.016),
-                    (HATCH_X, -hy + 0.008 + lip / 2, z + h / 2 - 0.008), m['zinc']))
+                    (HATCH_X, -hy + lip / 2, z + h / 2 - 0.008), m['zinc']))
     for sx in (-1, 1):
         leaf.append(box('lip_end_%d' % sx, (0.016, lip, h),
-                        (HATCH_X + sx * (w / 2 - 0.008), -hy + 0.008 + lip / 2, z), m['zinc']))
+                        (HATCH_X + sx * (w / 2 - 0.008), -hy + lip / 2, z), m['zinc']))
 
-    # Handle across the outer face, as 86 has it shut.
-    leaf.append(box('bar', (HATCH_W - 0.14, 0.022, 0.022), (HATCH_X, -hy - 0.052, z), m['zinc']))
+    # The tray's FRONT FACE, which is what gives 89 its depth: a flange
+    # turned down off the free edge, 45 mm deep. Shut it is a lip along the
+    # top of the hatch; open it is the face the handle is on.
+    face = 0.045
+    fy = -hy - 0.040 - face / 2
+    leaf.append(box('tray_face', (w + 0.020, face, 0.018), (HATCH_X, fy, z + h / 2 - 0.009), m['zinc']))
+    # D-handle on it, right of centre as 89 has it. It projects forward off
+    # that face when the tray is down, which means straight up when shut -
+    # that is simply where a handle on this face ends up.
+    hxx = HATCH_X + w / 4
+    hz = z + h / 2 - 0.009 + 0.018 / 2
+    leaf.append(box('dh_bar', (0.100, 0.014, 0.014), (hxx, fy, hz + 0.030), m['zinc']))
+    for sx in (-1, 1):
+        leaf.append(box('dh_post_%d' % sx, (0.014, 0.014, 0.030),
+                        (hxx + sx * 0.043, fy, hz + 0.015), m['zinc']))
+
+    # Grab rail across the outer face, as 86 has it shut.
+    leaf.append(box('bar', (HATCH_W - 0.14, 0.022, 0.022), (HATCH_X, -hy - 0.060, z), m['zinc']))
     for sx in (-1, 1):
         leaf.append(box('arm_%d' % sx, (0.020, 0.044, 0.020),
-                        (HATCH_X + sx * (HATCH_W / 2 - 0.08), -hy - 0.033, z), m['zinc']))
+                        (HATCH_X + sx * (HATCH_W / 2 - 0.08), -hy - 0.041, z), m['zinc']))
 
     fixed = reveal('hrev', HATCH_W, HATCH_H, (HATCH_X, -hy + rd / 2, z), 'y', m['zinc'], rd)
-    # Hinges at the SILL now, and the stay brackets up at the head where the
-    # chains anchor. The chains themselves are not modelled: slack shut and
-    # taut open is two shapes, and one rigid part cannot be both.
     for sx in (-1, 1):
         fixed.append(box('hinge_%d' % sx, (0.055, 0.045, 0.028),
-                         (HATCH_X + sx * (HATCH_W / 2 - 0.11), -hy - 0.022,
+                         (HATCH_X + sx * (HATCH_W / 2 - 0.11), -hy - 0.030,
                           z - HATCH_H / 2 - 0.030), m['zinc']))
         fixed.append(box('stay_%d' % sx, (0.030, 0.030, 0.034),
                          (HATCH_X + sx * (HATCH_W / 2 + 0.028), -hy - 0.016,
                           z + HATCH_H / 2 + 0.030), m['zinc']))
+
+    # The chain, on the FIXED side and hanging INSIDE the opening.
+    #
+    # It cannot be on the leaf. A stay is slack shut and taut open, and one
+    # rigid part cannot be both: worked back through the quarter turn, a
+    # chain drawn taut in the open position points 0.28 m into the coop
+    # when the hatch is shut, straight through the nest. Hung inside the
+    # opening it reads right where you actually look at it - down the left
+    # end, as 89 has it - and the shut leaf hides it.
+    cx = HATCH_X - HATCH_W / 2 + 0.055
+    cy = -hy + 0.030
+    for i in range(7):
+        s = 0.022
+        zz = z + HATCH_H / 2 - 0.022 - i * s
+        if i % 2:
+            fixed.append(box('chain_%d' % i, (0.004, 0.016, s * 0.95), (cx, cy, zz), m['zinc']))
+        else:
+            fixed.append(box('chain_%d' % i, (0.016, 0.004, s * 0.95), (cx, cy, zz), m['zinc']))
+    fixed.append(box('chain_eye', (0.026, 0.026, 0.012), (cx, cy, z + HATCH_H / 2 - 0.004), m['zinc']))
+
     return {'egg_hatch': join_part('egg_hatch', fixed),
             'egg_hatch_leaf': join_part('egg_hatch_leaf', leaf)}
 
@@ -1467,6 +1497,10 @@ def part_nest(m):
     # reaching through the hatch will be.
     out.append(box('trough', (w, 0.16, 0.018), (xc, yw + 0.08, F + 0.941), m['white']))
     out.append(box('trough_wall', (w, 0.018, 0.110), (xc, yw + 0.009, F + 1.005), m['white']))
+    # Above the trough, the board you actually see through the egg hatch:
+    # brown phenolic ply, not a view into the nest. 89 is unambiguous about
+    # it - the opening is filled, not open, and the eggs are in front of it.
+    out.append(box('back_board', (w, 0.018, 0.230), (xc, yw + 0.009, F + 1.175), m['ply']))
     out.append(box('trough_lip', (w, 0.018, 0.050), (xc, yw + 0.160, F + 0.975), m['white']))
 
     for sx, x in ((-1, NEST_X0), (1, NEST_X1)):
