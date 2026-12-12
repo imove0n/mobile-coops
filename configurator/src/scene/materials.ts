@@ -1,0 +1,144 @@
+/**
+ * How each surface answers the light.
+ *
+ * The kit already carries base colour, roughness and metalness - Phase 03 set
+ * those in Blender, where they belong, because glTF ships them and because the
+ * .blend is the source of truth for what the product is made of. What glTF
+ * does NOT carry is how a surface should respond to the environment around it,
+ * and that is this file.
+ *
+ * Keyed by MATERIAL name, not part name: Blender's material names survive the
+ * export, so `galvanised_mesh` is addressable wherever it is used, and a part
+ * that is made of three materials gets three different answers. Anything not
+ * listed keeps what the kit gave it.
+ *
+ * Nothing here changes a base colour. If a colour is wrong it is wrong in
+ * materials.py, with the photograph beside it.
+ */
+import { DoubleSide, FrontSide, Mesh, MeshStandardMaterial, type Object3D, type Side } from 'three'
+
+export interface Profile {
+  /**
+   * How strongly the surface mirrors the environment. The single most useful
+   * number here: metalness and roughness only decide the SHAPE of a
+   * reflection, and a metal with nothing to reflect renders as a dark smear
+   * whatever its values say.
+   */
+  env?: number
+  /** Only where the kit cannot express it: see `glazing`. */
+  transparent?: boolean
+  opacity?: number
+  /** Glass has two faces worth drawing. */
+  side?: Side
+  /** Nudges, in the rare case the browser needs a different answer to Cycles. */
+  roughness?: number
+}
+
+export const PROFILES: Record<string, Profile> = {
+  // Painted steel: a satin coat reflects the sky, but softly.
+  coop_green: { env: 0.55 },
+  roof_green: { env: 0.5 },
+  handle_green: { env: 0.8 },
+
+  // Galvanising. These four are why the environment had to be rebuilt: they
+  // are metal, and metal is ONLY its reflection.
+  galvanised: { env: 1.15 },
+  galvanised_sheet: { env: 1.2 },
+  galvanised_mesh: { env: 0.9 },
+  galvanised_rim: { env: 1.25 },
+
+  // Matte interior surfaces. A white lining that mirrors the sky looks like
+  // enamel, and the panels are not enamel.
+  panel_white: { env: 0.35 },
+  siebdruck: { env: 0.4 },
+  kotrost: { env: 0.3 },
+  perch_pine: { env: 0.25 },
+  nest_turf: { env: 0.15 },
+  nest_curtain: { env: 0.3 },
+
+  // Mouldings.
+  tyre: { env: 0.25 },
+  door_abs: { env: 0.5 },
+  drinker_red: { env: 0.55 },
+  water_tank: { env: 0.5 },
+  cee_blue: { env: 0.6 },
+  lamp_white: { env: 0.9 },
+  lamp_seam: { env: 0.6 },
+  pir_lens: { env: 0.8 },
+
+  // Glass. The kit ships this opaque on purpose - see MATERIAL_ENHANCEMENT
+  // M-01 - because until this release the interior view's ghosting forced
+  // `transparent = false` on every material it touched, which would have
+  // turned working glass solid after one visit to the interior. Coop.tsx now
+  // restores a material to what it was rather than to a guess, so the glass
+  // can be glass here, where the renderer can see what it costs.
+  //
+  // Alpha, not transmission: transmission in three.js means a second render
+  // pass of the whole scene, and this is a 0.8 m pane seen against a dark
+  // interior. It would cost a frame rate to be marginally more correct.
+  glazing: { env: 1.4, transparent: true, opacity: 0.28, side: DoubleSide, roughness: 0.04 },
+
+  // The PV module is glass over cells: the glossiest thing on the coop.
+  pv_panel: { env: 1.3 },
+  shadow: { env: 0.1 },
+}
+
+/** What a material looked like before anything touched it. */
+export interface BaseState {
+  transparent: boolean
+  opacity: number
+  depthWrite: boolean
+  side: Side
+  envMapIntensity: number
+}
+
+/**
+ * Apply the profiles to one cloned part, and remember what each material was.
+ *
+ * The remembering is the important half. The interior view turns walls to
+ * glass and back, and "back" has to mean *what it was*, not a hard-coded
+ * opaque default - otherwise every genuinely transparent material in the kit
+ * is destroyed the first time somebody looks inside.
+ */
+export function dressPart(node: Object3D): void {
+  node.traverse((o) => {
+    if (!(o instanceof Mesh)) return
+    const mats = Array.isArray(o.material) ? o.material : [o.material]
+    for (const m of mats) {
+      if (!(m instanceof MeshStandardMaterial)) continue
+      const p = PROFILES[m.name]
+      if (p) {
+        if (p.env !== undefined) m.envMapIntensity = p.env
+        if (p.roughness !== undefined) m.roughness = p.roughness
+        if (p.transparent) {
+          m.transparent = true
+          m.opacity = p.opacity ?? 1
+          // Glass that writes depth hides whatever is behind it, which for a
+          // window is the entire point of the window.
+          m.depthWrite = false
+        }
+        if (p.side !== undefined) m.side = p.side
+        m.needsUpdate = true
+      }
+      const base: BaseState = {
+        transparent: m.transparent,
+        opacity: m.opacity,
+        depthWrite: m.depthWrite,
+        side: m.side,
+        envMapIntensity: m.envMapIntensity,
+      }
+      m.userData.base = base
+    }
+  })
+}
+
+/** The state a material should return to when the interior view is left. */
+export function baseStateOf(m: MeshStandardMaterial): BaseState {
+  return (m.userData.base as BaseState | undefined) ?? {
+    transparent: false,
+    opacity: 1,
+    depthWrite: true,
+    side: FrontSide,
+    envMapIntensity: 1,
+  }
+}

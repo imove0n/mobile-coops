@@ -1,0 +1,496 @@
+# DECISIONS
+
+Every decision that changes what the product looks like, claims, or is built on.
+Newest last. A decision that is later reversed is struck through, not deleted.
+
+---
+
+### D-001 — Work on a branch off the exact baseline commit
+**2026-12-13 · Phase 00**
+`enhancement/premium-3d-experience` created from
+`47c374b40ab35d89c39f53452febaceed8839f86`. `main` is neither modified nor
+pushed to.
+**Why:** the existing configurator is working software; the enhancement must be
+abandonable without touching it.
+
+### D-002 — Reconcile dependencies rather than reinstall from scratch
+**2026-12-13 · Phase 00**
+Ran `npm install` (lockfile authoritative) instead of `npm ci`.
+**Why:** `npm ci` deletes `node_modules` first. The tree was already complete and
+consistent with the lockfile, and the project lives in a synced OneDrive folder,
+so a destructive reinstall bought nothing and risked a long rebuild. npm
+reported "up to date", which is the same guarantee for this purpose.
+
+### D-003 — Drive Blender headless instead of through MCP
+**2026-12-13 · Phase 00**
+The geometry audit was run with
+`D:/blender.exe --background --factory-startup --python-expr "… audit.run()"`.
+**Why:** the `blender_mcp` addon is installed, but no Blender MCP server is
+connected to this session. Headless Blender produced the real audit, so the
+check is evidenced rather than deferred. `--factory-startup` keeps third-party
+addons out of the result.
+
+### D-004 — Add `qa/shot_url.mjs` rather than extend the existing harness
+**2026-12-13 · Phase 00**
+A second, small Playwright script shoots one configuration named by its share
+code.
+**Why:** `shoot_configurator.mjs` is the existing regression harness and its
+thirteen states are the comparison baseline. Pinning down one state (the skids +
+skirt evidence for B-01) must not change what that harness does.
+
+### D-005 — Record B-01 rather than fix it in Phase 00
+**2026-12-13 · Phase 00**
+The predator skirt reaching 60 mm below ground on skids is documented, with
+evidence, and left unfixed.
+**Why:** Phase 00 is an audit. Changing `parts.py` would mean a geometry change,
+a kit rebuild and a new manifest — all of which belong to an approved phase, and
+the right answer (shorten the skirt, or model it to the skid frame) is a product
+question, not a rendering one.
+
+### D-006 — Correct the image count in the brief, keep everything else
+**2026-12-13 · Phase 00**
+The brief said 793 reference photographs; the repository holds 797 image files.
+Recorded as a correction; no other claim in the brief was found false.
+
+### D-007 — Renumber the phases to the owner's plan
+**2026-12-13 · Phase 01**
+Phase 01 is **product research and experience audit**, as the owner set it. The
+speculative plan written in Phase 00 (materials, lighting, UI, interaction,
+performance, regression) has been renumbered to Phases 02–08 and re-grouped
+into the blocks in `enhancement-notes/ENHANCEMENT_OPPORTUNITIES.md` §2.
+**Why:** the checklist has to describe the work that is actually being approved,
+and requirement IDs are only useful if they are stable afterwards.
+
+### D-008 — Material work goes app-side, not through Blender
+**2026-12-13 · Phase 01 (recommendation, not yet implemented)**
+The proposed material upgrade (E-01) sets roughness, metalness, environment
+intensity, transparency and procedural detail in `scene/useKit.ts`, where the kit
+is loaded.
+**Why:** `useKit` already clones every material per part, so the hook exists.
+Going through `parts.py` instead would mean a geometry rebuild, a new kit, a new
+manifest and a fresh collision audit for a change that alters no geometry at all.
+Blender is still needed where *geometry* is missing — the PV cell grid, tyre
+sidewalls, roof fixings.
+
+### D-009 — Shoot the loading state under throttling
+**2026-12-13 · Phase 01**
+`qa/shot_experience.mjs` holds the `.glb` and `.wasm` back by three seconds
+before shooting `20-loading-throttled.png`.
+**Why:** locally the kit arrives in milliseconds, so the first unthrottled
+attempt photographed a finished app and showed nothing. Throttling is what
+exposed UX-01: the loading message is tied to the manifest, so a customer on a
+real connection gets a complete interface over an empty field.
+
+### D-010 — `parts.py` is the source of truth for ESTIMATED dimensions
+**2026-12-13 · Phase 01**
+Where `reference/spec-huehnerbaron-40.md` and `blender/parts.py` disagree on a
+figure read off a photograph — the large door (1.26 m note vs **1.10 m** built),
+the egg hatch (0.78 m vs **0.98 m**) — the code is correct and the note is stale.
+Published figures still belong to the research note.
+**Why:** both code figures were changed later, for a stated reason, with the
+evidence written beside them. The fix is to annotate the note (E-18), never to
+"restore" the older numbers.
+
+### D-011 — Phases renumbered once more, for the blueprint
+**2026-12-13 · Phase 02**
+Phase 02 is the **design blueprint**. The implementation blocks move down one:
+Block A → Phase 03, B → 04, C → 05, D → 06, E → 07, F → 08, regression → 09,
+optional extras → new Phase 10.
+**Why:** the owner's phase numbering is authoritative and the blueprint took the
+02 slot. No requirement under the old numbering had been started, so nothing is
+in flight and no evidence is orphaned. This is the last renumbering: Phases
+03–10 now match the approved plan.
+
+### D-012 — Propose the brand's own colours, and retire emerald
+**2026-12-13 · Phase 02 (proposal, needs approval)**
+The interface accent should become charcoal `#282A2C` with brand red `#ED1B24`
+used sparingly; amber stays for "auf Anfrage"; Tailwind emerald is retired.
+**Why:** `#ED1B24` is `primaryAccent` and `#282A2C` is `text_color` in
+Hühnerbaron's own captured theme, with Montserrat as the typeface. The emerald
+currently in the app matches nothing the brand publishes. The coop stays the
+only green thing on screen, which is how a showroom reads.
+**Caveat:** if BioGreen holds a brand sheet, it supersedes this. Nothing was
+invented — every value is quoted from `reference/product-page.html`.
+
+### D-013 — Brand colours read from the captured page, product colours sampled
+**2026-12-13 · Phase 02**
+Interface colours come from the captured Shopify theme config; product colours
+come from Pillow samples of the reference photographs, recorded as *photographic
+samples under their own lighting, not material albedos*.
+**Why:** it keeps "do not invent brand guidelines" verifiable. It also settled
+the central design question: the model's albedos already sit in the same family
+as the photographs, so the gap between render and reality is **lighting**, and
+the plan spends its effort there rather than on repainting the coop.
+The payment-widget colours in the captured markup (Visa, Mastercard, Maestro)
+were identified and excluded.
+
+### D-014 — Stop numbering the unapproved work; use block letters
+**2026-12-13 · Phase 03**
+Phases 00–03 keep their numbers and their evidence. Everything not yet approved
+is identified by **block letter** instead: `BA-R01`, `BB-R03`, and so on.
+**Why:** the owner sets the phase numbers as instructions arrive, and the
+blueprint's proposed Phase 03 (quick wins) was superseded by the Blender asset
+work. Two renumberings in three phases is churn, and a requirement ID is only
+useful if it survives. Block letters are stable whatever slot the work lands in.
+
+### D-015 — Materials live in their own module, delegated from parts.py
+**2026-12-13 · Phase 03**
+`blender/materials.py` holds every material; `parts.M()` delegates to it and the
+six colour constants re-export from it rather than being declared twice.
+**Why:** the material work had to be reviewable and revertible without a line of
+geometry moving. Keeping a second copy of the colours in `parts.py` is the same
+trap the project already avoids for hinges and the lift — the two would part
+company at the first change.
+
+### D-016 — Set values, not node graphs
+**2026-12-13 · Phase 03**
+Materials are plain base colour, roughness and metalness. No procedural node
+textures were built.
+**Why:** verified against the exporter — a Blender procedural does **not** reach
+glTF unless it is baked. A noise plugged into roughness would look right in
+Blender and ship nothing. What is set here is what the browser receives.
+
+### D-017 — One galvanised material became four
+**2026-12-13 · Phase 03**
+`zinc`, `zinc_sheet`, `zinc_mesh`, `zinc_rim`, split by how the metal is formed.
+**Why:** a single material at roughness 0.34 / metalness 0.9 was doing fifteen
+jobs, and that is the response of polished chrome. Hot-dip galvanising scatters.
+The feeder was rendering as a stainless milk churn. Cost: +2,036 bytes, no
+textures.
+
+### D-018 — Glazing stays opaque until the renderer can keep glass
+**2026-12-13 · Phase 03**
+The window, tank and inlet lid are shipped opaque and very glossy, not
+transmissive.
+**Why:** finding M-01. `Coop.tsx` ghosting forces `transparent = false` on every
+material when the interior view is left, so a material that ships transparent
+would turn opaque after one toggle. Shipping working glass means fixing the
+renderer first (BB-R02). A known regression is not worth a nicer window.
+
+### D-019 — The evidence rig had to be fixed before the evidence meant anything
+**2026-12-13 · Phase 03**
+`render_views.py` now lights the scene with a ground-horizon-sky gradient
+instead of a flat grey, and the interior fill dropped from 28 W to 9 W. **Both**
+render sets were re-shot, the "before" from the pre-change `parts.py` taken out
+of Git.
+**Why:** the first pass produced before/after images that were nearly identical,
+and the reason was the rig, not the work: a uniform world gives metal nothing to
+reflect, so roughness changes nothing and galvanising reads as painted
+aluminium. A comparison that cannot show a difference is not evidence.
+
+### D-020 — The browser gets a sky, for the same reason Blender did
+**2026-12-13 · Block B**
+`scene/environment.ts` draws a sky-horizon-ground gradient on a canvas and
+PMREMs it, replacing three's `RoomEnvironment` at 0.35 intensity.
+**Why:** Phase 03 measured the consequence of a uniform environment in Cycles -
+metals mirror the same value from every angle, roughness stops mattering, and
+galvanising reads as painted aluminium. The browser was making the identical
+mistake, which is why the enhanced kit only moved 5-12% of browser pixels
+against 15-40% in Cycles. Still nothing fetched: drei's `<Environment preset>`
+needs a CDN and this has to work offline.
+
+### D-021 — Glass is alpha, not transmission
+**2026-12-13 · Block B**
+Glazing ships transparent via opacity, not `KHR_materials_transmission`.
+**Why:** transmission in three.js costs a second render pass of the whole scene.
+This is one 0.8 m pane seen against a dark interior. The correctness is not
+worth the frame rate, and the interior view - which is where glass matters -
+ghosts the walls anyway.
+
+### D-022 — Materials remember what they were
+**2026-12-13 · Block B**
+`materials.ts` records each material's transparency, opacity, depth-write and
+side when the kit is cloned; `Coop.tsx` restores that on leaving the interior
+view instead of assuming opaque.
+**Why:** finding M-01. "Put it back" has to mean what it was. The old code
+turned every transparent material solid on the way out, which is why real glass
+could not ship before this block.
+
+### D-023 — The camera measures the coop instead of being told where to stand
+**2026-12-13 · Block B**
+Fixed eye positions replaced by a bounding-box fit plus an offset into the area
+the interface is not covering.
+**Why:** UX-02. A fixed camera cannot know that the drawbar is folded out, or
+that a phone has covered the bottom half of the canvas. Two bugs fell out of
+writing it and are worth remembering: the frustum must be fitted against the
+CANVAS aspect with the free area as a fraction of it, not against the free
+area's own aspect; and the camera basis has to be built from the direction the
+camera looks, or "right" is screen-left and the frame slides the product under
+the panel.
+
+### D-024 — Markers are projected DOM, not drei <Html>
+**2026-12-13 · Block C**
+Hotspots and interior labels are plain DOM in `ui/SceneOverlay.tsx`, positioned
+by projecting anchor points published from the scene.
+**Why:** drei's `<Html>` mounts a React root per marker and portals it. Under
+React 19 the teardown throws - a warning in development, a `removeChild`
+NotFoundError in the production build - and the interior view changes the
+marker set on every visit. Both were observed before this was written. The
+replacement also re-renders only when the marker SET changes, and adds no draw
+calls, because DOM is not geometry.
+
+### D-025 — Anchors are measured from geometry, not world matrices
+**2026-12-13 · Block C**
+Marker positions come from each part's geometry bounding box.
+**Why:** a leaf sits inside a group at its hinge with its own position at
+-pivot, and its world matrix is not correct when the effect that measures it
+runs. The boxes landed in the wrong place and every marker was judged to be
+behind something. Every part is modelled in world coordinates and exported with
+no node transform, so the vertices already are kit space. It also keeps a
+hotspot on the opening when the leaf swings, which is what it points at.
+
+### D-026 — Occlusion ignores the assembly a leaf belongs to, and ignores glass
+**2026-12-13 · Block C**
+A hit hides a marker only if it is more than 0.25 m nearer than the anchor, and
+a material that is transparent at 0.4 or less never hides anything.
+**Why:** a leaf is modelled inside its own surround, so a strict test hid every
+marker on the coop; and the interior view's ghosted walls hid every fitting
+label, which is the one place those labels exist to be read.
+
+### D-027 — The camera only turns for something it cannot already see
+**2026-12-13 · Block C**
+On a configuration change, the camera moves to the changed part only when that
+part's wall is facing away (dot product below 0.15).
+**Why:** three of the five options change something out of sight, and that is
+the problem worth solving. Moving the camera for a part already on screen is
+motion sickness dressed as helpfulness.
+
+### D-028 — Occlusion runs when the camera moves, not on a timer
+**2026-12-13 · Block C**
+The first overlay raycast ten times a second regardless and read
+`clientWidth`/`clientHeight` every frame per marker. Measured cost: **half the
+frame rate** under a 6x CPU throttle - 177.8 to 81.6 fps outside, 83.7 to 46.3
+inside.
+**Why it is recorded:** it was caught by the standing performance measurement
+and not by looking at the screen, where everything seemed fine. The answer only
+changes when the camera does, so the test now watches the camera, and the
+canvas is measured on resize.
+
+### D-029 — Bevel every arris, one segment, clamped
+**2026-12-13 · approved separately after Phase 03**
+A single bevel step in `join_part`: 1.5 mm, one segment, 35° angle limit,
+clamp-overlap on, with smaller overrides on fine parts.
+**Why:** the close-up renders showed every edge mathematically sharp, and that
+is the strongest "this is CG" tell on the whole model - stronger than the
+placeholder door handle or the flat surfaces. One segment because a 1.5 mm
+chamfer reads as a radius at product distance and costs a third of the
+geometry. Clamping matters more than the width: the skirt is 8 mm sheet and the
+ribs are 5 mm deep, and an unclamped bevel cuts straight through them.
+**Cost:** 7,848 → 23,010 faces, kit 127,676 → 274,620 B, audit unchanged at
+456 pairs and 0 unexpected intersections - as it must be, since a bevel only
+ever removes material at a corner.
+
+### D-030 — The window mesh and the droppings grid are not beveled
+**2026-12-13**
+Both set to 0 in `BEVEL_OVERRIDE`.
+**Why:** they are lattices - 4 mm wire and 16 mm slats - and between them they
+cost 4,100 faces, a sixth of the entire model, for a chamfer that cannot be
+resolved at any distance this coop is ever seen from. The decision is a cost
+argument, not a visual one, and it is recorded so nobody "fixes" it later.
+
+### D-031 — Phase 04 was audited, not re-done
+**2026-12-13 · Phase 04**
+Most of the Phase 04 brief - studio environment, key/fill, reflections, contact
+shadows, exposure, tone mapping, material response, framing, transitions,
+component focus - was already delivered in Blocks B and C. The phase recorded
+that line by line and closed only the real gaps: reset view, fullscreen,
+adaptive quality, object-relative zoom limits, phone shadow budget.
+**Why:** rebuilding working, evidenced work to make a phase look busy would
+have burned the owner's money and risked a regression in the one part of the
+app that had just been measured.
+
+### D-032 — Pixel ratio drops while dragging
+**2026-12-13 · Phase 04**
+DPR falls to 1 on OrbitControls `start` and returns on `end`.
+**Why:** the most expensive frames are the ones during interaction, and nobody
+inspects a product mid-spin. The still frame - the one anybody actually looks
+at - is rendered at full ratio.
+
+### D-033 — Card imagery is rendered, not photographed
+**2026-12-13 · Phase 05**
+`blender/render_cards.py` renders ten WebP thumbnails from our own model.
+**Why:** Huehnerbaron's photographs are their copyright and the project forbids
+shipping them. Rendering our own also keeps a card honest - it shows the
+geometry the viewer is about to draw, bevels included - and the whole set is
+118 KB, lazy-loaded.
+
+### D-034 — The accessory control is a checkbox over the card, not a button
+**2026-12-13 · Phase 05**
+Each accessory is a real `<input type="checkbox">` filling the card, with the
+card as its visual label.
+**Why:** `[data-value="x"] input` has been the harnesses' hook since Phase 00.
+The first implementation put a card-shaped `<button>` on top and hid the
+checkbox behind it: Playwright reported the input visible and enabled, and
+every click was intercepted. One native control keeps the semantics, the
+keyboard, and the contract.
+
+### D-035 — `options-panel` moved to the outer panel
+**2026-12-13 · Phase 05**
+The hook is on the panel container; the scroller is `options-list`.
+**Why:** on a phone the sheet is collapsed on arrival so the product owns the
+screen, which made the inner scroller invisible - and every harness that waits
+for `options-panel` to be visible hung. The hook belongs on the thing that is
+on screen at every viewport.
+
+### D-036 — Glassmorphism removed everywhere, including the viewer controls
+**2026-12-13 · Phase 05**
+`bg-white/95 backdrop-blur` is gone from the header, the panel, the open
+controls and the view bar.
+**Why:** the approved blueprint rules it out, and a translucent bar over a
+moving 3D scene is also simply hard to read. Solid surfaces on hairline borders
+instead.
+
+### D-037 — Hotspots sit on a named FACE of a part, not at its centre
+**2026-12-13 · Phase 06**
+`scene/components.ts` gives each component a face (`z+`, `x-`, `y+` …); the
+marker sits 3 cm proud of the part's own measured bounds on that face.
+**Why:** a bounding-box centre is inside the coop for anything modelled twice.
+The two wheels share one box whose centre is under the floor and both windows
+share one whose centre is in mid-air inside the box, so the markers were
+correctly judged to be behind a wall and hidden: sixteen rendered, one visible.
+The face is a hint; every number still comes from the geometry.
+
+### D-038 — Hydration is not a change
+**2026-12-13 · Phase 06**
+The first configuration delta after mount is ignored by the change feedback.
+**Why:** opening a shared `?c=` link swung the camera and announced "predator
+skirt added" to somebody who had just arrived. Nothing changed for them - that
+IS their configuration.
+
+### D-039 — Only meshes occlude a marker
+**2026-12-13 · Phase 06**
+The occlusion raycast skips any hit that is not a `Mesh`.
+**Why:** the highlight is a `lineSegments` box and three's raycaster matches a
+line within `params.Line.threshold`, which is **one world unit** by default. The
+moment a component was selected, its own outline became an occluder a metre
+thick and every marker on the coop went dark. The symptom looked like a
+hotspot bug; the cause was a raycaster default.
+
+### D-040 — Occlusion re-tests when the scene changes, not only when the camera does
+**2026-12-13 · Phase 06**
+Anything that moves geometry sets a dirty flag, and the test then re-runs for
+1.5 s - longer than a leaf takes to swing.
+**Why:** the camera-movement guard added in Block C was the right optimisation
+and the wrong condition. Open the door and the egg hatch's marker is correctly
+hidden behind the leaf; shut it again and the marker stayed hidden, because the
+camera had not moved.
+
+### D-041 — The bell drinker gets no hotspot
+**2026-12-13 · Phase 06**
+It is named in the water tank's description instead.
+**Why:** the spec lists "100 l water tank + bell drinker, hoses and mounts" as
+one line, so parts.py builds one part. A hotspot for it would mean inventing a
+component that the model does not have, and the brief asked for the components
+that are actually supported.
+
+### D-042 — The interior view fades; cutaway() stays as it is
+**2026-12-13 · Phase 07**
+Every part stays mounted when the interior view opens, and one scalar runs
+0 to 1 over ~300 ms: the roof fades out, the walls go to 0.13 opacity.
+`logic/resolve.ts` gained one export, `CUTAWAY_HIDE`, and nothing else.
+**Why:** `cutaway()` is tested and correct, and the brief said not to discard a
+working interior system. Fading needs the parts to still exist, which is a
+renderer concern - so the renderer took it, and the tested function kept its
+job of deciding WHAT is hidden.
+
+### D-043 — The exploded view offsets a wrapper, never a part
+**2026-12-13 · Phase 07**
+Each part sits inside a group whose position is the explode offset; zeroing
+the group restores the scene.
+**Why:** the blueprint's terms for an optional exploded view were temporary
+transforms, exact restore, clear labelling and no change to the configuration
+or manifest. Moving the part itself would have meant remembering and replacing
+its position, which is the kind of restore that works until it does not. The
+proof is a byte-identical screenshot before and after.
+
+### D-044 — The interior lamp is not modelled, so it has no hotspot
+**2026-12-13 · Phase 07**
+The spec's pack table lists an interior light from Pro upwards; `part_light`
+builds the exterior oval bulkhead lamp and its PIR module only.
+**Why:** the brief listed an interior lamp among the equipment to expose. It
+does not exist in the kit, and inventing a marker for it would be the first
+thing in this project to claim something the model cannot show. Recorded here
+so it can be modelled deliberately later.
+
+### D-045 — The capacity and price conflicts are shown, not settled
+**2026-12-13 · Phase 08**
+The specification row carries both published hen figures, and notes explain
+that the manufacturer states both and that we choose neither. The two
+published prices get the same treatment.
+**Why:** product.json has carried `hensAlt` and `hensConflict: true` since
+Phase 00 and nothing read them, so the interface was quietly picking a side on
+a number Huehnerbaron publishes two ways. Showing one figure is a decision;
+this project is not entitled to make it.
+
+### D-046 — `requires` is surfaced, not enforced
+**2026-12-13 · Phase 08**
+`solar` carries `requires: "power"` and no code read it. Selecting
+photovoltaics on a Starter pack now produces a note; it is still allowed.
+**Why:** enforcing it would remove configurations, and the reachable count -
+192 - is a protected number that the audit, the tests and three harnesses all
+depend on. If BioGreen confirms the combination genuinely cannot be ordered,
+that is a correction to the coverage and needs its own approval.
+
+### D-047 — A malformed link keeps the customer's saved configuration
+**2026-12-13 · Phase 08 (documentation correction)**
+`share.ts` says a bad code "degrades to the default". It does not, quite:
+`configFromLocation() ?? loadLocal()` falls back to the SAVED configuration,
+and only reaches the default when there is nothing saved.
+**Why it is recorded:** the first validation run asserted the comment and
+failed. The application's behaviour is the better one - a broken link should
+not discard the work somebody already did - so the test was corrected to
+assert both paths, and the behaviour was left alone.
+
+### D-048 — The review sits beside the coop, not over it
+**2026-12-13 · Phase 09**
+On desktop the summary is a right-hand panel; on a phone it stays a sheet.
+**Why:** the point of a review is to look at what you configured while you read
+what it costs. A modal centred over the viewer hides the only thing the
+customer is actually buying.
+
+### D-049 — The simulated quotation has no recipient
+**2026-12-13 · Phase 09**
+The mail action is `mailto:?subject=...&body=...` - an empty To field - and no
+form field asks for anything.
+**Why:** the brief forbids a real submission and unnecessary personal data.
+Addressing the draft would mean inventing where a request goes, which this
+project does not know; collecting a name or an address would mean storing
+something, which it must not do. The disclaimer says in both languages that
+nothing is sent, nothing is stored and no order is placed.
+
+### D-050 — Presets are tested, not asserted
+**2026-12-13 · Phase 09**
+`logic/presets.test.ts` checks every preset for real catalogue ids, no
+pack-included option ticked, a clean share round-trip, and a legal part set.
+**Why:** a presenter's preset that produces an unreachable or illegal
+configuration would be the worst possible thing to discover in front of a
+stakeholder. Sixteen tests cost less than that moment.
+
+### D-051 — The outdoor showroom is still not built
+**2026-12-13 · Phase 09**
+Phase 09 offered it as optional; it is deliberately skipped.
+**Why:** the blueprint approved it as BH-R02 **blocked until BE-R01**, and
+BE-R01 - the predator skirt hanging 60 mm below ground on skids, found in
+Phase 00 - is still open in 48 configurations. A believable outdoor ground is
+exactly what would expose it. Building the thing that reveals a known defect,
+for a stakeholder demonstration, is the wrong order.
+
+### D-052 — Two closed items reopened by the audit, and fixed
+**2026-12-13 · Phase 10**
+`BA-R01` (German decimal separators) and `BA-R03` (loading indicator) were
+reopened and fixed during the independent audit.
+**Why:** BA-R01 was found in the Phase 01 audit as UX-03, survived the Phase 05
+interface rewrite, and was still printing `2.4 × 2.3 × 2.4 m` to German
+customers - the default language getting foreign punctuation. BA-R03 is more
+than a defect: the loading indicator watched the 2.7 KB manifest rather than
+the 275 KB kit, and the approved bevels made the kit 2.2 times larger, so work
+we shipped made an existing bug materially worse. That makes it a regression,
+and the audit brief says to correct those.
+
+### D-053 — The audit records its own false alarm
+**2026-12-13 · Phase 10**
+The first i18n completeness check reported 16 keys missing a language. They
+were not: the regex stopped at the `}` inside placeholders like `{n}`. A
+corrected parse found 157 keys, all complete.
+**Why it is written down:** an audit that quietly deletes its own mistakes is
+worth no more than the claims it was brought in to check.

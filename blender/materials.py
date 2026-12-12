@@ -1,0 +1,121 @@
+"""The kit's materials, in one place.
+
+Split out of parts.py in Phase 03 so the material work can be read, reviewed
+and reverted on its own, without a single line of geometry moving. parts.M()
+delegates here; nothing else changed hands.
+
+WHAT GLTF ACTUALLY CARRIES, and therefore what is worth setting here:
+
+    base colour, roughness, metalness          exported, and all the web needs
+    procedural node textures                   NOT exported unless baked
+    image textures                             exported, and cost bytes + UVs
+
+Every mesh in this kit is untextured and unwrapped only incidentally, so a
+procedural noise plugged into roughness would look right in Blender and ship
+nothing. That is why this file sets VALUES, not node graphs: what Blender
+renders here is what the browser gets.
+
+The one thing values cannot do is vary ACROSS a surface. Spangle on galvanising
+and grain on the ply need a texture and a UV layer, which is a mesh change and
+needs approval - see MATERIAL_ENHANCEMENT.md, proposal M-02.
+
+Sources for every figure: reference/spec-huehnerbaron-40.md, the photographs
+cited beside each entry, and the sampled values in
+enhancement-notes/DESIGN_BLUEPRINT.md section 2.2. Base colours that were
+already verified are NOT touched - the Phase 02 finding was that the albedos
+are right and the lighting was wrong, and nothing here contradicts it.
+"""
+import bpy
+
+# ---------------------------------------------------------------- the body --
+# Unchanged, both of them: read off 35-...-versetzbar.jpg in Phase 01 and
+# confirmed by sampling in Phase 02 (#444942 lit, #2b2d2a shaded).
+GREEN = (0.030, 0.052, 0.022)
+ROOF_GREEN = (0.022, 0.038, 0.018)
+
+# Galvanising, sampled at #b4bfc3 sRGB on 12-Q-Raubtierschutz-Boden.jpg, which
+# is linear ~(0.46, 0.53, 0.56). The old single value was a little brighter and
+# a little warmer than the photograph.
+ZINC = (0.455, 0.500, 0.535)
+WHITE = (0.760, 0.770, 0.755)
+# Film-faced ply is dark BROWN, not black. The old value rendered as a hole in
+# the floor; 17-Q40-grosse-Tuer.jpg shows a brown semi-gloss film.
+PLY = (0.085, 0.062, 0.042)
+RUBBER = (0.014, 0.014, 0.015)
+
+
+def mat(name, rgb, rough=0.6, metal=0.0):
+    m = bpy.data.materials.get(name) or bpy.data.materials.new(name)
+    m.use_nodes = True
+    b = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
+    b.inputs['Base Color'].default_value = (*rgb, 1.0)
+    b.inputs['Roughness'].default_value = rough
+    b.inputs['Metallic'].default_value = metal
+    return m
+
+
+def build():
+    """Every material the kit uses, keyed as parts.py expects.
+
+    The four `zinc*` entries are the heart of this phase. One galvanised
+    material was doing fifteen different jobs - chassis, window mesh, hinges,
+    wheel rims, the feeder's hopper - at roughness 0.34 and metalness 0.9,
+    which is the response of polished chrome. Hot-dip galvanising is a DIFFUSE
+    metal: bright, but it scatters. The feeder came out looking like a
+    stainless milk churn and the chassis like painted aluminium.
+    """
+    return {
+        # -------------------------------------------------- painted steel --
+        # Satin powder coat on sandwich panel. Slightly glossier than before:
+        # the photographs show a clear sheen running down each rib crown.
+        'green': mat('coop_green', GREEN, rough=0.38),
+        # The roof weathers first and sits flatter than the walls.
+        'roof': mat('roof_green', ROOF_GREEN, rough=0.46),
+
+        # ---------------------------------------------------- galvanising --
+        # Structural: corner posts, base trim, chassis, skids, drawbar, frames.
+        'zinc': mat('galvanised', ZINC, rough=0.52, metal=0.85),
+        # Formed sheet: the predator skirt and the feeder's pan, hopper and
+        # lid. Sheet is rolled rather than dipped-and-drained, so it is a
+        # touch smoother than the structure but nowhere near a mirror.
+        'zinc_sheet': mat('galvanised_sheet', (0.470, 0.515, 0.550), rough=0.46, metal=0.80),
+        # Welded mesh: thin wire, seen against daylight, reads much softer -
+        # and at metalness 0.9 it was a grid of tiny mirrors.
+        'zinc_mesh': mat('galvanised_mesh', (0.420, 0.455, 0.480), rough=0.60, metal=0.72),
+        # Wheel rims: painted-and-dipped steel, darker and crisper than trim.
+        'zinc_rim': mat('galvanised_rim', (0.360, 0.385, 0.405), rough=0.42, metal=0.90),
+
+        # ------------------------------------------------------- surfaces --
+        'white': mat('panel_white', WHITE, rough=0.55),
+        'ply': mat('siebdruck', PLY, rough=0.38),
+        'dark': mat('shadow', (0.010, 0.010, 0.010), rough=0.9),
+        'rubber': mat('tyre', RUBBER, rough=0.92),
+        'handle': mat('handle_green', (0.045, 0.085, 0.030), rough=0.33),
+        'cee': mat('cee_blue', (0.020, 0.055, 0.20), rough=0.35),
+        # Deliberately OPAQUE and very glossy, so it reads as glass by what it
+        # reflects. Real transmission is not shipped yet: the app's interior
+        # ghosting forces transparent=false on every material when the view is
+        # left, which would turn working glass opaque. See MATERIAL_ENHANCEMENT
+        # finding M-01 - the renderer has to learn about glass first.
+        'glass': mat('glazing', (0.015, 0.018, 0.022), rough=0.06),
+        # A PV module is glass over cells: the one genuinely glossy panel on
+        # the coop.
+        'pv': mat('pv_panel', (0.010, 0.013, 0.030), rough=0.10),
+
+        # ------------------------------------------------------ fittings --
+        # Planed softwood. The old value rendered as pale cream plastic.
+        'wood': mat('perch_pine', (0.260, 0.175, 0.085), rough=0.70),
+        # Moulded plastic grid. It was lighter than the galvanising around it,
+        # which is backwards.
+        'grid': mat('kotrost', (0.200, 0.210, 0.200), rough=0.62),
+        'tank': mat('water_tank', (0.040, 0.105, 0.300), rough=0.42),
+        'red': mat('drinker_red', (0.400, 0.030, 0.022), rough=0.38),
+        'turf': mat('nest_turf', (0.055, 0.058, 0.050), rough=0.95),
+        'curtain': mat('nest_curtain', (0.075, 0.115, 0.040), rough=0.50),
+
+        # -------------------------------------------------------- fixtures --
+        'lamp': mat('lamp_white', (0.86, 0.87, 0.86), rough=0.22),
+        'seam': mat('lamp_seam', (0.26, 0.27, 0.26), rough=0.45),
+        'lens': mat('pir_lens', (0.105, 0.108, 0.115), rough=0.32),
+        'abs': mat('door_abs', (0.034, 0.035, 0.038), rough=0.42),
+    }

@@ -1,0 +1,303 @@
+# CURRENT STATE
+
+**Updated:** 2026-12-13 (end of Phase 10)
+
+| | |
+| --- | --- |
+| Baseline commit | `47c374b40ab35d89c39f53452febaceed8839f86` (on `main`) |
+| Working branch | `enhancement/premium-3d-experience` |
+| `main` | untouched, not pushed to |
+| Current phase | **Phase 10 — independent quality and regression audit** |
+| Phase status | Work complete; **awaiting deployment approval** |
+| Approval status | Phases 00–10, Blocks B and C, and the bevels: approved and delivered. **No deployment approved.** |
+| First change to the geometry pipeline | Phase 03, materials only |
+| First change to the application | Block B, renderer only: `scene/` |
+
+## Completed in Phase 00
+
+- Environment inspected and recorded (Node 24.18.0, npm 11.16.0, Python 3.14.7,
+  Blender 5.3.0 at `D:/blender.exe`, Chrome for Playwright, Vercel CLI 59.5.0).
+- Baseline commit recorded; clean tree confirmed; no uncommitted work existed.
+- Enhancement branch created from the baseline commit.
+- Architecture read end to end: research notes, `parts.py`, `export.py`, the kit
+  manifest, app logic, store, pricing, i18n, camera, animation, interior view,
+  share encoding, the four test files and all three harnesses.
+- Every claim in the provided summary verified against the repository.
+- Dependencies installed from the lockfile; tests, build, dev server, screenshot
+  harness, configuration enumeration and the Blender geometry audit all executed.
+- 15 baseline screenshots saved to `qa/baseline/`.
+- Persistent memory established: `AGENTS.md`, `CLAUDE.md`, `PROJECT_BRIEF.md`,
+  `MASTER_CHECKLIST.md`, `CURRENT_STATE.md`, `DECISIONS.md`, `BASELINE_REPORT.md`.
+- Folders created: `prompts/`, `qa/baseline/`, `qa/enhanced/`, `enhancement-notes/`.
+
+## Completed in Phase 01
+
+- Existing research reviewed, not repeated: 333-line spec note, `addons.md`,
+  21 captured pages. No page re-fetched, no access restriction touched.
+- 797 reference images confirmed present locally and correctly untracked; the
+  key photographs inspected for material and detail. None redistributed.
+- All 23 named components verified against the 31 parts in the repository.
+- Verified, estimated and unresolved specifications separated and recorded.
+- The running application explored at 1440×900, 834×1112 and 390×844, in German
+  and English, including a throttled first load; 12 further shots in
+  `qa/baseline/`, reproducible with `qa/shot_experience.mjs`.
+- 8 defects and 10 opportunities recorded, kept apart.
+- 18 enhancements scored and ordered into six blocks.
+- Commercial discrepancies preserved; no price invented, no conflict settled.
+- Deliverables: `enhancement-notes/PRODUCT_UNDERSTANDING.md`, `UX_AUDIT.md`,
+  `MATERIAL_REFERENCE.md`, `ENHANCEMENT_OPPORTUNITIES.md`.
+
+## Completed in Phase 02
+
+- Design philosophy fixed, with both failure modes named: CAD utility and SaaS
+  dashboard.
+- Brand references taken from the **captured** Hühnerbaron theme — `#ED1B24`,
+  `#282A2C`, `#363D43`, `#FFFFFF`, Montserrat — and product colours sampled from
+  the photographs. Payment-widget colours identified and excluded. Nothing
+  invented.
+- Ten-step customer journey mapped step by step onto the code that already
+  carries it; no configuration rule changed.
+- Interface designed: header, persistent viewer, three-decision panel, pack /
+  running / accessory cards, contextual descriptions, camera controls, interior
+  mode, hotspots, summary, honest-pricing rules, review and share actions, and
+  wireframes for desktop, tablet and phone.
+- 3D strategy defined, with the renderer/Blender split made explicit: everything
+  essential except the B-01 geometry fix is renderer-only.
+- Ten protected systems documented, each with how it is preserved, how a breach
+  would be detected, and what counts as a violation.
+- Essential, optional and excluded scope separated; E-19…E-23 added.
+- Deliverables: `DESIGN_BLUEPRINT.md`, `UI_BLUEPRINT.md`,
+  `3D_ENHANCEMENT_PLAN.md`, `PROTECTED_SYSTEMS.md`.
+
+## Completed in Phase 03
+
+- Pipeline inspected; enhancement routed through the **existing procedural
+  scripts**, with the materials moved into their own module so they can be
+  reviewed and reverted alone.
+- `blender/materials.py` written; `parts.M()` delegates; the duplicated colour
+  constants removed.
+- One galvanised material, doing fifteen jobs at a chrome-like response, split
+  into four grades. Floor, perches, droppings grid, lining, glazing, PV, tank
+  and tyre corrected. **No verified base colour altered.**
+- Kit re-exported: 31 part names identical, manifest diff is `kitBytes` alone,
+  125,640 → 127,676 bytes, no textures.
+- Collision audit re-run: 192 configurations, 456 pairs, 6 leaves, **0
+  unexpected intersections** — identical to baseline.
+- Nine views rendered before and after, with measured differences; browser
+  evidence captured against the Phase 00 baselines.
+- `blender/render_views.py` added as a reproducible render rig; the `.blend`
+  re-saved and verified object-for-object.
+- Report: `qa/materials/MATERIAL_ENHANCEMENT.md`.
+
+## Completed in Block B
+
+- Material response applied app-side per material name; no base colour touched.
+- The interior view now **restores** materials instead of assuming them opaque
+  (finding M-01), proved by a pixel-identical round trip — which is what let
+  the windows become real glass.
+- Environment replaced with a code-generated sky/horizon/ground gradient, so
+  the galvanising finally has something to reflect. Nothing fetched.
+- Lighting rebuilt: warm key, sky/ground hemisphere, cool rim, camera-side fill;
+  ACES Filmic tone mapping at exposure 1.5, set explicitly.
+- Camera now measures the coop and frames it in the area the interface is not
+  covering — the fix for UX-02, the phone. Two bugs found and recorded on the
+  way. The "Oben" preset is square again (UX-04).
+- Evidence: 25 states in `qa/enhanced/`, 73–75% of pixels moved on every 3D
+  state; `qa/perf-before.json` / `qa/perf-after.json` with draw calls flat at
+  247.
+- Report: `enhancement-notes/block-b-lighting.md`.
+
+## Completed in Block C
+
+- Hotspots on the four things that open, built from the manifest, as real
+  keyboard-reachable buttons in a projected DOM overlay — drei's `<Html>` had
+  to be abandoned: it throws on teardown under React 19, in development and in
+  the production build alike.
+- The six interior fittings are named, in both languages.
+- The highlight is an outline instead of the emissive wash that turned
+  galvanised parts beige.
+- A configuration change says what changed and turns the camera to it **only**
+  when it is facing away.
+- Camera moves ease; a drag cancels them; reduced motion cuts them.
+- Presentation mode: interface steps back, coop turns, whole canvas used.
+  View state — it never reaches the share link.
+- A first cut halved the frame rate and was fixed before shipping; draw calls
+  stayed flat at 247 throughout.
+- Report: `enhancement-notes/block-c-explains-itself.md`.
+
+## Completed in Phase 04
+
+- The Phase 04 brief audited against what already existed: lighting,
+  environment, tone mapping, material response, framing, transitions and
+  component focus were delivered in Blocks B and C, and are mapped line by line
+  in the report rather than rebuilt.
+- Gaps closed: **reset view**, **fullscreen** (hidden where unsupported),
+  **adaptive pixel ratio** while dragging, **zoom limits derived from the
+  object**, and a 1024 shadow map on phones.
+- **Bevels on every arris**, approved separately: 7,848 → 23,010 faces,
+  kit 127,676 → 274,620 B, collision audit unchanged at 456 pairs and 0
+  unexpected intersections.
+- 16 validation states in `qa/viewer/`: three packs, both running gears, fully
+  equipped, all five views, animations open and shut again, orbit/zoom/reset,
+  presentation, German. **0 console errors, 0 404s.**
+- Performance *improved* despite 3× the geometry: 184.4 / 86.5 fps at 6×
+  throttle, draw calls flat at 247.
+- Report: `enhancement-notes/phase-04-viewer.md`.
+
+## Completed in Phase 05
+
+- The interface rebuilt around **product cards**, each carrying an original
+  render of the thing it sells — 10 WebP, 118 KB, lazy-loaded, because
+  Hühnerbaron's photographs cannot be shipped.
+- A real product header, three numbered decisions in the order they are made,
+  and a price rail that keeps the honest subtotal in view.
+- One panel rendered once: right rail on desktop, bottom sheet on a phone,
+  **collapsed on arrival** so the product owns the screen. Opening it re-frames
+  the camera.
+- Brand tokens applied — charcoal on white, red in exactly one place, amber
+  reserved for "auf Anfrage". **Glassmorphism removed app-wide**, including the
+  floating viewer controls.
+- Three bugs recorded rather than quietly fixed: the phone sheet hid the
+  harnesses' readiness hook; a card-shaped button made the checkbox beneath it
+  unclickable; and a validation failure that turned out to be the app behaving
+  exactly as `setPack` documents, with the test at fault.
+- `qa/shot_interface.mjs`: **17 checks, 0 failures**, each selection asserted
+  against the share URL. All three older harnesses still pass unchanged.
+- Report: `enhancement-notes/phase-05-interface.md`.
+
+## Completed in Phase 06
+
+- **20 components** carry hotspots, built from the kit's own geometry and the
+  manifest's openings. The **bell drinker does not** — it is modelled inside
+  `water_tank`, so a hotspot would mean inventing a component.
+- A detail view with a **sourced** description per component and an
+  availability line derived from the catalogue, so nothing can claim to be
+  included in a pack that does not include it.
+- All **six** manifest animations worked from the detail view, offered only
+  where the leaf is on the coop in that configuration.
+- Four bugs found and recorded: markers anchored inside the coop for parts
+  modelled twice; a shared link announcing changes that never happened;
+  occlusion going stale when a leaf swung; and the highlight outline occluding
+  every marker, because three's raycaster matches lines within a metre.
+- `qa/shot_interactions.mjs`: **29 checks, 0 failures**, every opening worked
+  twice through its full travel.
+- Report: `enhancement-notes/phase-06-interactions.md`.
+
+## Completed in Phase 07
+
+- The interior view is a **transition**, not a cut: the roof fades, the walls
+  take on glass over ~300 ms, and leaving restores every material to what it
+  was. `cutaway()` itself is untouched and still tested.
+- An interior toolbar with an explicit way back out — before this, leaving
+  meant knowing that "3D" meant "outside".
+- The optional **exploded view**, built to the blueprint's terms: wrapper-group
+  offsets, labelled illustrative, interior only, and a restore proved
+  **byte-identical** by screenshot.
+- Two things on the brief's equipment list do not exist and were not invented:
+  the **bell drinker** is modelled inside `water_tank`, and the **interior
+  lamp is not modelled at all**.
+- `qa/shot_interior.mjs`: **17 checks, 0 failures**, including the restore.
+- Report: `enhancement-notes/phase-07-interior.md`.
+
+## Completed in Phase 08
+
+- **The capacity conflict finally reaches the customer.** `hensAlt` 45/33 and
+  `hensConflict` have been in the data since Phase 00 with nothing reading
+  them; the specification row now shows both figures and a note says the
+  manufacturer publishes both and we choose neither. Same for the two
+  published prices.
+- **A dependency nobody enforced**: `solar` carries `requires: "power"` and no
+  code read it. Photovoltaics on a Starter pack is now flagged — and still
+  allowed, because enforcing it would cut the protected 192.
+- The unconfirmed window count is stated rather than left to the repository.
+- Reset announces itself as a reset; share says what it copied.
+- `logic/notes.ts` is pure and tested: **55 tests**, up from 48.
+- `qa/shot_configuration.mjs`: **22 checks, 0 failures**, asserting the
+  rendered price text rather than the state behind it.
+- A correction to our own comment: a malformed link keeps the customer's saved
+  configuration, and only reaches the default in a fresh browser. Both paths
+  asserted.
+- Report: `enhancement-notes/phase-08-configuration.md`.
+
+## Completed in Phase 09
+
+- A **review beside the coop**, not over it, carrying the full configuration,
+  the honest pricing, the Phase 08 notes and the configuration link.
+- A **simulated quotation**, labelled a demonstration, saying in both languages
+  that nothing is sent, nothing is stored and no order is placed. Its mail
+  draft has **no recipient**, and no field asks for anything.
+- **Four presets**, validated by 16 tests: real catalogue ids, no
+  pack-included option ticked, clean share round-trip, legal part set.
+- A discreet **presenter panel**: presets, exterior, interior, mechanics,
+  review, reset demo — all through the same store actions a customer uses.
+- `DEMO_SCRIPT.md`: a repeatable three-minute demonstration with timings, a
+  recovery table, and an explicit list of what not to claim.
+- The optional **outdoor showroom was not built**, by decision: it is blocked
+  until the skirt's 60 mm below-ground reach is fixed, and a believable ground
+  is exactly what would expose it.
+- `qa/shot_presentation.mjs`: **21 checks, 0 failures**. **76 tests** now.
+- Report: `enhancement-notes/phase-09-presentation.md`.
+
+## Completed in Phase 10
+
+- An independent pass that re-ran everything rather than trusting the phase
+  reports. Protected contracts checked **by `git diff`**: `product.json`,
+  `pricing.ts` and `share.ts` are byte-identical to the baseline, the four
+  baseline test files are untouched, and the manifest differs only in
+  `kitBytes`.
+- 76/76 tests, 192/128 configurations, 456 pairs with 0 unexpected
+  intersections — all matching the Phase 00 baseline.
+- **Two items reopened and fixed**: German decimal separators (open since the
+  Phase 01 audit) and the loading indicator, which watched the 2.7 KB manifest
+  rather than the 275 KB kit — a regression the approved bevels made worse.
+- 195 requirements graded: **185 PASS, 3 OPEN, 4 BLOCKED, 1 MISSING, 2 OUT OF
+  SCOPE**, each with evidence.
+- Deliverables: `qa/FINAL_AUDIT.md`, `qa/REGRESSION_REPORT.md`,
+  `qa/BEFORE_AFTER.md`.
+
+## Not done, by design
+
+- No geometry change in any phase: not a dimension, origin, hinge, placement or
+  clearance. Block B is renderer-only and did not open Blender.
+- No change to configuration state, the manifest, share URLs, translations or
+  pricing. Only `src/scene/` was touched.
+- No textures, no weathering, no added detail meshes.
+
+## Blockers
+
+None blocking Phase 01. Three things to settle before later work:
+
+1. **B-01 / E-09** — the predator skirt sits 60 mm below ground in 48 skids
+   configurations. It is invisible today and becomes visible the moment the
+   ground changes, so the geometry fix must come **before** Block E's ground
+   work. Needs a product decision: shorten the skirt, or hang it from the frame.
+2. **Commercial input (B-07)** — prices, the hen-capacity conflict and the price
+   conflict are owed by BioGreen. E-12 can *show* the conflict; nothing here can
+   settle it.
+3. **Payload budget — now a live conflict.** The plan allows 400 KB for kit
+   plus textures. The bevels alone take the kit to **274,620 B**, leaving
+   ~125 KB against the ~140 KB the M-02 texture work needs. They do not both
+   fit: raise the budget to ~450 KB, drop Draco normals from 10 to 8 bits, or
+   choose one. Recommendation: keep the bevels, because they change every
+   silhouette edge rather than the middle of flat surfaces.
+6. **M-02, per-surface variation** — spangle, ply grain and the PV cell grid need
+   UV layers and image textures, which is a mesh change. Documented, not applied;
+   needs approval. Recommended after Block B, when the lighting is settled.
+4. **Brand accent** — D-012 proposes charcoal and the brand red in place of
+   emerald. Needs a yes, or BioGreen's own brand sheet.
+5. **Vercel preview (E-21)** — a preview URL is public to anyone holding the
+   link. Needs explicit approval before anything is deployed.
+
+## Next action
+
+Owner reads `qa/FINAL_AUDIT.md`,
+and settles the payload budget above. The nearest remaining work is the
+**enquiry route** (BD-R02, a prepared request with no backend) and
+**surfacing the capacity conflict** (BD-R03), then Block A's small defects —
+the loading state still waits on the manifest rather than the kit, which
+matters more now the kit is 275 KB.
+The remaining blocks are **A** (five small defects, including the loading
+state), **D** (the commercial surface and the enquiry route), **E** (the skirt
+geometry fix, then the ground), **F** (payload and accessibility) and **G**
+(regression and the Vercel preview, which needs its own approval because the
+URL is public). **Nothing proceeds until approved.**

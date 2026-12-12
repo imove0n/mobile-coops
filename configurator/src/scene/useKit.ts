@@ -1,9 +1,9 @@
 /**
  * Loading the coop kit.
  *
- * One GLB holds all 17 parts (60 KB with Draco), because the configurator
+ * One GLB holds all 31 parts (125 KB with Draco), because the configurator
  * always wants the whole set - it shows and hides them rather than fetching
- * on demand, so seventeen requests would buy nothing. There are no textures
+ * on demand, so thirty-one requests would buy nothing. There are no textures
  * to share either: every surface is flat PBR, which is also why the file is
  * this small. See blender/export.py.
  *
@@ -14,6 +14,7 @@
 import { useGLTF } from '@react-three/drei'
 import { useEffect, useMemo, useState } from 'react'
 import { Mesh, type Object3D } from 'three'
+import { dressPart } from './materials'
 
 export const KIT_URL = '/models/coop_kit.glb'
 export const MANIFEST_URL = '/models/coop_kit.json'
@@ -70,6 +71,10 @@ export function useKit(): Kit {
           ? o.material.map((m) => m.clone())
           : o.material.clone()
       })
+      // How each surface answers the environment, and a record of what every
+      // material was before anything touched it. The interior view needs that
+      // record: "put it back" has to mean what it was, not an opaque guess.
+      dressPart(copy)
       nodes.set(name, copy)
     }
     return { nodes, missing: (names) => names.filter((n) => !nodes.has(n)) }

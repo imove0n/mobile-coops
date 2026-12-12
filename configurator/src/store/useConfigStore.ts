@@ -28,6 +28,44 @@ interface State {
   open: string[]
   /** The part under the pointer in the 3D view, for the caption. */
   pointing: string | null
+  /**
+   * Presentation mode: the interface steps back and the coop turns slowly.
+   *
+   * View state, like `view` and `open`, and for the same reason: it is a way
+   * of LOOKING at the coop. In `config` it would ride along in the shared
+   * link, so sending a colleague a quote would also send them a slideshow.
+   */
+  presenting: boolean
+  /**
+   * Bumped to re-frame the camera where it stands.
+   *
+   * A counter rather than a boolean: "reset the view" has to work the second
+   * time somebody presses it, and a flag that is already true says nothing.
+   */
+  reframe: number
+  /**
+   * The phone sheet. View state, and it has to be shared rather than local
+   * because the CAMERA needs it: the coop is framed into whatever the sheet
+   * is not covering, and that changes when the sheet opens.
+   */
+  sheetOpen: boolean
+  /**
+   * The component the customer is looking at, by part name.
+   *
+   * View state: it highlights, it moves the camera and it opens a panel, but
+   * it changes nothing that was ordered and never reaches the share link.
+   */
+  selected: string | null
+  /**
+   * The exploded view: an illustrative way of LOOKING, nothing more.
+   *
+   * Presentation transforms only. Every part keeps its modelled position;
+   * the offset is applied to a wrapper and zeroed again on the way out, so
+   * the configuration, the manifest and the kit are all untouched.
+   */
+  exploded: boolean
+  /** The presenter's panel. Discreet, and off unless asked for. */
+  presenterOpen: boolean
 
   setPack: (pack: PackId) => void
   setRunning: (running: RunningId) => void
@@ -38,6 +76,12 @@ interface State {
   toggleOpen: (leaf: string) => void
   setOpen: (leaves: readonly string[]) => void
   setPointing: (part: string | null) => void
+  setPresenting: (presenting: boolean) => void
+  resetView: () => void
+  setSheetOpen: (open: boolean) => void
+  setSelected: (part: string | null) => void
+  setExploded: (exploded: boolean) => void
+  setPresenterOpen: (open: boolean) => void
   reset: () => void
 }
 
@@ -47,6 +91,12 @@ export const useConfigStore = create<State>((set) => ({
   hovered: null,
   open: [],
   pointing: null,
+  presenting: false,
+  reframe: 0,
+  sheetOpen: false,
+  selected: null,
+  exploded: false,
+  presenterOpen: false,
 
   setPack: (pack) =>
     set((s) => {
@@ -91,8 +141,25 @@ export const useConfigStore = create<State>((set) => ({
     })),
   setOpen: (leaves) => set({ open: [...leaves] }),
   setPointing: (pointing) => set({ pointing }),
+  setPresenting: (presenting) => set({ presenting }),
+  resetView: () => set((s) => ({ reframe: s.reframe + 1 })),
+  setSheetOpen: (sheetOpen) => set({ sheetOpen }),
+  setSelected: (selected) => set({ selected }),
+  setExploded: (exploded) => set({ exploded }),
+  setPresenterOpen: (presenterOpen) => set({ presenterOpen }),
 
   // Leaves swing shut too: a Reset that left the door hanging open would
   // not look like a reset.
-  reset: () => set({ config: DEFAULT_CONFIG, open: [] }),
+  reset: () =>
+    set((s) => ({
+      config: DEFAULT_CONFIG,
+      open: [],
+      presenting: false,
+      selected: null,
+      // The coop comes back together, but the presenter's own panel stays
+      // open: resetting the DEMO should not put the presenter's controls
+      // away mid-demonstration.
+      exploded: false,
+      reframe: s.reframe + 1,
+    })),
 }))
