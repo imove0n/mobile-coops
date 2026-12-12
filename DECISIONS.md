@@ -305,3 +305,37 @@ DPR falls to 1 on OrbitControls `start` and returns on `end`.
 **Why:** the most expensive frames are the ones during interaction, and nobody
 inspects a product mid-spin. The still frame - the one anybody actually looks
 at - is rendered at full ratio.
+
+### D-033 — Card imagery is rendered, not photographed
+**2026-12-13 · Phase 05**
+`blender/render_cards.py` renders ten WebP thumbnails from our own model.
+**Why:** Huehnerbaron's photographs are their copyright and the project forbids
+shipping them. Rendering our own also keeps a card honest - it shows the
+geometry the viewer is about to draw, bevels included - and the whole set is
+118 KB, lazy-loaded.
+
+### D-034 — The accessory control is a checkbox over the card, not a button
+**2026-12-13 · Phase 05**
+Each accessory is a real `<input type="checkbox">` filling the card, with the
+card as its visual label.
+**Why:** `[data-value="x"] input` has been the harnesses' hook since Phase 00.
+The first implementation put a card-shaped `<button>` on top and hid the
+checkbox behind it: Playwright reported the input visible and enabled, and
+every click was intercepted. One native control keeps the semantics, the
+keyboard, and the contract.
+
+### D-035 — `options-panel` moved to the outer panel
+**2026-12-13 · Phase 05**
+The hook is on the panel container; the scroller is `options-list`.
+**Why:** on a phone the sheet is collapsed on arrival so the product owns the
+screen, which made the inner scroller invisible - and every harness that waits
+for `options-panel` to be visible hung. The hook belongs on the thing that is
+on screen at every viewport.
+
+### D-036 — Glassmorphism removed everywhere, including the viewer controls
+**2026-12-13 · Phase 05**
+`bg-white/95 backdrop-blur` is gone from the header, the panel, the open
+controls and the view bar.
+**Why:** the approved blueprint rules it out, and a translucent bar over a
+moving 3D scene is also simply hard to read. Solid surfaces on hairline borders
+instead.

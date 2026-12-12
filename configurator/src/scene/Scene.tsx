@@ -34,7 +34,7 @@ import { Coop } from './Coop'
 import { OVERCAST, backdropTexture, skyTexture } from './environment'
 import { useKit } from './useKit'
 import type { Hinges } from '../logic/openings'
-import type { ViewPreset } from '../store/useConfigStore'
+import { useConfigStore, type ViewPreset } from '../store/useConfigStore'
 
 /**
  * Where the camera looks FROM, as a direction. Not a position any more: how
@@ -74,14 +74,24 @@ const MARGIN: Record<ViewPreset, number> = {
  * bottom sheet below it.
  */
 function useInsets() {
+  const sheetOpen = useConfigStore((s) => s.sheetOpen)
   const [insets, setInsets] = useState({ top: 0, right: 0, bottom: 0 })
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 768px)')
     const read = () =>
       setInsets(
         mq.matches
-          ? { top: 76, right: 312 + 24, bottom: 0 }
-          : { top: 96, right: 0, bottom: Math.round(window.innerHeight * 0.45) },
+          ? // 16 header + 22rem rail, as laid out in App.tsx.
+            { top: 64, right: 352, bottom: 0 }
+          : {
+              top: 56,
+              right: 0,
+              // Collapsed, the sheet is the price rail and its handle; open,
+              // it takes 72dvh. The camera re-frames either way.
+              bottom: sheetOpen
+                ? Math.round(window.innerHeight * 0.72)
+                : 124,
+            },
       )
     read()
     mq.addEventListener('change', read)
@@ -90,7 +100,7 @@ function useInsets() {
       mq.removeEventListener('change', read)
       window.removeEventListener('resize', read)
     }
-  }, [])
+  }, [sheetOpen])
   return insets
 }
 

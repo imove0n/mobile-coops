@@ -1,22 +1,28 @@
 /**
- * Title, language, share, and the way into the summary.
+ * The product header.
+ *
+ * A machine that costs 7,500 euro should say what it is at the top of the
+ * page. Before this it was a 14 px line in a floating translucent bar - the
+ * Phase 01 audit's UX-13 - and the first thing a customer read was a row of
+ * grey buttons.
+ *
+ * Solid white on a hairline border, not frosted glass: the blueprint rules
+ * out glassmorphism, and a translucent bar over a moving 3D scene is also
+ * simply hard to read.
  */
 import { useState } from 'react'
 import { MODEL } from '../logic/catalogue'
-import { formatEuro, headline, quote } from '../logic/pricing'
 import { shareUrl } from '../logic/share'
 import { useConfigStore } from '../store/useConfigStore'
 import { useLocale, useLocaleStore, useT } from '../i18n'
 
-export function TopBar({ onOpenSummary }: { onOpenSummary: () => void }) {
+export function Header() {
   const t = useT()
   const locale = useLocale()
   const setLocale = useLocaleStore((s) => s.setLocale)
   const config = useConfigStore((s) => s.config)
   const reset = useConfigStore((s) => s.reset)
   const [copied, setCopied] = useState(false)
-  const q = quote(config)
-  const head = headline(q)
 
   const copy = async () => {
     try {
@@ -30,15 +36,20 @@ export function TopBar({ onOpenSummary }: { onOpenSummary: () => void }) {
   }
 
   return (
-    <div className="pointer-events-auto flex w-full flex-wrap items-center gap-2 rounded-xl bg-white/95 px-3 py-2 shadow-lg backdrop-blur">
+    <header className="flex h-14 w-full items-center gap-3 border-b border-line bg-surface px-3 md:h-16 md:px-5">
       <div className="mr-auto min-w-0">
-        <h1 className="truncate text-sm font-semibold">{MODEL.name}</h1>
-        <p className="truncate text-xs text-neutral-500">
-          {t('subtitle', { n: MODEL.hens.freeRange })}
+        <h1 className="truncate text-sm font-semibold tracking-tight text-ink md:text-base">
+          {MODEL.name}
+        </h1>
+        <p className="truncate text-[11px] text-ink-soft md:text-xs">
+          {t('subtitle', { n: MODEL.hens.freeRange })} · {MODEL.area.toLocaleString(locale)} m²
         </p>
       </div>
 
-      <div className="flex rounded-lg border border-neutral-200 p-0.5 text-xs" data-testid="locale">
+      <div
+        className="flex overflow-hidden rounded border border-line text-[11px]"
+        data-testid="locale"
+      >
         {(['de', 'en'] as const).map((l) => (
           <button
             key={l}
@@ -46,8 +57,8 @@ export function TopBar({ onOpenSummary }: { onOpenSummary: () => void }) {
             data-value={l}
             aria-pressed={locale === l}
             onClick={() => setLocale(l)}
-            className={`rounded-md px-2 py-1 uppercase transition ${
-              locale === l ? 'bg-neutral-900 text-white' : 'text-neutral-500 hover:bg-neutral-100'
+            className={`px-2 py-1 uppercase transition ${
+              locale === l ? 'bg-ink text-white' : 'text-ink-soft hover:bg-shell'
             }`}
           >
             {l}
@@ -59,7 +70,7 @@ export function TopBar({ onOpenSummary }: { onOpenSummary: () => void }) {
         type="button"
         onClick={copy}
         data-testid="share"
-        className="rounded-lg border border-neutral-200 px-3 py-1.5 text-xs hover:bg-neutral-100"
+        className="rounded border border-line px-2.5 py-1.5 text-xs text-ink transition hover:bg-shell"
       >
         {copied ? t('copied') : t('share')}
       </button>
@@ -68,21 +79,10 @@ export function TopBar({ onOpenSummary }: { onOpenSummary: () => void }) {
         type="button"
         onClick={reset}
         data-testid="reset"
-        className="rounded-lg border border-neutral-200 px-3 py-1.5 text-xs hover:bg-neutral-100"
+        className="hidden rounded border border-line px-2.5 py-1.5 text-xs text-ink transition hover:bg-shell sm:block"
       >
         {t('reset')}
       </button>
-
-      <button
-        type="button"
-        onClick={onOpenSummary}
-        data-testid="open-summary"
-        className="rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-800"
-      >
-        {head.kind === 'request'
-          ? t('onRequest')
-          : `${head.kind === 'from' ? `${t('from')} ` : ''}${formatEuro(head.value, locale)}`}
-      </button>
-    </div>
+    </header>
   )
 }

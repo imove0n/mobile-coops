@@ -43,6 +43,12 @@ interface State {
    * time somebody presses it, and a flag that is already true says nothing.
    */
   reframe: number
+  /**
+   * The phone sheet. View state, and it has to be shared rather than local
+   * because the CAMERA needs it: the coop is framed into whatever the sheet
+   * is not covering, and that changes when the sheet opens.
+   */
+  sheetOpen: boolean
 
   setPack: (pack: PackId) => void
   setRunning: (running: RunningId) => void
@@ -55,6 +61,7 @@ interface State {
   setPointing: (part: string | null) => void
   setPresenting: (presenting: boolean) => void
   resetView: () => void
+  setSheetOpen: (open: boolean) => void
   reset: () => void
 }
 
@@ -66,6 +73,7 @@ export const useConfigStore = create<State>((set) => ({
   pointing: null,
   presenting: false,
   reframe: 0,
+  sheetOpen: false,
 
   setPack: (pack) =>
     set((s) => {
@@ -112,6 +120,7 @@ export const useConfigStore = create<State>((set) => ({
   setPointing: (pointing) => set({ pointing }),
   setPresenting: (presenting) => set({ presenting }),
   resetView: () => set((s) => ({ reframe: s.reframe + 1 })),
+  setSheetOpen: (sheetOpen) => set({ sheetOpen }),
 
   // Leaves swing shut too: a Reset that left the door hanging open would
   // not look like a reset.

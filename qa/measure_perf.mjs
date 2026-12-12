@@ -108,10 +108,23 @@ async function run(viewport, label) {
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 })
 
   await page.click('[data-testid="view-presets"] [data-value="iso"]')
+  // On a phone the configuration lives behind the sheet handle, so the
+  // product owns the screen on arrival. Open it before reaching for a card.
+  const handle = page.locator('[data-testid="sheet-toggle"]')
+  if (await handle.isVisible()) {
+    await handle.click()
+    await page.waitForTimeout(900)
+  }
   await page.click('[data-testid="pack-choice"] [data-value="elite"]')
   for (const id of ['skirt', 'largeDoor']) {
     const box = page.locator(`[data-testid="option-list"] [data-value="${id}"] input`)
     if (!(await box.isDisabled())) await box.check()
+  }
+  // Shut the sheet again: with it open the viewer's own controls are out of
+  // the way, which is the point of the sheet.
+  if (await handle.isVisible()) {
+    await handle.click()
+    await page.waitForTimeout(800)
   }
   await page.click('[data-testid="open-all"]')
   await page.waitForTimeout(1600)

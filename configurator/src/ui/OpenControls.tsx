@@ -38,7 +38,7 @@ export function OpenControls({ openable, hinges }: Props) {
     <div className="pointer-events-none flex flex-col items-center gap-1.5">
       <p
         data-testid="open-caption"
-        className="rounded-full bg-neutral-900/70 px-2.5 py-1 text-[11px] text-white backdrop-blur"
+        className="rounded-full bg-ink/85 px-2.5 py-1 text-[11px] text-white"
       >
         {label ? t(label as StringKey) : t('openHint')}
       </p>
@@ -47,7 +47,7 @@ export function OpenControls({ openable, hinges }: Props) {
         data-testid="open-all"
         aria-pressed={allOpen}
         onClick={() => setOpen(allOpen ? [] : openable)}
-        className="pointer-events-auto rounded-xl bg-white/95 px-3 py-1.5 text-xs text-neutral-700 shadow-lg backdrop-blur transition hover:bg-white"
+        className="pointer-events-auto rounded border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink shadow-sm transition hover:bg-shell"
       >
         {allOpen ? t('closeAll') : t('openAll')}
       </button>

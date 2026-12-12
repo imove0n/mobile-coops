@@ -138,6 +138,30 @@ it honestly and closed the genuine gaps. Report:
 
 ---
 
+## PHASE 05 — Premium customer-facing interface
+
+Report: `enhancement-notes/phase-05-interface.md`. Evidence: `qa/interface/`.
+
+| ID | Requirement | Status | Evidence |
+| --- | --- | --- | --- |
+| P05-R01 | Keep React, Vite, Zustand and the existing stack | `[x]` | No dependency added; no engine replaced |
+| P05-R02 | Desktop layout: header, persistent viewer, scrollable panel, product name, all three selections, contextual descriptions, pricing status, review, share | `[x]` | `ui/Header.tsx`, `ui/OptionsPanel.tsx`, `ui/PriceRail.tsx`; `qa/interface/i01` |
+| P05-R03 | 3D stays the main visual focus | `[x]` | Viewer keeps ~75% of a 1440 desktop; the phone sheet is collapsed on arrival |
+| P05-R04 | Product cards: name, visual reference, description, selected state, availability, price, on-request | `[x]` | `ui/Card.tsx`; all seven on every card |
+| P05-R05 | Original renders where third-party imagery cannot be redistributed | `[x]` | `blender/render_cards.py` → 10 WebP, **118 KB**, lazy-loaded |
+| P05-R06 | No nonfunctional decorative controls | `[x]` | Every control drives the store; no ornament added |
+| P05-R07 | Brand-inspired design language; no glassmorphism, gradients or dashboard styling | `[x]` | Tokens in `index.css` quoted from the captured theme; `backdrop-blur` removed app-wide, floating controls included |
+| P05-R08 | German default, English complete, no hardcoded labels | `[x]` | 14 keys added in both; `qa/interface/i07`, `i08` |
+| P05-R09 | Mobile: viewer, options, interior, price, review, share all reachable; gestures do not fight scrolling | `[x]` | `m1`–`m5`; `overscroll-behavior: contain` on the scroller, `touch-action: none` on the canvas |
+| P05-R10 | Use the existing configuration state; no second engine; share semantics and pricing logic unchanged | `[x]` | Every card calls `setPack`/`setRunning`/`toggleOption`; each selection asserted against the **share URL** |
+| P05-R11 | Test every selection control | `[x]` | `qa/shot_interface.mjs`: **17 checks, 0 failures** |
+| P05-R12 | Viewer stays synchronised with configuration | `[x]` | URL assertions plus the camera's focus move on every change |
+| P05-R13 | Existing tests pass | `[x]` | **48 passed**; 192 configurations; all three older harnesses still pass |
+| P05-R14 | Evidence in `qa/interface/`; update persistent files | `[x]` | 14 shots, 0 console errors, 0 404s |
+| P05-R15 | Wait for approval | `[~]` | this hand-off |
+
+---
+
 ## The remaining work — blocks, not phase numbers
 
 Phase numbers now follow the owner's instructions as they arrive, so the
@@ -188,7 +212,7 @@ Report: `enhancement-notes/block-c-explains-itself.md`.
 
 | ID | Requirement | Enhancement | Status |
 | --- | --- | --- | --- |
-| BD-R01 | Interface hierarchy and premium presentation | E-04 | `[ ]` |
+| BD-R01 | Interface hierarchy and premium presentation | E-04 | `[x]` — delivered as Phase 05 |
 | BD-R02 | Enquiry route — no cart, no backend, no checkout | E-11 | `[ ]` |
 | BD-R03 | Surface the capacity conflict honestly | E-12 | `[ ]` |
 | BD-R04 | Pricing tests and honesty rules provably unchanged | — | `[ ]` |

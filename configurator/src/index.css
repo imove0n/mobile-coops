@@ -1,5 +1,30 @@
 @import 'tailwindcss';
 
+/*
+ * Brand tokens, quoted rather than invented.
+ *
+ * Every value is read out of Huehnerbaron's own captured theme in
+ * reference/product-page.html - primaryAccent, text_color, primaryText,
+ * background_color - and recorded in enhancement-notes/DESIGN_BLUEPRINT.md
+ * section 2.1. The payment-widget colours in that markup (Visa blue,
+ * Mastercard red) are NOT brand and are deliberately absent.
+ *
+ * Red is a signature, not a paint. It marks the selected thing and nothing
+ * else; the interface is carried by charcoal on white, which is how the shop
+ * itself reads.
+ */
+@theme {
+  --color-brand: #ed1b24;
+  --color-ink: #282a2c;
+  --color-ink-soft: #363d43;
+  --color-line: #e3e5e7;
+  --color-surface: #ffffff;
+  --color-shell: #f4f5f6;
+  /* "auf Anfrage" is a STATE, not a brand colour, and must never be mistaken
+     for the red above or for an error. */
+  --color-request: #a15c00;
+}
+
 html,
 body,
 #root {
@@ -10,10 +35,28 @@ body,
 body {
   font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   -webkit-font-smoothing: antialiased;
+  color: var(--color-ink);
 }
 
 /* The canvas takes the drag; the panels sit over it and take their own. */
 canvas {
   touch-action: none;
   display: block;
+}
+
+/* A panel that scrolls inside itself must not hand the scroll back to the
+   page when it reaches the end - on a phone that is what makes a sheet feel
+   like it is fighting you. */
+.scroll-contain {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

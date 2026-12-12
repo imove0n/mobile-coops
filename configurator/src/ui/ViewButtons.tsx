@@ -50,7 +50,7 @@ function IconButton({
       title={label}
       aria-label={label}
       aria-pressed={pressed}
-      className="rounded-lg px-2.5 py-1.5 text-neutral-600 transition hover:bg-neutral-100"
+      className="rounded px-2.5 py-1.5 text-ink-soft transition hover:bg-shell"
     >
       <svg
         viewBox="0 0 16 16"
@@ -86,7 +86,7 @@ export function ViewButtons() {
   return (
     <div
       data-testid="view-presets"
-      className="pointer-events-auto flex items-center gap-0.5 rounded-xl bg-white/95 p-1 shadow-lg backdrop-blur"
+      className="pointer-events-auto flex items-center gap-0.5 rounded border border-line bg-surface p-1 shadow-sm"
     >
       {VIEWS.map((v) => (
         <button
@@ -95,15 +95,15 @@ export function ViewButtons() {
           data-value={v.id}
           aria-pressed={view === v.id}
           onClick={() => setView(v.id)}
-          className={`rounded-lg px-3 py-1.5 text-xs transition ${
-            view === v.id ? 'bg-neutral-900 text-white' : 'text-neutral-600 hover:bg-neutral-100'
+          className={`rounded px-3 py-1.5 text-xs transition ${
+            view === v.id ? 'bg-ink text-white' : 'text-ink-soft hover:bg-shell'
           }`}
         >
           {t(v.key)}
         </button>
       ))}
 
-      <span className="mx-0.5 h-4 w-px bg-neutral-200" aria-hidden="true" />
+      <span className="mx-0.5 h-4 w-px bg-line" aria-hidden="true" />
 
       {/* Re-frame where we stand. Distinct from the Reset in the header,
           which puts the CONFIGURATION back; this only moves the camera. */}

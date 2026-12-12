@@ -1,15 +1,15 @@
 # CURRENT STATE
 
-**Updated:** 2026-12-13 (end of Phase 04)
+**Updated:** 2026-12-13 (end of Phase 05)
 
 | | |
 | --- | --- |
 | Baseline commit | `47c374b40ab35d89c39f53452febaceed8839f86` (on `main`) |
 | Working branch | `enhancement/premium-3d-experience` |
 | `main` | untouched, not pushed to |
-| Current phase | **Phase 04 — premium web 3D rendering** (plus the approved bevels) |
+| Current phase | **Phase 05 — premium customer-facing interface** |
 | Phase status | Work complete; awaiting owner approval |
-| Approval status | Phases 00–04, Blocks B and C, and the bevels: approved and delivered. **No further block approved.** |
+| Approval status | Phases 00–05, Blocks B and C, and the bevels: approved and delivered. **No further block approved.** |
 | First change to the geometry pipeline | Phase 03, materials only |
 | First change to the application | Block B, renderer only: `scene/` |
 
@@ -144,6 +144,27 @@
   throttle, draw calls flat at 247.
 - Report: `enhancement-notes/phase-04-viewer.md`.
 
+## Completed in Phase 05
+
+- The interface rebuilt around **product cards**, each carrying an original
+  render of the thing it sells — 10 WebP, 118 KB, lazy-loaded, because
+  Hühnerbaron's photographs cannot be shipped.
+- A real product header, three numbered decisions in the order they are made,
+  and a price rail that keeps the honest subtotal in view.
+- One panel rendered once: right rail on desktop, bottom sheet on a phone,
+  **collapsed on arrival** so the product owns the screen. Opening it re-frames
+  the camera.
+- Brand tokens applied — charcoal on white, red in exactly one place, amber
+  reserved for "auf Anfrage". **Glassmorphism removed app-wide**, including the
+  floating viewer controls.
+- Three bugs recorded rather than quietly fixed: the phone sheet hid the
+  harnesses' readiness hook; a card-shaped button made the checkbox beneath it
+  unclickable; and a validation failure that turned out to be the app behaving
+  exactly as `setPack` documents, with the test at fault.
+- `qa/shot_interface.mjs`: **17 checks, 0 failures**, each selection asserted
+  against the share URL. All three older harnesses still pass unchanged.
+- Report: `enhancement-notes/phase-05-interface.md`.
+
 ## Not done, by design
 
 - No geometry change in any phase: not a dimension, origin, hinge, placement or
@@ -179,9 +200,12 @@ None blocking Phase 01. Three things to settle before later work:
 
 ## Next action
 
-Owner reviews `enhancement-notes/phase-04-viewer.md`, `qa/viewer/` and the
-`qa/showcase/sharp/` vs `qa/showcase/beveled/` pairs, and settles the payload
-budget above.
+Owner reviews `enhancement-notes/phase-05-interface.md` and `qa/interface/`,
+and settles the payload budget above. The nearest remaining work is the
+**enquiry route** (BD-R02, a prepared request with no backend) and
+**surfacing the capacity conflict** (BD-R03), then Block A's small defects —
+the loading state still waits on the manifest rather than the kit, which
+matters more now the kit is 275 KB.
 The remaining blocks are **A** (five small defects, including the loading
 state), **D** (the commercial surface and the enquiry route), **E** (the skirt
 geometry fix, then the ground), **F** (payload and accessibility) and **G**

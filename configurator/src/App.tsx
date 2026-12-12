@@ -17,11 +17,12 @@ import { Scene, type Focus } from './scene/Scene'
 import { useManifest } from './scene/useKit'
 import { useConfigStore } from './store/useConfigStore'
 import { useLocale, useT } from './i18n'
+import { Header } from './ui/Header'
 import { OpenControls } from './ui/OpenControls'
-import { SceneOverlay } from './ui/SceneOverlay'
 import { OptionsPanel } from './ui/OptionsPanel'
+import { PriceRail } from './ui/PriceRail'
+import { SceneOverlay } from './ui/SceneOverlay'
 import { Summary } from './ui/Summary'
-import { TopBar } from './ui/TopBar'
 import { ViewButtons } from './ui/ViewButtons'
 
 function usePersistence() {
@@ -124,6 +125,8 @@ export default function App() {
   const manifest = useManifest()
   const presenting = useConfigStore((s) => s.presenting)
   const reframe = useConfigStore((s) => s.reframe)
+  const sheetOpen = useConfigStore((s) => s.sheetOpen)
+  const setSheetOpen = useConfigStore((s) => s.setSheetOpen)
   const setPresenting = useConfigStore((s) => s.setPresenting)
   const [summaryOpen, setSummaryOpen] = useState(false)
   const { focus, message } = useChangeFeedback(config)
@@ -176,7 +179,7 @@ export default function App() {
   const swung = useMemo(() => open.filter((p) => leaves.includes(p)), [open, leaves])
 
   return (
-    <main className="relative h-dvh w-screen overflow-hidden bg-neutral-200">
+    <main className="relative h-dvh w-screen overflow-hidden bg-shell">
       <Scene
         parts={shown}
         lift={lift}
@@ -210,7 +213,7 @@ export default function App() {
       {message && !presenting && (
         <p
           data-testid="change-note"
-          className="pointer-events-none absolute left-1/2 top-20 z-20 -translate-x-1/2 rounded-full bg-neutral-900/80 px-3 py-1.5 text-xs font-medium text-white shadow-lg backdrop-blur md:left-[calc(50%-9.75rem)]"
+          className="pointer-events-none absolute left-1/2 top-20 z-30 -translate-x-1/2 rounded-full bg-ink/85 px-3 py-1.5 text-xs font-medium text-white shadow-lg md:left-[calc(50%-11rem)]"
         >
           {message}
         </p>
@@ -221,34 +224,68 @@ export default function App() {
           type="button"
           data-testid="presentation-exit"
           onClick={() => setPresenting(false)}
-          className="absolute right-4 top-4 z-30 rounded-xl bg-white/90 px-3 py-1.5 text-xs font-medium text-neutral-800 shadow-lg backdrop-blur transition hover:bg-white"
+          className="absolute right-4 top-4 z-40 rounded border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink shadow transition hover:bg-shell"
         >
           {t('presentationExit')}
         </button>
       )}
 
       <div
-        className={`pointer-events-none absolute inset-x-0 top-0 flex items-start gap-2 p-3 transition-opacity duration-300 ${
-          presenting ? 'opacity-0' : 'opacity-100'
+        className={`absolute inset-x-0 top-0 z-30 transition-opacity duration-300 ${
+          presenting ? 'pointer-events-none opacity-0' : 'opacity-100'
         }`}
       >
-        <TopBar onOpenSummary={() => setSummaryOpen(true)} />
+        <Header />
       </div>
 
-      {/* One panel, two shapes: bottom sheet on a phone, right rail from md. */}
+      {/* One panel, two shapes - a bottom sheet on a phone, the right rail
+          from md up. Rendered ONCE: a second copy behind a breakpoint would
+          put every control, and every test hook, in the DOM twice. */}
       <div
-        className={`pointer-events-none absolute inset-x-0 bottom-0 transition-opacity duration-300 md:inset-x-auto md:right-0 md:top-0 md:p-3 md:pt-20 ${
-          presenting ? 'opacity-0' : 'opacity-100'
-        }`}
+        // `options-panel` has been the harnesses' "the app is ready" hook
+        // since Phase 00, so it stays - but on the OUTER panel, which is on
+        // screen at every viewport. On the inner scroller it would be hidden
+        // whenever the phone sheet is collapsed, and every harness that waits
+        // for it to be visible would hang.
+        data-testid="options-panel"
+        className={`absolute z-30 flex flex-col border-line bg-surface transition-[transform,opacity] duration-300
+          inset-x-0 bottom-0 max-h-[72dvh] border-t
+          md:inset-x-auto md:bottom-0 md:right-0 md:top-16 md:max-h-none md:w-[22rem] md:border-l md:border-t-0 ${
+            presenting ? 'pointer-events-none translate-y-full opacity-0 md:translate-y-0' : ''
+          }`}
       >
-        <OptionsPanel />
+        {/* The handle: a real button, because a bare drag target is invisible
+            to a keyboard and to a screen reader. */}
+        <button
+          type="button"
+          data-testid="sheet-toggle"
+          aria-expanded={sheetOpen}
+          aria-controls="options-panel"
+          onClick={() => setSheetOpen(!sheetOpen)}
+          className="flex w-full items-center justify-center gap-2 border-b border-line py-2 text-[11px] font-medium uppercase tracking-[0.08em] text-ink-soft md:hidden"
+        >
+          <span aria-hidden="true" className="h-1 w-8 rounded-full bg-line" />
+          <span>{sheetOpen ? t('hideOptions') : t('configuration')}</span>
+        </button>
+
+        <div
+          id="options-panel"
+          // overflow-hidden matters: without it the scroller's content spills
+          // past the flex box and the price rail ends up printed over the last
+          // card instead of under it.
+          className={`min-h-0 flex-1 overflow-hidden ${sheetOpen ? 'block' : 'hidden'} md:block`}
+        >
+          <OptionsPanel />
+        </div>
+
+        <PriceRail onOpenSummary={() => setSummaryOpen(true)} />
       </div>
 
-      {/* Centred on the scene, not the window: the right rail takes 19.5rem
-          on a desktop, and centring on the window hides these behind it. */}
+      {/* Centred on the free area, not on the window: the rail takes 22rem
+          on a desktop and the sheet takes the foot of a phone. */}
       <div
-        className={`pointer-events-none absolute bottom-[47dvh] left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 transition-opacity duration-300 md:bottom-4 md:left-[calc(50%-9.75rem)] ${
-          presenting ? 'opacity-0' : 'opacity-100'
+        className={`pointer-events-none absolute bottom-[8.5rem] left-1/2 z-20 flex -translate-x-1/2 flex-col items-center gap-2 transition-opacity duration-300 md:bottom-4 md:left-[calc(50%-11rem)] ${
+          presenting || sheetOpen ? 'pointer-events-none opacity-0 md:opacity-100' : 'opacity-100'
         }`}
       >
         <OpenControls openable={leaves} hinges={hinges} />

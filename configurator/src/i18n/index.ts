@@ -80,6 +80,23 @@ const STRINGS = {
   packChanged: { de: 'Paket: {name}', en: 'Pack: {name}' },
   runningChanged: { de: 'Fahrwerk: {name}', en: 'Running gear: {name}' },
 
+  // What a pack brings, read off product.json's `includes` tokens rather
+  // than written out again here - the names and the prices they are quoted
+  // at have to stay together, and they live beside each other in that file.
+  packBase: { de: 'Grundausstattung', en: 'Base equipment' },
+  packAdds: { de: 'Zusätzlich: {list}', en: 'Adds: {list}' },
+  featPower: { de: '230-V-Anschluss + 24-V-Wandler', en: '230 V inlet + 24 V converter' },
+  featLight: { de: 'Innenlicht + Außenlicht mit Melder', en: 'Interior + exterior PIR light' },
+  standard: { de: 'Standard', en: 'Standard' },
+  runSkidsNote: {
+    de: 'Versetzbar per Stapler oder Frontlader',
+    en: 'Moved by forklift or front loader',
+  },
+  runWheelsNote: { de: 'Hebt den Stall 17 cm an', en: 'Raises the coop by 17 cm' },
+  configuration: { de: 'Konfiguration', en: 'Configuration' },
+  showOptions: { de: 'Konfiguration öffnen', en: 'Open configuration' },
+  hideOptions: { de: 'Konfiguration schließen', en: 'Close configuration' },
+
   viewReset: { de: 'Ansicht zurücksetzen', en: 'Reset view' },
   fullscreen: { de: 'Vollbild', en: 'Fullscreen' },
   fullscreenExit: { de: 'Vollbild beenden', en: 'Leave fullscreen' },
