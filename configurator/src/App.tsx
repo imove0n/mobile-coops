@@ -10,7 +10,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { optionById, packById, runningById } from './logic/catalogue'
 import { hinges as readHinges, openable } from './logic/openings'
-import { cutaway, resolveParts } from './logic/resolve'
+import { CUTAWAY_HIDE, cutaway, resolveParts } from './logic/resolve'
 import { configFromLocation, encodeConfig, loadLocal, saveLocal } from './logic/share'
 import type { Config } from './logic/types'
 import { Scene, type Focus } from './scene/Scene'
@@ -135,6 +135,9 @@ export default function App() {
   const setPointing = useConfigStore((s) => s.setPointing)
   const manifest = useManifest()
   const presenting = useConfigStore((s) => s.presenting)
+  const setView = useConfigStore((s) => s.setView)
+  const exploded = useConfigStore((s) => s.exploded)
+  const setExploded = useConfigStore((s) => s.setExploded)
   const reframe = useConfigStore((s) => s.reframe)
   const sheetOpen = useConfigStore((s) => s.sheetOpen)
   const setSheetOpen = useConfigStore((s) => s.setSheetOpen)
@@ -184,9 +187,17 @@ export default function App() {
   // The interior view is a way of LOOKING, not a configuration: it takes
   // the roof off and glasses the walls without changing what was ordered,
   // so it is applied after resolveParts rather than inside it.
-  const { parts: shown, ghost } = useMemo(
-    () => cutaway(parts, view === 'inside'),
-    [parts, view],
+  //
+  // Everything stays MOUNTED, including the roof. cutaway() still decides
+  // what is ghosted and what comes off - it is tested and unchanged - but the
+  // renderer fades the roof out over a few hundred milliseconds rather than
+  // dropping it between one frame and the next.
+  const inside = view === 'inside'
+  const shown = parts
+  const ghost = useMemo(() => cutaway(parts, inside).ghost, [parts, inside])
+  const fade = useMemo(
+    () => (inside ? parts.filter((p) => CUTAWAY_HIDE.includes(p)) : []),
+    [parts, inside],
   )
 
   // Highlight what the hovered option adds, and only if it is already on the
@@ -201,6 +212,12 @@ export default function App() {
     if (!hovered) return []
     return optionById(hovered).parts.filter((p) => shown.includes(p))
   }, [selected, hovered, shown])
+
+  // The exploded view belongs to the interior: leaving it puts the coop back
+  // together, so nobody can wander the exterior with a model in pieces.
+  useEffect(() => {
+    if (!inside && exploded) setExploded(false)
+  }, [inside, exploded, setExploded])
 
   // A component that an option has just swapped away cannot stay selected,
   // or the detail panel would describe something no longer on the coop.
@@ -235,6 +252,9 @@ export default function App() {
         lift={lift}
         highlight={highlight}
         ghost={ghost}
+        fade={fade}
+        interior={inside}
+        explode={inside && exploded ? 1 : 0}
         view={view}
         hinges={hinges}
         open={swung}
@@ -337,6 +357,38 @@ export default function App() {
             onToggleOpen={toggleOpen}
             onClose={() => setSelected(null)}
           />
+        </div>
+      )}
+
+      {/* The interior toolbar: the way out, and the illustrative view. */}
+      {inside && !presenting && (
+        <div className="pointer-events-auto absolute left-3 top-20 z-30 w-[min(15rem,calc(100vw-1.5rem))] border border-line bg-surface p-2.5 md:left-5 md:top-24">
+          <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-soft">
+            {t('interiorTitle')}
+          </p>
+          <label className="flex cursor-pointer items-center gap-2 text-xs text-ink">
+            <input
+              type="checkbox"
+              data-testid="explode"
+              checked={exploded}
+              onChange={(e) => setExploded(e.target.checked)}
+              className="size-3.5 accent-[color:var(--color-ink)]"
+            />
+            {t('explode')}
+          </label>
+          {exploded && (
+            <p data-testid="explode-note" className="mt-1.5 text-[11px] leading-snug text-request">
+              {t('explodeNote')}
+            </p>
+          )}
+          <button
+            type="button"
+            data-testid="interior-exit"
+            onClick={() => setView('iso')}
+            className="mt-2.5 w-full border border-line px-3 py-1.5 text-xs font-medium text-ink transition hover:bg-shell"
+          >
+            {t('interiorExit')}
+          </button>
         </div>
       )}
 

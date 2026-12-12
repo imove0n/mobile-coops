@@ -185,6 +185,30 @@ Report: `enhancement-notes/phase-06-interactions.md`. Evidence: `qa/interactions
 
 ---
 
+## PHASE 07 — Immersive interior exploration
+
+Report: `enhancement-notes/phase-07-interior.md`. Evidence: `qa/interior/`.
+
+| ID | Requirement | Status | Evidence |
+| --- | --- | --- | --- |
+| P07-R01 | Preserve the working interior system | `[x]` | `cutaway()` unchanged and still tested; one export added |
+| P07-R02 | Roof visibility transition; controlled wall transparency | `[x]` | One scalar over ~300 ms; four material properties moved together. `i1`–`i3` |
+| P07-R03 | Clearer interior controls and a clear way back | `[x]` | Interior toolbar with an explicit "Außenansicht" button |
+| P07-R04 | Interior hotspots, highlighting, contextual descriptions | `[x]` | Delivered in Phase 06 and preserved; `i5` |
+| P07-R05 | Presentation-only visibility; configuration untouched | `[x]` | `exploded` and the fade are view state; nothing reaches `Config` |
+| P07-R06 | Expose the relevant interior equipment | `[x]` | Nest, lid, egg hatch, grid, perches, feeder, tank, pop holes, lever/slider |
+| P07-R07 | Do not invent interior equipment | `[x]` | **Bell drinker** is inside `water_tank`; **interior lamp is not modelled** — neither is faked |
+| P07-R08 | Selecting: focus, highlight, purpose, inclusion, mechanical action | `[x]` | `ComponentDetail`; `i5`, `i7` |
+| P07-R09 | German and English | `[x]` | All new strings in both |
+| P07-R10 | Exploded view: temporary transforms, exact restore, labelled, manifest untouched | `[x]` | Wrapper-group offsets; labelled; `i8`; restore proved byte-identical |
+| P07-R11 | Correct equipment appears; unselected does not | `[x]` | Nest slider ordered vs not, replacing the hand lever |
+| P07-R12 | Transparent walls do not obstruct interaction | `[x]` | The feeder, behind glass, takes a click |
+| P07-R13 | Camera usable; animations keep working | `[x]` | Orbit, reset, and the nest lid opened and closed inside |
+| P07-R14 | Returning to exterior restores the original scene | `[x]` | **Byte-identical screenshot** before and after |
+| P07-R15 | Existing tests functional; evidence saved; files updated | `[x]` | 48 tests, 192 configurations, five harnesses clean |
+
+---
+
 ## The remaining work — blocks, not phase numbers
 
 Phase numbers now follow the owner's instructions as they arrive, so the
@@ -273,6 +297,6 @@ Report: `enhancement-notes/block-c-explains-itself.md`.
 
 | ID | Requirement | Enhancement | Status |
 | --- | --- | --- | --- |
-| BH-R01 | Exploded view, presentation-only | E-22 | `[ ]` |
+| BH-R01 | Exploded view, presentation-only | E-22 | `[x]` — delivered in Phase 07, labelled illustrative, restore proved byte-identical |
 | BH-R02 | Outdoor showroom environment — blocked until BE-R01 lands | E-23 | `[ ]` |
 | BH-R03 | Any further presentation effects, each separately approved | — | `[ ]` |

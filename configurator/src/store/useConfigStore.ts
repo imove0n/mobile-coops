@@ -56,6 +56,14 @@ interface State {
    * it changes nothing that was ordered and never reaches the share link.
    */
   selected: string | null
+  /**
+   * The exploded view: an illustrative way of LOOKING, nothing more.
+   *
+   * Presentation transforms only. Every part keeps its modelled position;
+   * the offset is applied to a wrapper and zeroed again on the way out, so
+   * the configuration, the manifest and the kit are all untouched.
+   */
+  exploded: boolean
 
   setPack: (pack: PackId) => void
   setRunning: (running: RunningId) => void
@@ -70,6 +78,7 @@ interface State {
   resetView: () => void
   setSheetOpen: (open: boolean) => void
   setSelected: (part: string | null) => void
+  setExploded: (exploded: boolean) => void
   reset: () => void
 }
 
@@ -83,6 +92,7 @@ export const useConfigStore = create<State>((set) => ({
   reframe: 0,
   sheetOpen: false,
   selected: null,
+  exploded: false,
 
   setPack: (pack) =>
     set((s) => {
@@ -131,6 +141,7 @@ export const useConfigStore = create<State>((set) => ({
   resetView: () => set((s) => ({ reframe: s.reframe + 1 })),
   setSheetOpen: (sheetOpen) => set({ sheetOpen }),
   setSelected: (selected) => set({ selected }),
+  setExploded: (exploded) => set({ exploded }),
 
   // Leaves swing shut too: a Reset that left the door hanging open would
   // not look like a reset.
@@ -140,6 +151,7 @@ export const useConfigStore = create<State>((set) => ({
       open: [],
       presenting: false,
       selected: null,
+  exploded: false,
       reframe: s.reframe + 1,
     })),
 }))

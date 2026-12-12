@@ -13,7 +13,7 @@
  * Blender measured, and a slide along a vector Blender measured. See
  * logic/openings.ts.
  */
-import { useEffect, useMemo, useRef, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { useFrame, type ThreeEvent } from '@react-three/fiber'
 import {
   Box3,
@@ -39,6 +39,12 @@ interface Props {
   highlight?: readonly string[]
   /** Parts to show see-through, so the fittings behind them read. */
   ghost?: readonly string[]
+  /** Parts the interior view takes off - the roof, and the panel on it. */
+  fade?: readonly string[]
+  /** True while the interior view is on, which is what drives the fade. */
+  interior?: boolean
+  /** Illustrative only: 0 assembled, 1 pulled apart. */
+  explode?: number
   /** Every hinge the kit knows about. */
   hinges?: Hinges
   /** Leaves that should be swung open. */
@@ -68,6 +74,9 @@ const GHOST = 0.13
 
 /** How briskly a leaf swings: the fraction of what is left, per second. */
 const SWING = 7
+
+/** How far the exploded view pulls a part from the body, in metres. */
+const EXPLODE = 0.55
 
 interface Picked {
   /** The leaf this part opens, or null if it only gets in the way. */
@@ -244,6 +253,9 @@ export function Coop({
   lift,
   highlight = [],
   ghost = [],
+  fade = [],
+  interior = false,
+  explode = 0,
   hinges = NO_HINGES,
   open = [],
   onToggleOpen,
@@ -262,9 +274,12 @@ export function Coop({
   // changes what is on the coop - not per frame.
   useEffect(() => {
     const on = new Set(parts)
+    const gone = new Set(fade)
     const out: Anchor[] = []
     for (const c of COMPONENTS) {
-      if (!on.has(c.part)) continue
+      // A part the interior view has taken off has no marker: the roof is
+      // not there to point at, and neither is the panel bolted to it.
+      if (!on.has(c.part) || gone.has(c.part)) continue
       const node = kit.nodes.get(c.part)
       if (!node) continue
 
@@ -298,7 +313,7 @@ export function Coop({
       })
     }
     anchorStore.publish(out)
-  }, [parts, kit, hinges])
+  }, [parts, kit, hinges, fade])
 
   useEffect(() => {
     anchorStore.lift = lift
@@ -326,42 +341,81 @@ export function Coop({
     document.body.style.cursor = ''
   }, [])
 
-  // Ghosting, for the interior view. Four properties have to move together:
-  // opacity alone leaves the walls writing depth, so the fittings behind
-  // them are culled and the inside looks empty; and a single-sided wall seen
-  // from within is invisible, so the far walls would vanish rather than
-  // turn to glass.
+  // The interior view, as a transition rather than a cut.
+  //
+  // Four properties have to move together for the ghosting: opacity alone
+  // leaves the walls writing depth, so the fittings behind them are culled
+  // and the inside looks empty; and a single-sided wall seen from within is
+  // invisible, so the far walls would vanish rather than turn to glass.
   //
   // Leaving the view RESTORES each material to what it was, which is not the
-  // same as making it opaque. The old code set transparent = false on the way
-  // out, so any material that shipped transparent - the window glazing, now
-  // that the kit has real glass - came back solid and stayed solid. See
-  // qa/materials/MATERIAL_ENHANCEMENT.md, finding M-01. materials.ts records
-  // the original state when the kit is cloned; this puts it back.
+  // same as making it opaque - see qa/materials/MATERIAL_ENHANCEMENT.md M-01.
+  // materials.ts records the original state when the kit is cloned.
+  const ghosted = useMemo(() => new Set(ghost), [ghost])
+  const faded = useMemo(() => new Set(fade), [fade])
+  const inside = useRef(0)
+
+  const applyInterior = useCallback(
+    (k: number) => {
+      for (const [name, node] of kit.nodes) {
+        const isGhost = ghosted.has(name)
+        const isFade = faded.has(name)
+        node.traverse((o) => {
+          if (!(o instanceof Mesh)) return
+          const mats = Array.isArray(o.material) ? o.material : [o.material]
+          let anyTransparent = false
+          for (const m of mats) {
+            if (!(m instanceof MeshStandardMaterial)) continue
+            const base = baseStateOf(m)
+            if (isFade) {
+              // The roof lifts away rather than blinking out.
+              m.transparent = k > 0.01 || base.transparent
+              m.opacity = base.opacity * (1 - k)
+              m.depthWrite = k > 0.01 ? false : base.depthWrite
+              m.side = base.side
+            } else if (isGhost) {
+              m.transparent = k > 0.01 || base.transparent
+              m.opacity = base.opacity + (GHOST - base.opacity) * k
+              m.depthWrite = k > 0.5 ? false : base.depthWrite
+              m.side = k > 0.5 ? DoubleSide : base.side
+            } else {
+              m.transparent = base.transparent
+              m.opacity = base.opacity
+              m.depthWrite = base.depthWrite
+              m.side = base.side
+            }
+            m.needsUpdate = true
+            anyTransparent = anyTransparent || m.transparent
+          }
+          o.renderOrder = isGhost && k > 0.01 ? 2 : 0
+          // Glass casting a solid shadow is worse than glass casting none.
+          o.castShadow = !anyTransparent
+          // Fully faded: stop drawing it at all.
+          o.visible = !(isFade && k > 0.985)
+        })
+      }
+    },
+    [kit, ghosted, faded],
+  )
+
+  // Apply the current state whenever the sets change - a configuration can
+  // change while the interior view is open.
   useEffect(() => {
-    const ghosted = new Set(ghost)
-    for (const [name, node] of kit.nodes) {
-      const on = ghosted.has(name)
-      node.traverse((o) => {
-        if (!(o instanceof Mesh)) return
-        o.renderOrder = on ? 2 : 0
-        const mats = Array.isArray(o.material) ? o.material : [o.material]
-        let anyTransparent = false
-        for (const m of mats) {
-          if (!(m instanceof MeshStandardMaterial)) continue
-          const base = baseStateOf(m)
-          m.transparent = on || base.transparent
-          m.opacity = on ? GHOST : base.opacity
-          m.depthWrite = on ? false : base.depthWrite
-          m.side = on ? DoubleSide : base.side
-          m.needsUpdate = true
-          anyTransparent = anyTransparent || m.transparent
-        }
-        // Glass casting a solid shadow is worse than glass casting none.
-        o.castShadow = !anyTransparent
-      })
+    applyInterior(inside.current)
+  }, [applyInterior])
+
+  useFrame((_, dt) => {
+    const target = interior ? 1 : 0
+    if (Math.abs(inside.current - target) < 0.002) {
+      if (inside.current !== target) {
+        inside.current = target
+        applyInterior(target)
+      }
+      return
     }
-  }, [ghost, kit])
+    inside.current += (target - inside.current) * Math.min(1, dt * 5)
+    applyInterior(inside.current)
+  })
 
   if (import.meta.env.DEV) {
     const missing = kit.missing(parts)
@@ -382,11 +436,74 @@ export function Coop({
 
   const shown = useMemo(() => new Set(parts), [parts])
   const swung = useMemo(() => new Set(open), [open])
-  const ghosted = useMemo(() => new Set(ghost), [ghost])
 
   const handlers = {
     onToggle: (leaf: string) => onToggleOpen?.(leaf),
     onPoint: (part: string | null) => onPoint?.(part),
+  }
+
+  /**
+   * The exploded view.
+   *
+   * Illustrative, and presentation only: the offset is applied to a WRAPPER
+   * group, never to the part, so every component keeps the position Blender
+   * modelled it at. Coming back sets the wrapper to zero, which restores the
+   * scene exactly rather than approximately.
+   *
+   * The direction is the part's own centre away from the body's, so the
+   * fittings open outwards and the roof lifts. Measured from geometry, like
+   * the hotspot anchors, and cached because it only changes with the
+   * configuration.
+   */
+  const directions = useMemo(() => {
+    const body = new Box3()
+    const boxes = new Map<string, Box3>()
+    for (const name of parts) {
+      const node = kit.nodes.get(name)
+      if (!node) continue
+      const box = new Box3()
+      node.traverse((o) => {
+        if (!(o instanceof Mesh)) return
+        o.geometry.computeBoundingBox()
+        if (o.geometry.boundingBox) box.union(o.geometry.boundingBox)
+      })
+      if (box.isEmpty()) continue
+      boxes.set(name, box)
+      body.union(box)
+    }
+    const centre = body.getCenter(new Vector3())
+    const out = new Map<string, Vector3>()
+    for (const [name, box] of boxes) {
+      const d = box.getCenter(new Vector3()).sub(centre)
+      // A part sitting on the axis would otherwise go nowhere; lift it.
+      if (d.lengthSq() < 1e-4) d.set(0, 1, 0)
+      out.set(name, d.normalize())
+    }
+    return out
+  }, [parts, kit])
+
+  const wrappers = useRef(new Map<string, Group>())
+  const spread = useRef(0)
+  useFrame((_, dt) => {
+    const target = explode
+    const gap = target - spread.current
+    if (Math.abs(gap) > 0.002) {
+      spread.current += gap * Math.min(1, dt * 4)
+    } else if (spread.current !== target) {
+      spread.current = target
+    } else {
+      return
+    }
+    for (const [name, group] of wrappers.current) {
+      const dir = directions.get(name)
+      if (!dir) continue
+      group.position.copy(dir).multiplyScalar(spread.current * EXPLODE)
+    }
+  })
+
+  const hold = (name: string) => (el: Group | null) => {
+    if (el) wrappers.current.set(name, el)
+    else wrappers.current.delete(name)
   }
 
   return (
@@ -403,10 +520,14 @@ export function Coop({
             leaf: node.name,
             ...handlers,
           }
-          return slides(opening) ? (
-            <Sliding key={node.name} opening={opening} {...props} />
-          ) : (
-            <Hinged key={node.name} opening={opening} {...props} />
+          return (
+            <group key={node.name} ref={hold(node.name)}>
+              {slides(opening) ? (
+                <Sliding opening={opening} {...props} />
+              ) : (
+                <Hinged opening={opening} {...props} />
+              )}
+            </group>
           )
         }
 
@@ -418,13 +539,19 @@ export function Coop({
 
         // Glass lets a click through as well as a look.
         if (!leaf && ghosted.has(node.name)) {
-          return <primitive key={node.name} object={node} />
+          return (
+            <group key={node.name} ref={hold(node.name)}>
+              <primitive object={node} />
+            </group>
+          )
         }
 
         return (
-          <Pickable key={node.name} leaf={leaf} {...handlers}>
-            <primitive object={node} />
-          </Pickable>
+          <group key={node.name} ref={hold(node.name)}>
+            <Pickable leaf={leaf} {...handlers}>
+              <primitive object={node} />
+            </Pickable>
+          </group>
         )
       })}
 

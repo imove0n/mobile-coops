@@ -1,15 +1,15 @@
 # CURRENT STATE
 
-**Updated:** 2026-12-13 (end of Phase 06)
+**Updated:** 2026-12-13 (end of Phase 07)
 
 | | |
 | --- | --- |
 | Baseline commit | `47c374b40ab35d89c39f53452febaceed8839f86` (on `main`) |
 | Working branch | `enhancement/premium-3d-experience` |
 | `main` | untouched, not pushed to |
-| Current phase | **Phase 06 — interactive component exploration** |
+| Current phase | **Phase 07 — immersive interior exploration** |
 | Phase status | Work complete; awaiting owner approval |
-| Approval status | Phases 00–06, Blocks B and C, and the bevels: approved and delivered. **No further block approved.** |
+| Approval status | Phases 00–07, Blocks B and C, and the bevels: approved and delivered. **No further block approved.** |
 | First change to the geometry pipeline | Phase 03, materials only |
 | First change to the application | Block B, renderer only: `scene/` |
 
@@ -183,6 +183,22 @@
   twice through its full travel.
 - Report: `enhancement-notes/phase-06-interactions.md`.
 
+## Completed in Phase 07
+
+- The interior view is a **transition**, not a cut: the roof fades, the walls
+  take on glass over ~300 ms, and leaving restores every material to what it
+  was. `cutaway()` itself is untouched and still tested.
+- An interior toolbar with an explicit way back out — before this, leaving
+  meant knowing that "3D" meant "outside".
+- The optional **exploded view**, built to the blueprint's terms: wrapper-group
+  offsets, labelled illustrative, interior only, and a restore proved
+  **byte-identical** by screenshot.
+- Two things on the brief's equipment list do not exist and were not invented:
+  the **bell drinker** is modelled inside `water_tank`, and the **interior
+  lamp is not modelled at all**.
+- `qa/shot_interior.mjs`: **17 checks, 0 failures**, including the restore.
+- Report: `enhancement-notes/phase-07-interior.md`.
+
 ## Not done, by design
 
 - No geometry change in any phase: not a dimension, origin, hinge, placement or
@@ -218,7 +234,7 @@ None blocking Phase 01. Three things to settle before later work:
 
 ## Next action
 
-Owner reviews `enhancement-notes/phase-06-interactions.md` and `qa/interactions/`,
+Owner reviews `enhancement-notes/phase-07-interior.md` and `qa/interior/`,
 and settles the payload budget above. The nearest remaining work is the
 **enquiry route** (BD-R02, a prepared request with no backend) and
 **surfacing the capacity conflict** (BD-R03), then Block A's small defects —

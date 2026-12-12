@@ -462,6 +462,9 @@ type CoopProps = {
   lift: number
   highlight: readonly string[]
   ghost: readonly string[]
+  fade: readonly string[]
+  interior: boolean
+  explode: number
   hinges: Hinges
   open: readonly string[]
   onToggleOpen: (leaf: string) => void

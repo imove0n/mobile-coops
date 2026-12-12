@@ -73,7 +73,12 @@ export const isIncluded = (id: OptionId, pack: PackId): boolean =>
  * but turn to glass, so the coop keeps its shape and the openings still
  * read; deleting them would leave the fittings floating in mid-air.
  */
-const CUTAWAY_HIDE = ['roof', 'solar']
+/**
+ * Taken off in the interior view. Exported so the renderer can FADE them
+ * rather than drop them between one frame and the next; `cutaway()` itself is
+ * unchanged, and still returns the set without them.
+ */
+export const CUTAWAY_HIDE = ['roof', 'solar']
 const CUTAWAY_GHOST = [
   'shell',
   'door',

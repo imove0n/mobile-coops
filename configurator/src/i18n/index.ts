@@ -218,6 +218,14 @@ const STRINGS = {
     en: 'Tap a marker on the coop to explore a component',
   },
 
+  interiorExit: { de: 'Außenansicht', en: 'Exterior view' },
+  interiorTitle: { de: 'Innenausstattung', en: 'Interior equipment' },
+  explode: { de: 'Explosionsansicht', en: 'Exploded view' },
+  explodeNote: {
+    de: 'Nur zur Veranschaulichung — der Stall wird so nicht geliefert.',
+    en: 'Illustrative only — the coop is not supplied like this.',
+  },
+
   viewReset: { de: 'Ansicht zurücksetzen', en: 'Reset view' },
   fullscreen: { de: 'Vollbild', en: 'Fullscreen' },
   fullscreenExit: { de: 'Vollbild beenden', en: 'Leave fullscreen' },

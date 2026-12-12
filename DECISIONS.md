@@ -382,3 +382,32 @@ It is named in the water tank's description instead.
 one line, so parts.py builds one part. A hotspot for it would mean inventing a
 component that the model does not have, and the brief asked for the components
 that are actually supported.
+
+### D-042 — The interior view fades; cutaway() stays as it is
+**2026-12-13 · Phase 07**
+Every part stays mounted when the interior view opens, and one scalar runs
+0 to 1 over ~300 ms: the roof fades out, the walls go to 0.13 opacity.
+`logic/resolve.ts` gained one export, `CUTAWAY_HIDE`, and nothing else.
+**Why:** `cutaway()` is tested and correct, and the brief said not to discard a
+working interior system. Fading needs the parts to still exist, which is a
+renderer concern - so the renderer took it, and the tested function kept its
+job of deciding WHAT is hidden.
+
+### D-043 — The exploded view offsets a wrapper, never a part
+**2026-12-13 · Phase 07**
+Each part sits inside a group whose position is the explode offset; zeroing
+the group restores the scene.
+**Why:** the blueprint's terms for an optional exploded view were temporary
+transforms, exact restore, clear labelling and no change to the configuration
+or manifest. Moving the part itself would have meant remembering and replacing
+its position, which is the kind of restore that works until it does not. The
+proof is a byte-identical screenshot before and after.
+
+### D-044 — The interior lamp is not modelled, so it has no hotspot
+**2026-12-13 · Phase 07**
+The spec's pack table lists an interior light from Pro upwards; `part_light`
+builds the exterior oval bulkhead lamp and its PIR module only.
+**Why:** the brief listed an interior lamp among the equipment to expose. It
+does not exist in the kit, and inventing a marker for it would be the first
+thing in this project to claim something the model cannot show. Recorded here
+so it can be modelled deliberately later.
