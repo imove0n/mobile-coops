@@ -17,15 +17,14 @@ import { anchorStore, type Anchor } from '../scene/anchors'
 import { useT, type StringKey } from '../i18n'
 
 interface Props {
-  /** Markers for what opens. Off in presentation mode. */
-  showHotspots: boolean
-  /** Names for the fittings. On in the interior view. */
-  showLabels: boolean
-  open: readonly string[]
-  onToggleOpen: (leaf: string) => void
+  /** Markers on the components. Off in presentation mode. */
+  show: boolean
+  /** The component the customer is looking at, by part name. */
+  selected: string | null
+  onSelect: (part: string | null) => void
 }
 
-export function SceneOverlay({ showHotspots, showLabels, open, onToggleOpen }: Props) {
+export function SceneOverlay({ show, selected, onSelect }: Props) {
   const t = useT()
   const [anchors, setAnchors] = useState<Anchor[]>(anchorStore.anchors)
   const host = useRef<HTMLDivElement>(null)
@@ -37,7 +36,7 @@ export function SceneOverlay({ showHotspots, showLabels, open, onToggleOpen }: P
   // so nudge the occlusion test into running once.
   useEffect(() => {
     anchorStore.dirty = true
-  }, [anchors, showHotspots, showLabels])
+  }, [anchors, show])
 
   useEffect(() => {
     let frame = 0
@@ -53,6 +52,10 @@ export function SceneOverlay({ showHotspots, showLabels, open, onToggleOpen }: P
     // under a 6x CPU throttle. Watch the camera instead and do nothing while
     // it is still, which is most of the time.
     let lastCamera = ''
+    // A leaf takes about half a second to swing, so one check at the moment
+    // it starts moving answers the wrong question. Keep checking for a while
+    // after anything says the scene changed.
+    let recheckUntil = 0
     // clientWidth/clientHeight force layout. Reading them per frame, per
     // marker, is a thrash for two numbers that change on resize.
     let w = 0
@@ -79,6 +82,16 @@ export function SceneOverlay({ showHotspots, showLabels, open, onToggleOpen }: P
      * for things nobody can see a label on. The window glazing is transparent
      * for the same reason and gets the same answer.
      */
+    /**
+     * Only solid geometry hides a marker.
+     *
+     * The highlight is a `lineSegments` box, and three's raycaster matches a
+     * line within `params.Line.threshold` - **one world unit** by default. So
+     * the moment a component was selected, its own outline counted as an
+     * occluder a metre thick and every marker on the coop went dark.
+     */
+    const occludes = (o: Object3D) => o instanceof Mesh
+
     const seeThrough = (o: Object3D) => {
       if (!(o instanceof Mesh)) return false
       const mats: Material[] = Array.isArray(o.material) ? o.material : [o.material]
@@ -116,6 +129,7 @@ export function SceneOverlay({ showHotspots, showLabels, open, onToggleOpen }: P
         ray.set(camera.position, dir.normalize())
         const own = root.getObjectByName(a.id) ?? null
         for (const hit of ray.intersectObject(root, true)) {
+          if (!occludes(hit.object)) continue
           if (descendsFrom(hit.object, own) || seeThrough(hit.object)) continue
           if (hit.distance < reach - 0.25) hidden.add(a.id)
           break
@@ -134,9 +148,12 @@ export function SceneOverlay({ showHotspots, showLabels, open, onToggleOpen }: P
       if (now >= nextOcclusionCheck) {
         const e = camera.matrixWorld.elements
         const where = `${e[12].toFixed(2)},${e[13].toFixed(2)},${e[14].toFixed(2)},${e[8].toFixed(3)},${e[9].toFixed(3)},${e[10].toFixed(3)}`
-        if (where !== lastCamera || anchorStore.dirty) {
-          lastCamera = where
+        if (anchorStore.dirty) {
           anchorStore.dirty = false
+          recheckUntil = now + 1500
+        }
+        if (where !== lastCamera || now < recheckUntil) {
+          lastCamera = where
           checkOcclusion()
         }
         nextOcclusionCheck = now + 120
@@ -174,52 +191,44 @@ export function SceneOverlay({ showHotspots, showLabels, open, onToggleOpen }: P
 
   return (
     <div ref={host} className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
-      {anchors.map((a) => {
-        const name = t(a.label as StringKey)
-        if (a.kind === 'label') {
-          if (!showLabels) return null
+      {show &&
+        anchors.map((a) => {
+          const name = t(a.label as StringKey)
+          const on = selected === a.id
           return (
-            <span
+            <button
               key={a.id}
               ref={keep(a.id)}
-              data-testid="fitting-label"
+              type="button"
+              data-testid="hotspot"
               data-value={a.id}
+              aria-pressed={on}
+              aria-label={name}
+              title={name}
+              onClick={() => onSelect(on ? null : a.id)}
               style={{ position: 'absolute', left: 0, top: 0, visibility: 'hidden' }}
-              className="whitespace-nowrap rounded-full bg-neutral-900/80 px-2 py-1 text-[11px] font-medium leading-none text-white shadow-lg backdrop-blur"
+              className={`pointer-events-auto group flex items-center gap-1.5 rounded-full border p-1.5 shadow-sm transition ${
+                on
+                  ? 'border-brand bg-ink text-white'
+                  : 'border-white/90 bg-surface/90 text-ink hover:bg-surface'
+              }`}
             >
-              {name}
-            </span>
+              <span
+                className={`block size-2.5 rounded-full ${on ? 'bg-brand' : 'bg-ink'}`}
+              />
+              {/* The name appears on hover, on focus, or while the component
+                  is the one being looked at. Thirteen names on screen at once
+                  is not exploration, it is a wiring diagram. */}
+              <span
+                className={`overflow-hidden whitespace-nowrap text-[11px] font-medium leading-none transition-all duration-150 group-hover:max-w-[11rem] group-focus-visible:max-w-[11rem] ${
+                  on ? 'max-w-[11rem]' : 'max-w-0'
+                }`}
+              >
+                {name}
+              </span>
+            </button>
           )
-        }
-        if (!showHotspots) return null
-        const isOpen = open.includes(a.id)
-        return (
-          <button
-            key={a.id}
-            ref={keep(a.id)}
-            type="button"
-            data-testid="hotspot"
-            data-value={a.id}
-            aria-pressed={isOpen}
-            aria-label={t(isOpen ? 'hotspotClose' : 'hotspotOpen', { name })}
-            title={name}
-            onClick={() => onToggleOpen(a.id)}
-            style={{ position: 'absolute', left: 0, top: 0, visibility: 'hidden' }}
-            className={`pointer-events-auto group flex items-center gap-1.5 rounded-full border p-1.5 shadow-lg backdrop-blur transition ${
-              isOpen
-                ? 'border-white/70 bg-neutral-900/85 text-white'
-                : 'border-white/80 bg-white/85 text-neutral-900 hover:bg-white'
-            }`}
-          >
-            <span
-              className={`block size-2.5 rounded-full ${isOpen ? 'bg-white' : 'bg-neutral-900'}`}
-            />
-            <span className="max-w-0 overflow-hidden whitespace-nowrap text-[11px] font-medium leading-none transition-all duration-150 group-hover:max-w-[10rem] group-focus-visible:max-w-[10rem]">
-              {name}
-            </span>
-          </button>
-        )
-      })}
+        })}
     </div>
   )
 }

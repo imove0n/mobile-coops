@@ -1,15 +1,15 @@
 # CURRENT STATE
 
-**Updated:** 2026-12-13 (end of Phase 05)
+**Updated:** 2026-12-13 (end of Phase 06)
 
 | | |
 | --- | --- |
 | Baseline commit | `47c374b40ab35d89c39f53452febaceed8839f86` (on `main`) |
 | Working branch | `enhancement/premium-3d-experience` |
 | `main` | untouched, not pushed to |
-| Current phase | **Phase 05 — premium customer-facing interface** |
+| Current phase | **Phase 06 — interactive component exploration** |
 | Phase status | Work complete; awaiting owner approval |
-| Approval status | Phases 00–05, Blocks B and C, and the bevels: approved and delivered. **No further block approved.** |
+| Approval status | Phases 00–06, Blocks B and C, and the bevels: approved and delivered. **No further block approved.** |
 | First change to the geometry pipeline | Phase 03, materials only |
 | First change to the application | Block B, renderer only: `scene/` |
 
@@ -165,6 +165,24 @@
   against the share URL. All three older harnesses still pass unchanged.
 - Report: `enhancement-notes/phase-05-interface.md`.
 
+## Completed in Phase 06
+
+- **20 components** carry hotspots, built from the kit's own geometry and the
+  manifest's openings. The **bell drinker does not** — it is modelled inside
+  `water_tank`, so a hotspot would mean inventing a component.
+- A detail view with a **sourced** description per component and an
+  availability line derived from the catalogue, so nothing can claim to be
+  included in a pack that does not include it.
+- All **six** manifest animations worked from the detail view, offered only
+  where the leaf is on the coop in that configuration.
+- Four bugs found and recorded: markers anchored inside the coop for parts
+  modelled twice; a shared link announcing changes that never happened;
+  occlusion going stale when a leaf swung; and the highlight outline occluding
+  every marker, because three's raycaster matches lines within a metre.
+- `qa/shot_interactions.mjs`: **29 checks, 0 failures**, every opening worked
+  twice through its full travel.
+- Report: `enhancement-notes/phase-06-interactions.md`.
+
 ## Not done, by design
 
 - No geometry change in any phase: not a dimension, origin, hinge, placement or
@@ -200,7 +218,7 @@ None blocking Phase 01. Three things to settle before later work:
 
 ## Next action
 
-Owner reviews `enhancement-notes/phase-05-interface.md` and `qa/interface/`,
+Owner reviews `enhancement-notes/phase-06-interactions.md` and `qa/interactions/`,
 and settles the payload budget above. The nearest remaining work is the
 **enquiry route** (BD-R02, a prepared request with no backend) and
 **surfacing the capacity conflict** (BD-R03), then Block A's small defects —

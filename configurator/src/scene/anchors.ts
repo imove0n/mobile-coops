@@ -19,14 +19,13 @@
  */
 import type { Object3D, PerspectiveCamera, Vector3 } from 'three'
 
-export type AnchorKind = 'hotspot' | 'label'
-
 export interface Anchor {
-  /** Part name: the leaf that opens, or the fitting being named. */
+  /** Part name. One anchor per component on the coop. */
   id: string
-  kind: AnchorKind
   /** i18n key for the human name. */
   label: string
+  /** The leaf this component opens, where it has one. */
+  opens?: string
   /** Position in kit space, before the lift. */
   at: Vector3
 }

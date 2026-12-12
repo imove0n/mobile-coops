@@ -28,6 +28,7 @@ import {
 } from 'three'
 import { NO_HINGES, slides, type Hinges, type Slide, type Swing } from '../logic/openings'
 import { anchorStore, type Anchor } from './anchors'
+import { COMPONENTS, type Face } from './components'
 import { baseStateOf } from './materials'
 import { useKit } from './useKit'
 
@@ -46,15 +47,20 @@ interface Props {
   onPoint?: (part: string | null) => void
 }
 
-/** Which fitting carries which name, for the interior view. */
-const FITTINGS: Record<string, string> = {
-  nest: 'fittingNest',
-  kotrost: 'fittingKotrost',
-  perches: 'fittingPerches',
-  feeder: 'fittingFeeder',
-  water_tank: 'fittingWaterTank',
-  nest_lever: 'fittingNestLever',
-  nest_slider: 'fittingNestSlider',
+/**
+ * A point on the named face of a box, a few centimetres proud of it.
+ *
+ * The 0.03 stand-off keeps the marker off the surface it names, so the
+ * occlusion test does not count the part's own skin against it.
+ */
+function faceOf(box: Box3, face: Face = 'centre'): Vector3 {
+  const at = box.getCenter(new Vector3())
+  if (face === 'x-') at.x = box.min.x - 0.03
+  else if (face === 'x+') at.x = box.max.x + 0.03
+  else if (face === 'y+') at.y = box.max.y + 0.03
+  else if (face === 'z-') at.z = box.min.z - 0.03
+  else if (face === 'z+') at.z = box.max.z + 0.03
+  return at
 }
 
 /** Faint enough to see the fittings through, solid enough to read as a wall. */
@@ -255,13 +261,12 @@ export function Coop({
   // way the group applies it here. Recomputed only when the configuration
   // changes what is on the coop - not per frame.
   useEffect(() => {
+    const on = new Set(parts)
     const out: Anchor[] = []
-    for (const name of parts) {
-      const node = kit.nodes.get(name)
+    for (const c of COMPONENTS) {
+      if (!on.has(c.part)) continue
+      const node = kit.nodes.get(c.part)
       if (!node) continue
-      const opening = hinges.byLeaf.get(name)
-      const fitting = FITTINGS[name]
-      if (!opening && !fitting) continue
 
       // Measured from the GEOMETRY, not from matrixWorld.
       //
@@ -281,12 +286,16 @@ export function Coop({
         if (o.geometry.boundingBox) box.union(o.geometry.boundingBox)
       })
       if (box.isEmpty()) continue
-      const at = box.getCenter(new Vector3())
-      out.push(
-        opening
-          ? { id: name, kind: 'hotspot', label: opening.label, at }
-          : { id: name, kind: 'label', label: fitting, at: at.setY(at.y + 0.12) },
-      )
+      out.push({
+        id: c.part,
+        label: c.name,
+        // Open/close is offered only where the MANIFEST has a hinge, and only
+        // when that leaf is on the coop in this configuration. A component
+        // whose leaf an option has swapped away must not advertise a motion
+        // it no longer has.
+        opens: c.opens && on.has(c.opens) && hinges.byLeaf.has(c.opens) ? c.opens : undefined,
+        at: faceOf(box, c.face),
+      })
     }
     anchorStore.publish(out)
   }, [parts, kit, hinges])
@@ -294,6 +303,14 @@ export function Coop({
   useEffect(() => {
     anchorStore.lift = lift
   }, [lift])
+
+  // A leaf swinging changes what is behind what, and the camera may not have
+  // moved at all - so the overlay would keep whatever answer it had. Opening
+  // the door hid the egg hatch's marker, and shutting it again did not bring
+  // the marker back.
+  useEffect(() => {
+    anchorStore.dirty = true
+  }, [open])
 
   const root = useRef<Group>(null)
   useEffect(() => {

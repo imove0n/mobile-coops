@@ -162,6 +162,29 @@ Report: `enhancement-notes/phase-05-interface.md`. Evidence: `qa/interface/`.
 
 ---
 
+## PHASE 06 — Interactive component exploration
+
+Report: `enhancement-notes/phase-06-interactions.md`. Evidence: `qa/interactions/`.
+
+| ID | Requirement | Status | Evidence |
+| --- | --- | --- | --- |
+| P06-R01 | Data-driven hotspots from real identifiers and positions | `[x]` | `scene/components.ts` + kit bounds + `manifest.openings`; no coordinate typed into the app |
+| P06-R02 | Verify the actual supported components | `[x]` | 20 components; **the bell drinker is not one** — it is modelled inside `water_tank` and is named in its description |
+| P06-R03 | Only show hotspots for components in the current configuration | `[x]` | 8 configuration checks in `qa/shot_interactions.mjs`, all passing |
+| P06-R04 | Select: highlight, camera move, name, description, configuration info, open/close | `[x]` | `ui/ComponentDetail.tsx`; `x5`, `x6-*`, `x8` |
+| P06-R05 | Dismiss and return to normal exploration | `[x]` | ✕ and Escape; `dismissed: 0` |
+| P06-R06 | Avoid excessive simultaneous labels | `[x]` | Dots only; the name appears on hover, focus or selection |
+| P06-R07 | No hotspots through opaque walls, except in interior mode | `[x]` | Mesh-only occlusion, 0.25 m tolerance, transparent materials ignored |
+| P06-R08 | Preserve the existing animations; verify the list | `[x]` | Six, from the manifest: two door variants, egg hatch, manual flap, driven slide, nest lid |
+| P06-R09 | No invented motion; no mechanism the configuration lacks | `[x]` | Open/close offered only where the manifest has a hinge **and** the leaf is on the coop |
+| P06-R10 | Subtle highlighting; no permanent material change; removed on exit | `[x]` | Outline box; materials untouched |
+| P06-R11 | Test every hotspot and every animation through full travel, twice | `[x]` | **29 checks, 0 failures** |
+| P06-R12 | Run the existing animation and geometry checks | `[x]` | 48 tests; 192 configurations; no geometry changed, so the collision audit stands |
+| P06-R13 | German and English labels | `[x]` | 40 keys added in both; `x9` |
+| P06-R14 | Evidence in `qa/interactions/`; update persistent files | `[x]` | this hand-off |
+
+---
+
 ## The remaining work — blocks, not phase numbers
 
 Phase numbers now follow the owner's instructions as they arrive, so the
@@ -201,7 +224,7 @@ Report: `enhancement-notes/block-b-lighting.md`.
 | BC-R01 | Show what an option changed | E-05 | `[x]` | Named in a line, and the camera turns to the wall it is on **only if** that wall faces away. `qa/blockc/c3-change-note.png`, `c4-camera-turned.png` |
 | BC-R02 | Name the interior fittings | E-07 | `[x]` | Six labels, both languages. `qa/blockc/c5-interior-labels.png` |
 | BC-R03 | Eased camera moves, reduced-motion honoured | E-10 | `[x]` | 600 ms `easeInOutCubic`; first framing cuts; a drag cancels; `prefers-reduced-motion` cuts |
-| BC-R04 | Component hotspots on the four openings, from the manifest | E-19 | `[x]` | Real buttons in a projected DOM overlay, with occlusion. `qa/blockc/c1-hotspots.png` |
+| BC-R04 | Component hotspots on the four openings, from the manifest | E-19 | `[x]` | Real buttons in a projected DOM overlay, with occlusion. `qa/blockc/c1-hotspots.png` — **extended to 20 components in Phase 06** |
 | BC-R05 | Highlight reworked: outline, not emissive wash | E-01/UX-05 | `[x]` | White bounds outline, `depthTest` off. `qa/blockc/c2-outline-highlight.png` |
 | BC-R06 | Presentation mode — a way of looking, never a configuration | E-20 | `[x]` | `qa/blockc/c6-presentation.png`; `presenting` lives beside `view`, never in `Config` |
 | BC-R07 | No performance regression | — | `[x]` | First cut halved the frame rate and was fixed: 176.9 / 84.0 fps at 6× throttle, draw calls flat at 247 |

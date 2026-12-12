@@ -49,6 +49,13 @@ interface State {
    * is not covering, and that changes when the sheet opens.
    */
   sheetOpen: boolean
+  /**
+   * The component the customer is looking at, by part name.
+   *
+   * View state: it highlights, it moves the camera and it opens a panel, but
+   * it changes nothing that was ordered and never reaches the share link.
+   */
+  selected: string | null
 
   setPack: (pack: PackId) => void
   setRunning: (running: RunningId) => void
@@ -62,6 +69,7 @@ interface State {
   setPresenting: (presenting: boolean) => void
   resetView: () => void
   setSheetOpen: (open: boolean) => void
+  setSelected: (part: string | null) => void
   reset: () => void
 }
 
@@ -74,6 +82,7 @@ export const useConfigStore = create<State>((set) => ({
   presenting: false,
   reframe: 0,
   sheetOpen: false,
+  selected: null,
 
   setPack: (pack) =>
     set((s) => {
@@ -121,6 +130,7 @@ export const useConfigStore = create<State>((set) => ({
   setPresenting: (presenting) => set({ presenting }),
   resetView: () => set((s) => ({ reframe: s.reframe + 1 })),
   setSheetOpen: (sheetOpen) => set({ sheetOpen }),
+  setSelected: (selected) => set({ selected }),
 
   // Leaves swing shut too: a Reset that left the door hanging open would
   // not look like a reset.
@@ -129,6 +139,7 @@ export const useConfigStore = create<State>((set) => ({
       config: DEFAULT_CONFIG,
       open: [],
       presenting: false,
+      selected: null,
       reframe: s.reframe + 1,
     })),
 }))

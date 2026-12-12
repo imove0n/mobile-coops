@@ -339,3 +339,46 @@ controls and the view bar.
 **Why:** the approved blueprint rules it out, and a translucent bar over a
 moving 3D scene is also simply hard to read. Solid surfaces on hairline borders
 instead.
+
+### D-037 — Hotspots sit on a named FACE of a part, not at its centre
+**2026-12-13 · Phase 06**
+`scene/components.ts` gives each component a face (`z+`, `x-`, `y+` …); the
+marker sits 3 cm proud of the part's own measured bounds on that face.
+**Why:** a bounding-box centre is inside the coop for anything modelled twice.
+The two wheels share one box whose centre is under the floor and both windows
+share one whose centre is in mid-air inside the box, so the markers were
+correctly judged to be behind a wall and hidden: sixteen rendered, one visible.
+The face is a hint; every number still comes from the geometry.
+
+### D-038 — Hydration is not a change
+**2026-12-13 · Phase 06**
+The first configuration delta after mount is ignored by the change feedback.
+**Why:** opening a shared `?c=` link swung the camera and announced "predator
+skirt added" to somebody who had just arrived. Nothing changed for them - that
+IS their configuration.
+
+### D-039 — Only meshes occlude a marker
+**2026-12-13 · Phase 06**
+The occlusion raycast skips any hit that is not a `Mesh`.
+**Why:** the highlight is a `lineSegments` box and three's raycaster matches a
+line within `params.Line.threshold`, which is **one world unit** by default. The
+moment a component was selected, its own outline became an occluder a metre
+thick and every marker on the coop went dark. The symptom looked like a
+hotspot bug; the cause was a raycaster default.
+
+### D-040 — Occlusion re-tests when the scene changes, not only when the camera does
+**2026-12-13 · Phase 06**
+Anything that moves geometry sets a dirty flag, and the test then re-runs for
+1.5 s - longer than a leaf takes to swing.
+**Why:** the camera-movement guard added in Block C was the right optimisation
+and the wrong condition. Open the door and the egg hatch's marker is correctly
+hidden behind the leaf; shut it again and the marker stayed hidden, because the
+camera had not moved.
+
+### D-041 — The bell drinker gets no hotspot
+**2026-12-13 · Phase 06**
+It is named in the water tank's description instead.
+**Why:** the spec lists "100 l water tank + bell drinker, hoses and mounts" as
+one line, so parts.py builds one part. A hotspot for it would mean inventing a
+component that the model does not have, and the brief asked for the components
+that are actually supported.

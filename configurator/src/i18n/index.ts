@@ -97,6 +97,127 @@ const STRINGS = {
   showOptions: { de: 'Konfiguration öffnen', en: 'Open configuration' },
   hideOptions: { de: 'Konfiguration schließen', en: 'Close configuration' },
 
+  // ------------------------------------------------- the components --
+  // Names and descriptions for scene/components.ts. Every line is sourced:
+  // product.json's own blurbs where there is one, otherwise
+  // reference/spec-huehnerbaron-40.md. Nothing here is invented, and where
+  // the research and the model disagree the text says less - the spec calls
+  // the perch ladder three steps and the model has five rungs, so no number.
+  compDoor: { de: 'Tür', en: 'Door' },
+  compDoorD: {
+    de: 'Abschließbare Personaltür mit grünen Hebelgriffen und Fenster.',
+    en: 'Lockable personnel door with green lever handles and a window.',
+  },
+  compDoorLarge: { de: 'Große Tür', en: 'Large door' },
+  compDoorLargeD: {
+    de: 'Breiteres Türblatt für besseren Zugang beim Ausmisten. Gleiche Angeln wie die Standardtür.',
+    en: 'A wider leaf for mucking out. Same hinges as the standard door.',
+  },
+  compEggHatch: { de: 'Eierklappe', en: 'Egg hatch' },
+  compEggHatchD: {
+    de: 'Eier von außen entnehmen. Die Klappe ist unten angeschlagen und fällt waagerecht: offen ist sie die Ablage.',
+    en: 'Collect eggs from outside. Bottom-hinged and falls to the horizontal: open, it is the tray.',
+  },
+  compPopHole: { de: 'Ausstiegsklappe', en: 'Pop hole' },
+  compPopHoleD: {
+    de: 'Handbetrieben, an der Rückwand, oben angeschlagen. Auf jedem Stall vorhanden.',
+    en: 'Manual, on the back wall, hinged at the head. Fitted to every coop.',
+  },
+  compPopHoleAuto: { de: 'Automatische Ausstiegsklappe', en: 'Automatic pop hole' },
+  compPopHoleAutoD: {
+    de: '24-V-Antrieb an der Deichselwand, zusätzlich zur Handklappe. Die Tür läuft senkrecht in Führungen.',
+    en: '24 V drive on the drawbar wall, as well as the manual flap. The door runs vertically in guides.',
+  },
+  compWindows: { de: 'Schiebefenster', en: 'Sliding windows' },
+  compWindowsD: {
+    de: 'Schiebefenster mit verschweißtem Schutzgitter. Lüftung erfolgt passiv.',
+    en: 'Sliding windows with welded predator mesh. Ventilation is passive.',
+  },
+  compWheels: { de: 'Räder', en: 'Wheels' },
+  compWheelsD: {
+    de: 'Zwei Räder außerhalb des Rahmens. Sie heben den Stall 17 cm an, die Kufen bleiben am Rahmen.',
+    en: 'Two wheels outboard of the frame. They raise the coop by 17 cm; the skids stay on it.',
+  },
+  compDrawbar: { de: 'Deichsel', en: 'Drawbar' },
+  compDrawbarD: {
+    de: 'Klappbare verzinkte Deichsel mit Zugöse. Ausgeklappt reicht sie 1,42 m über den Rahmen hinaus.',
+    en: 'Folding galvanised drawbar with a towing eye. Deployed it reaches 1.42 m past the frame.',
+  },
+  compSkids: { de: 'Kufen', en: 'Skids' },
+  compSkidsD: {
+    de: 'Verzinkte Kufen mit hochgezogenen Enden, 2,74 m lang. Versetzbar per Stapler oder Frontlader.',
+    en: 'Galvanised runners with upturned ends, 2.74 m long. Moved by forklift or front loader.',
+  },
+  compSkirt: { de: 'Raubtierschutz-Boden', en: 'Predator skirt' },
+  compSkirtD: {
+    de: 'Verzinkte Bleche entlang des Rahmens, mit schwarzen Flügelmuttern befestigt. Sie schließen den Spalt unter dem Boden.',
+    en: 'Galvanised panels along the frame, held by black wing nuts. They close the gap under the floor.',
+  },
+  compSolar: { de: 'Photovoltaik 24 V', en: '24 V photovoltaics' },
+  compSolarD: {
+    de: 'PV-Modul auf dem Dach mit Verteilerkasten.',
+    en: 'Roof panel with distribution box.',
+  },
+  compLight: { de: 'Außenleuchte', en: 'Exterior light' },
+  compLightD: {
+    de: 'Ovalleuchte mit Bewegungsmelder über der Tür. Dazu gehört eine Innenleuchte.',
+    en: 'Oval bulkhead lamp with a motion sensor over the door, with an interior light indoors.',
+  },
+  compPower: { de: '230-V-Einspeisung', en: '230 V inlet' },
+  compPowerD: {
+    de: 'Blaue CEE-Einspeisung im IP65-Gehäuse mit FI-Schalter und Sicherung, dazu ein 24-V-Wandler.',
+    en: 'Blue CEE inlet in an IP65 enclosure with an RCD and a breaker, plus a 24 V converter.',
+  },
+  compNest: { de: 'Abroll-Familienlegenest', en: 'Roll-away family nest' },
+  compNestD: {
+    de: 'Die Eier rollen nach hinten zur Eierklappe. Ein grüner PVC-Vorhang verdunkelt das Nest; der Deckel lässt sich zum Reinigen öffnen.',
+    en: 'Eggs roll back to the egg hatch. A green PVC curtain darkens the nest, and the lid opens for cleaning.',
+  },
+  compKotrost: { de: 'Kotrost', en: 'Droppings grid' },
+  compKotrostD: {
+    de: 'Erhöhter Rost unter den Sitzstangen, 0,30 m über dem Boden. Er steht auf dem Siebdruckboden, ersetzt ihn nicht.',
+    en: 'Raised grid under the perches, 0.30 m above the floor. It stands on the ply floor rather than replacing it.',
+  },
+  compPerches: { de: 'Sitzstangenleiter', en: 'Perch ladder' },
+  compPerchesD: {
+    de: 'Sitzstangen als Leiter über dem Kotrost, zur niedrigen Rückwand hin ansteigend.',
+    en: 'Perches in a ladder over the droppings grid, rising towards the low back wall.',
+  },
+  compFeeder: { de: 'CLUCK-O-MATIC 6', en: 'CLUCK-O-MATIC 6' },
+  compFeederD: {
+    de: 'Verzinkter Futterautomat mit sechs Fressöffnungen und Füllstandsanzeige.',
+    en: 'Galvanised feeder with six feed openings and a level indicator.',
+  },
+  compTank: { de: '100-l-Wassertank', en: '100 l water tank' },
+  compTankD: {
+    de: 'Tank auf Gestell, mit Glockentränke, Schläuchen und Halterungen. Die rote Glocke steht auf dem Boden.',
+    en: 'Tank on a stand with the bell drinker, hoses and mounts. The red bell stands on the floor.',
+  },
+  compNestLever: { de: 'Nestaustrieb', en: 'Nest ejector' },
+  compNestLeverD: {
+    de: 'Handhebel, der den Nestboden kippt, damit die Hühner nachts nicht im Nest schlafen.',
+    en: 'A hand lever that tilts the nest floor so hens cannot roost in it overnight.',
+  },
+  compNestSlider: { de: 'Nestschieber', en: 'Nest slider' },
+  compNestSliderD: {
+    de: 'Automatischer Nestaustrieb anstelle des Handhebels.',
+    en: 'Automatic nest ejector instead of the hand lever.',
+  },
+
+  // What a component costs, or where it comes from.
+  availStandard: { de: 'Serienausstattung', en: 'Standard equipment' },
+  availIncluded: { de: 'Im {pack} enthalten', en: 'Included in the {pack}' },
+  availOption: { de: 'Zubehör', en: 'Accessory' },
+  availRunning: { de: 'Fahrwerk', en: 'Running gear' },
+  componentClose: { de: 'Schließen', en: 'Dismiss' },
+  // The action on ONE component, as against "Alles öffnen" for every leaf.
+  componentOpenOne: { de: 'Öffnen', en: 'Open' },
+  componentCloseOne: { de: 'Zuklappen', en: 'Close' },
+  componentHint: {
+    de: 'Punkte am Stall antippen, um Bauteile zu erkunden',
+    en: 'Tap a marker on the coop to explore a component',
+  },
+
   viewReset: { de: 'Ansicht zurücksetzen', en: 'Reset view' },
   fullscreen: { de: 'Vollbild', en: 'Fullscreen' },
   fullscreenExit: { de: 'Vollbild beenden', en: 'Leave fullscreen' },

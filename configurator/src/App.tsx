@@ -17,6 +17,8 @@ import { Scene, type Focus } from './scene/Scene'
 import { useManifest } from './scene/useKit'
 import { useConfigStore } from './store/useConfigStore'
 import { useLocale, useT } from './i18n'
+import { componentOf } from './scene/components'
+import { ComponentDetail } from './ui/ComponentDetail'
 import { Header } from './ui/Header'
 import { OpenControls } from './ui/OpenControls'
 import { OptionsPanel } from './ui/OptionsPanel'
@@ -72,6 +74,11 @@ function useChangeFeedback(config: Config) {
   const locale = useLocale()
   const previous = useRef(config)
   const nonce = useRef(0)
+  // The first change is hydration - a shared link, or the saved copy, landing
+  // after mount. Announcing "predator skirt added" and swinging the camera at
+  // somebody who has just opened a link is wrong: nothing changed for them,
+  // that IS their configuration.
+  const hydrating = useRef(true)
   const [focus, setFocus] = useState<Focus | null>(null)
   const [message, setMessage] = useState<string | null>(null)
 
@@ -79,6 +86,10 @@ function useChangeFeedback(config: Config) {
     const before = previous.current
     previous.current = config
     if (before === config) return
+    if (hydrating.current) {
+      hydrating.current = false
+      return
+    }
 
     // The parts themselves, so a pack that brings a part along is treated
     // exactly like an option that does. The lift is irrelevant here.
@@ -127,9 +138,18 @@ export default function App() {
   const reframe = useConfigStore((s) => s.reframe)
   const sheetOpen = useConfigStore((s) => s.sheetOpen)
   const setSheetOpen = useConfigStore((s) => s.setSheetOpen)
+  const selected = useConfigStore((s) => s.selected)
+  const setSelected = useConfigStore((s) => s.setSelected)
   const setPresenting = useConfigStore((s) => s.setPresenting)
   const [summaryOpen, setSummaryOpen] = useState(false)
-  const { focus, message } = useChangeFeedback(config)
+  const { focus: changeFocus, message } = useChangeFeedback(config)
+  const [pick, setPick] = useState<Focus | null>(null)
+  const pickNonce = useRef(0)
+  useEffect(() => {
+    if (!selected) return
+    setPick({ parts: [selected], nonce: ++pickNonce.current })
+  }, [selected])
+  const focus = pick && selected ? pick : changeFocus
 
   usePersistence()
 
@@ -140,6 +160,15 @@ export default function App() {
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
   }, [presenting, setPresenting])
+
+  // Escape also dismisses the component detail and returns the customer to
+  // ordinary exploration.
+  useEffect(() => {
+    if (!selected) return
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && setSelected(null)
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  }, [selected, setSelected])
 
   useEffect(() => {
     document.documentElement.lang = locale
@@ -160,13 +189,25 @@ export default function App() {
     [parts, view],
   )
 
-  // Highlight only what the hovered option actually adds, and only if it
-  // is already on the coop - otherwise hovering an unticked option would
-  // light up nothing and look broken.
+  // Highlight what the hovered option adds, and only if it is already on the
+  // coop - otherwise hovering an unticked option would light up nothing and
+  // look broken. A selected component takes precedence: it is the thing the
+  // customer asked to look at.
   const highlight = useMemo(() => {
+    if (selected && shown.includes(selected)) {
+      const leaf = componentOf(selected)?.opens
+      return leaf && shown.includes(leaf) ? [selected, leaf] : [selected]
+    }
     if (!hovered) return []
     return optionById(hovered).parts.filter((p) => shown.includes(p))
-  }, [hovered, shown])
+  }, [selected, hovered, shown])
+
+  // A component that an option has just swapped away cannot stay selected,
+  // or the detail panel would describe something no longer on the coop.
+  useEffect(() => {
+    if (selected && !shown.includes(selected)) setSelected(null)
+  }, [selected, shown, setSelected])
+
 
   // Which hinges exist comes from the kit, not from this file - see
   // logic/openings.ts. Which of them are on the coop depends on the
@@ -177,6 +218,15 @@ export default function App() {
   // A leaf left open by an option that has since been swapped away must not
   // keep its place in the list, or "all open" could never be reached.
   const swung = useMemo(() => open.filter((p) => leaves.includes(p)), [open, leaves])
+
+  // The leaf this component works, if it has one AND that leaf is on the
+  // coop in this configuration. Never advertise a motion the order does not
+  // include.
+  const selectedLeaf = useMemo(() => {
+    if (!selected) return null
+    const leaf = componentOf(selected)?.opens
+    return leaf && shown.includes(leaf) && hinges.byLeaf.has(leaf) ? leaf : null
+  }, [selected, shown, hinges])
 
   return (
     <main className="relative h-dvh w-screen overflow-hidden bg-shell">
@@ -195,12 +245,7 @@ export default function App() {
         reframe={reframe}
       />
 
-      <SceneOverlay
-        showHotspots={!presenting && leaves.length > 0}
-        showLabels={view === 'inside'}
-        open={swung}
-        onToggleOpen={toggleOpen}
-      />
+      <SceneOverlay show={!presenting} selected={selected} onSelect={setSelected} />
 
       {!manifest && (
         <p className="pointer-events-none absolute inset-x-0 top-1/2 text-center text-sm text-neutral-600">
@@ -280,6 +325,20 @@ export default function App() {
 
         <PriceRail onOpenSummary={() => setSummaryOpen(true)} />
       </div>
+
+      {/* What the customer is looking at. Bottom-left of the free area, clear
+          of the viewer controls and of the panel. */}
+      {selected && !presenting && (
+        <div className="pointer-events-none absolute bottom-[8.5rem] left-3 z-30 md:bottom-4 md:left-5">
+          <ComponentDetail
+            part={selected}
+            canOpen={selectedLeaf}
+            isOpen={selectedLeaf ? swung.includes(selectedLeaf) : false}
+            onToggleOpen={toggleOpen}
+            onClose={() => setSelected(null)}
+          />
+        </div>
+      )}
 
       {/* Centred on the free area, not on the window: the rail takes 22rem
           on a desktop and the sheet takes the foot of a phone. */}
