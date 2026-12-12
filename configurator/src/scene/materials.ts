@@ -65,6 +65,17 @@ export const PROFILES: Record<string, Profile> = {
   lamp_white: { env: 0.9 },
   lamp_seam: { env: 0.6 },
   pir_lens: { env: 0.8 },
+  // The interior batten's diffuser: a lit-looking plastic tube, so it takes
+  // very little from the environment and reads by its own value.
+  lamp_diffuser: { env: 0.25 },
+  // The window's sliding half is clear corrugated polycarbonate, not the
+  // white steel panel this kit used to put there - 15-Q-Fenster.jpg. It is
+  // shipped opaque and bright, which is how it reads from outside; real
+  // transmission belongs with the glass, in PR-015.
+  window_poly: { env: 1.0 },
+  // The lock case and key barrel. The only warm metal on the coop, so it
+  // wants a touch more environment than the galvanising around it.
+  lock_brass: { env: 1.3 },
 
   // Glass. The kit ships this opaque on purpose - see MATERIAL_ENHANCEMENT
   // M-01 - because until this release the interior view's ghosting forced

@@ -96,3 +96,40 @@ side by side**: a screenshot of the live configurator
 The single highest-value group is **A** — the product reads dark because the
 scene is a field at dusk and the manufacturer's photographs are a studio.
 Nothing in category A touches geometry, the manifest, or any protected contract.
+
+---
+
+# ADDENDUM — photorealism Phase 01, 2026-12-13
+
+Three requirements were added during Phase 01, all of them from photographs
+that were in `reference/images/` all along and that no earlier phase had
+opened. They are numbered on from PR-032 and carry the same categories.
+
+| ID | Component | Product reference | Model before | Missing detail | Proposal | Cat | Risk | Conf |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| PR-033 | Window drip hood | `15-Q-Fenster.jpg` (end-on), `13`, `35` (the shadow it throws) | **Absent** | A galvanised canopy on the head of the frame, projecting ~75 mm and falling outwards, with its own screw line | Model the hood, the jamb straps and their screws | **C** | None — outside the opening | high |
+| PR-034 | Door weatherstrip | `17-Q40-grosse-Tuer.jpg` | **Absent** | A black seal down both jambs and across the head | A dark strip in the reveal | **C** | None | high |
+| PR-035 | Window sash material | `15-Q-Fenster.jpg` | White steel ribbed panel | It is **clear corrugated polycarbonate** — the yard is legible through it. Flutes are shallower and finer than a wall rib | New `window_poly` material, finer flutes. **Real transmission is Wave 1**, with PR-015 | **A**+**C** | Interacts with interior ghosting | high |
+
+## Rows this phase settled
+
+| ID | Outcome |
+| --- | --- |
+| PR-003 | **Done** — screws on corner posts, base trim, roof fascia, window jambs. Nowhere else; see D-057 |
+| PR-004 | Already present (the surround chamfer was modelled in an earlier phase) |
+| PR-005b | **Done** — fascia screw line |
+| PR-006 | **Done** — rolled gutter lip and three brackets |
+| PR-009 | **Done** — three-lobe wing knobs replace the cubes |
+| PR-010 | **Done** — long backplate, lever pair with downturned tip, brass key barrel, brass forend with latch and deadbolt |
+| PR-011 | **Done** — butt hinges on the published axis; the leaf-side plate swings with the leaf |
+| PR-012 | **Done** — rolled edge on the tray flange |
+| PR-014 | **Done** — round welded wire; aperture corrected to ~60 mm, see D-055 |
+| PR-016 | **Done** (geometry) — shoulder and bead on the carcass, two staggered rows of tread. Sidewall lettering stays in Wave 3 |
+| PR-017 | **Done** — dished rim, five-bolt circle, centre cap, valve stem |
+| PR-018 | **Done** — corner gussets and bolt heads on the chassis; brackets and bolts at the skid-to-frame junctions |
+| PR-019 | **Done** — ball coupling with its release lever, on both the stowed and the deployed drawbar; eye plate and hitch gussets |
+| PR-022 | **Done** — the interior batten, see D-056 |
+| PR-026 | **Done** — lid grip. The six feed openings were already there as dividers |
+| PR-028 | **Done** — eased perch ends |
+| PR-023 | **Not done, by decision** — see D-058 |
+| PR-024 / PR-025 | **Still blocked on BioGreen.** Two manufacturer sources disagree about the water tank |

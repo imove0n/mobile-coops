@@ -494,3 +494,69 @@ were not: the regex stopped at the `}` inside placeholders like `{n}`. A
 corrected parse found 157 keys, all complete.
 **Why it is written down:** an audit that quietly deletes its own mistakes is
 worth no more than the claims it was brought in to check.
+
+### D-054 — Smoothing by angle, with weighted normals, on every part
+**2026-12-13 · Photorealism Phase 01**
+`join_part` now marks edges sharp above 50 degrees, smooths the rest, and
+bakes a WEIGHTED_NORMAL modifier before the part is handed to the exporter.
+**Why:** the approved 1.5 mm chamfer was a *facet*, not a radius. Flat-shaded,
+it read as a third face with a hard line each side of it, which is what the
+Phase 00 close-ups were actually showing. Fifty degrees is chosen, not
+default: a chamfer on a right angle leaves two 45-degree transitions, which
+soften, while a corner that was never bevelled - the window guard, the
+droppings grid - stays at 90 and stays sharp. Weighting by face area is what
+keeps the flats flat, so the whole gradient lands in the chamfer.
+**What it cost:** nothing. The kit got *smaller*, 274,620 to 215,788 bytes,
+because flat shading splits a vertex per face and smooth shading lets Draco
+share them again. This is the measurement that answers the payload question
+open since Phase 02.
+
+### D-055 — The window sash is polycarbonate, and the guard is coarser
+**2026-12-13 · Photorealism Phase 01**
+Two readings in `reference/spec-huehnerbaron-40.md` are superseded by
+`15-Q-Fenster.jpg`, which is a close-up of this sash and which no earlier
+phase had opened.
+- The slid-across half is **clear corrugated polycarbonate**, not "a piece of
+  the same ribbed panel". The yard is legible through it. The earlier reading
+  came from `13-Q40-Deichsel.jpg`, at thirty times the distance.
+- The predator guard is **round welded wire at roughly a 60 mm aperture**, not
+  26 mm square bar: about nine squares across the 580 mm opening.
+**Why it is recorded rather than quietly fixed:** the research note is the
+project's memory, and a corrected line that does not say it was corrected is
+indistinguishable from a line nobody checked. The superseded text is struck
+through in place, with the photograph that supersedes it named.
+**Note on the aperture:** 26 mm was never a sourced figure - it was
+`grid_mesh`'s default. The new figure is read off a photograph and is cited as
+such. Mesh aperture is a predator-protection property, so if BioGreen can give
+the manufacturer's figure it should replace this reading.
+
+### D-056 — The interior lamp is built, because there is now a photograph
+**2026-12-13 · Photorealism Phase 01**
+Phase 07 recorded the interior lamp as unmodelled and declined to invent one.
+`21-q40--wasser.jpg` shows it: a sealed IP65 batten on the ceiling. It is now
+modelled, and it rides on the `light` part so it arrives and leaves with the
+exterior lamp and the manifest's part list is unchanged.
+**Confidence is split on purpose:** the fitting is high - it is plainly in the
+photograph - and where it RUNS is medium. One oblique shot puts it on the
+ceiling parallel to a wall, and that is all the photograph says.
+
+### D-057 — Screws only where a photograph shows them
+**2026-12-13 · Photorealism Phase 01**
+Fixing heads are added to the corner posts, the base trim, the roof fascia and
+the window jambs, and nowhere else.
+**Why:** the brief warns against adding bolts to raise the detail count, and
+it is right - invented fasteners are the fastest way to make a model look like
+a game asset. Every run here is on a line where `26-...-hauptbild.jpg` or
+`12-Q-Raubtierschutz-Boden.jpg` shows the heads, at roughly the spacing they
+show. The door surround has none, because at that angle the photographs do
+not resolve them.
+
+### D-058 — The droppings grid stays a lattice
+**2026-12-13 · Photorealism Phase 01**
+PR-023 proposed remodelling the droppings grid as a moulded honeycomb mat.
+Not done.
+**Why:** it is the same argument that kept the bevel off this part. A
+honeycomb over 1.4 x 1.6 m at a realistic cell size is several thousand faces
+for a difference you cannot resolve from inside the coop, where the grid is
+seen at an acute angle under a bird. If it is ever wanted, it belongs in
+Wave 3 as a normal map with an alpha, not as geometry.

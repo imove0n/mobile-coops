@@ -41,20 +41,46 @@ evidence** · `[!]` blocked · `[-]` dropped by decision.
 | PR-021 | Lamp diffusion | `[ ]` |
 | PR-032 | Zoom-to-component for capture | `[ ]` |
 
+---
+
+## Phase 01 — hard-surface geometry and manufacturing detail
+
+Delivered on branch `photorealism/product-accuracy`. Evidence is a Cycles
+render in `qa/photorealism/enhanced/` unless a row says otherwise; the
+matching before is `qa/showcase/beveled/` (fittings) and
+`qa/photorealism/baseline/views/` (elevations).
+
+| ID | Requirement | Status | Evidence |
+| --- | --- | --- | --- |
+| PH01-R01 | Edge realism: bevels, weighted normals, hard-edge handling | `[x]` | `smooth_part()` in `parts.py`; D-054. Every close-up — the chamfer now carries a gradient instead of a facet line |
+| PH01-R02 | Exterior construction: trims, fascia, gutter, fixings, seals | `[x]` | `d03`, `d11`, views `1/5/7`; PR-003, PR-005b, PR-006, PR-034 |
+| PH01-R03 | Chassis and running gear | `[x]` | `d09`, `d08`; PR-016, PR-017, PR-018, PR-019 |
+| PH01-R04 | Doors and mechanical fittings | `[x]` | `d01`, `d03`; PR-010, PR-011, PR-012. The leaf-side hinge plate swings WITH the leaf |
+| PH01-R05 | Window realism | `[x]` | `d04`; PR-014, PR-033, PR-035. Window count and placement untouched |
+| PH01-R06 | Reproducible pipeline, no manual Blender edits | `[x]` | `blender/detail.py`, called from `parts.py`. Every render in this phase came from `--background --factory-startup` |
+| PH01-R07 | Geometry audit: no new unexplained intersections | `[x]` | **456 co-visible pairs, 0 unexpected** — the Phase 00 figure exactly |
+| PH01-R08 | Animations through full travel | `[x]` | 6 leaves swept in the audit; `qa/photorealism/enhanced/` hatch and pop-hole shots |
+| PH01-R09 | Dimensions, pivots, placements unchanged | `[x]` | `coop_kit.json` diff is `kitBytes` and nothing else |
+| PH01-R10 | Before-and-after renders saved | `[x]` | 17 fittings + 9 elevations, each against its before |
+| PH01-R11 | Payload stays inside budget | `[x]` | **215,788 B** of a 400 KB allowance — *down* from 274,620 B |
+
 ### Wave 2 — category C (visual geometry, no dimensions changed)
 
 | ID | Requirement | Status |
 | --- | --- | --- |
-| PR-010 | Door lever pair + brass lock case | `[ ]` |
-| PR-011 | Butt hinges ×3 — **axis must not move** | `[ ]` |
-| PR-014 | Window mesh as round wire | `[ ]` |
-| PR-016 | Tyre tread | `[ ]` |
-| PR-017 | Wheel rim dish and bolts | `[ ]` |
-| PR-009 | Wing nuts | `[ ]` |
-| PR-022 | **Interior lamp** — exists in the photograph, absent from the model | `[ ]` |
-| PR-023 | Droppings grid as a honeycomb mat | `[ ]` |
-| PR-026 | Feeder openings and lid | `[ ]` |
-| PR-003 / PR-004 / PR-005b / PR-006 / PR-012 / PR-018 / PR-019 / PR-028 | Fixings, chamfers, fascia, gutter lip, hatch section, gussets, towing eye, perch ends | `[ ]` |
+| PR-010 | Door lever pair + brass lock case | `[x]` |
+| PR-011 | Butt hinges ×3 — **axis must not move** | `[x]` barrel is ON the published axis |
+| PR-014 | Window mesh as round wire | `[x]` aperture corrected, D-055 |
+| PR-016 | Tyre tread | `[x]` geometry; lettering stays Wave 3 |
+| PR-017 | Wheel rim dish and bolts | `[x]` |
+| PR-009 | Wing nuts | `[x]` |
+| PR-022 | **Interior lamp** — exists in the photograph, absent from the model | `[x]` D-056 |
+| PR-023 | Droppings grid as a honeycomb mat | `[-]` dropped on cost, D-058 |
+| PR-026 | Feeder openings and lid | `[x]` |
+| PR-003 / PR-004 / PR-005b / PR-006 / PR-012 / PR-018 / PR-019 / PR-028 | Fixings, chamfers, fascia, gutter lip, hatch section, gussets, towing eye, perch ends | `[x]` |
+| PR-033 | Window drip hood and jamb straps | `[x]` new this phase |
+| PR-034 | Door weatherstrip | `[x]` new this phase |
+| PR-035 | Window sash is polycarbonate, not steel panel | `[~]` material and flutes done; **real transmission is Wave 1**, with PR-015 |
 
 ### Wave 3 — category B (needs UV layers: mesh data, approval required)
 

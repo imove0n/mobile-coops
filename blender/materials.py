@@ -113,8 +113,26 @@ def build():
         'turf': mat('nest_turf', (0.055, 0.058, 0.050), rough=0.95),
         'curtain': mat('nest_curtain', (0.075, 0.115, 0.040), rough=0.50),
 
+        # The sliding half of the window is NOT the white steel panel this
+        # kit had there. 15-Q-Fenster.jpg is a close-up of it, and it is
+        # CLEAR corrugated polycarbonate: you can read the yard through it.
+        # The research note recorded "a piece of the same ribbed panel" from
+        # a distant shot (13), and the close-up supersedes that reading. The
+        # flutes were already right; the material was not.
+        #
+        # Shipped pale and glossy rather than genuinely transmissive, which
+        # is a RENDERER change and belongs with PR-015 in Wave 1. From
+        # outside, which is where it is seen, this is how it reads: a cool,
+        # bright, striped band beside the mesh.
+        'poly': mat('window_poly', (0.385, 0.425, 0.430), rough=0.11),
+
         # -------------------------------------------------------- fixtures --
         'lamp': mat('lamp_white', (0.86, 0.87, 0.86), rough=0.22),
+        # The interior batten's diffuser - 21-q40--wasser.jpg.
+        'diffuser': mat('lamp_diffuser', (0.800, 0.815, 0.810), rough=0.30),
+        # The lock case and key barrel on the door are BRASS, and they are
+        # the only warm thing on the whole coop - 17-Q40-grosse-Tuer.jpg.
+        'brass': mat('lock_brass', (0.430, 0.295, 0.085), rough=0.34, metal=0.88),
         'seam': mat('lamp_seam', (0.26, 0.27, 0.26), rough=0.45),
         'lens': mat('pir_lens', (0.105, 0.108, 0.115), rough=0.32),
         'abs': mat('door_abs', (0.034, 0.035, 0.038), rough=0.42),
