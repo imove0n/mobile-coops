@@ -37,61 +37,94 @@ Status key: `[ ]` not started · `[~]` in progress · `[x]` complete, evidenced 
 
 ---
 
-## PHASE 01 — Material and surface realism *(proposed, not approved)*
+## PHASE 01 — Product research and existing-experience audit
+
+Scope as set by the owner on 2026-12-13. (The speculative "Phase 01 — materials"
+listed here before has been renumbered; see `DECISIONS.md` D-007.)
+
+| ID | Requirement | Status | Evidence |
+| --- | --- | --- | --- |
+| P01-R01 | Read all persistent project files; confirm the approved phase | `[x]` | Phase 00 approved by the owner directing Phase 01 |
+| P01-R02 | Review the existing written research rather than repeating it | `[x]` | `spec-huehnerbaron-40.md` (333 lines), `addons.md`, `urls.txt` (21 pages), `grab_coop.mjs`, `grab_pages.mjs` — no page re-fetched |
+| P01-R03 | Establish which specifications are verified and which are unresolved | `[x]` | `PRODUCT_UNDERSTANDING.md` §3–§5 |
+| P01-R04 | Confirm whether the original reference images are available | `[x]` | 797 images present locally under `reference/`, correctly untracked. None redistributed, none committed |
+| P01-R05 | Verify the component list against the repository | `[x]` | `PRODUCT_UNDERSTANDING.md` §2 — all 23 named components map onto the 31 parts |
+| P01-R06 | Identify material and visual characteristics from references | `[x]` | `MATERIAL_REFERENCE.md` §1, 18 surfaces, each citing a photograph |
+| P01-R07 | Open and explore the running application | `[x]` | 12 new states captured at three viewports; dev server driven through Chrome |
+| P01-R08 | Inspect loading, default, packs, running gear, options, views, interior, animations, share, pricing, language, desktop and mobile | `[x]` | `qa/baseline/20-…` to `31-…`; `UX_AUDIT.md` §1–§3 |
+| P01-R09 | Capture screenshots of representative configurations | `[x]` | `qa/baseline/` now 27 shots; `qa/shot_experience.mjs` reproduces the set |
+| P01-R10 | Distinguish actual defects from optional enhancements | `[x]` | `UX_AUDIT.md` — 8 defects (UX-01…08), 10 opportunities (UX-09…18) |
+| P01-R11 | Preserve the documented commercial discrepancies | `[x]` | `PRODUCT_UNDERSTANDING.md` §6; both capacity figures and both prices intact; no price invented |
+| P01-R12 | Rank enhancements by value, visual impact, effort and regression risk | `[x]` | `ENHANCEMENT_OPPORTUNITIES.md` §1, 18 items scored; §2 orders them into six blocks |
+| P01-R13 | Make no unnecessary implementation changes | `[x]` | `git status`: no existing source file modified; additions only |
+| P01-R14 | Update the persistent project files | `[x]` | this file, `CURRENT_STATE.md`, `DECISIONS.md` |
+| P01-R15 | Present and wait for approval | `[~]` | hand-off at the end of Phase 01 |
+
+---
+
+The blocks below come from `enhancement-notes/ENHANCEMENT_OPPORTUNITIES.md` §2.
+**All are proposed. None is approved.** Each enhancement ID (E-nn) is defined
+and scored there.
+
+## PHASE 02 — Block A: defects and quick wins *(proposed)*
+
+| ID | Requirement | Enhancement | Status |
+| --- | --- | --- | --- |
+| P02-R01 | German number formatting in the specification table | E-13 | `[ ]` |
+| P02-R02 | Square the "Oben" camera preset | E-14 | `[ ]` |
+| P02-R03 | Loading indicator tied to the kit, not the manifest | E-06 | `[ ]` |
+| P02-R04 | Phone summary sheet behaviour | E-15 | `[ ]` |
+| P02-R05 | Annotate the superseded figures in the research note | E-18 | `[ ]` |
+
+## PHASE 03 — Block B: the premium look *(proposed)*
+
+| ID | Requirement | Enhancement | Status |
+| --- | --- | --- | --- |
+| P03-R01 | Material realism, applied app-side; no kit rebuild | E-01 | `[ ]` |
+| P03-R02 | Lighting, tone mapping and environment; stays offline-capable | E-02 | `[ ]` |
+| P03-R03 | Responsive camera framing per viewport and view | E-03 | `[ ]` |
+| P03-R04 | Re-shoot `qa/enhanced/` after each step and compare | — | `[ ]` |
+| P03-R05 | Frame rate measured before and after | — | `[ ]` |
+
+## PHASE 04 — Block C: the product explains itself *(proposed)*
+
+| ID | Requirement | Enhancement | Status |
+| --- | --- | --- | --- |
+| P04-R01 | Show what an option changed | E-05 | `[ ]` |
+| P04-R02 | Name the interior fittings | E-07 | `[ ]` |
+| P04-R03 | Eased camera moves, reduced-motion honoured | E-10 | `[ ]` |
+
+## PHASE 05 — Block D: the commercial surface *(proposed)*
+
+| ID | Requirement | Enhancement | Status |
+| --- | --- | --- | --- |
+| P05-R01 | Interface hierarchy and premium presentation | E-04 | `[ ]` |
+| P05-R02 | Enquiry route — no cart, no backend, no checkout | E-11 | `[ ]` |
+| P05-R03 | Surface the capacity conflict honestly | E-12 | `[ ]` |
+| P05-R04 | Pricing tests and honesty rules provably unchanged | — | `[ ]` |
+
+## PHASE 06 — Block E: ground and geometry *(proposed)*
+
+| ID | Requirement | Enhancement | Status |
+| --- | --- | --- | --- |
+| P06-R01 | Fix the skirt's 60 mm below-ground reach (B-01) | E-09 | `[ ]` |
+| P06-R02 | Rebuild the kit and re-run the Blender audit; manifest contract intact | — | `[ ]` |
+| P06-R03 | Ground and context for the coop to stand on | E-08 | `[ ]` |
+
+## PHASE 07 — Block F: housekeeping *(proposed)*
+
+| ID | Requirement | Enhancement | Status |
+| --- | --- | --- | --- |
+| P07-R01 | Code-split the bundle; drop the unused Draco encoder | E-16 | `[ ]` |
+| P07-R02 | Accessibility pass | E-17 | `[ ]` |
+
+## PHASE 08 — Regression and sign-off *(proposed)*
 
 | ID | Requirement | Status |
 | --- | --- | --- |
-| P01-R01 | Audit every material in `parts.py` against the reference photographs | `[ ]` |
-| P01-R02 | Raise panel, galvanising, rubber and ply response without changing colour research | `[ ]` |
-| P01-R03 | Decide bake vs procedural detail, with payload budget stated | `[ ]` |
-| P01-R04 | Keep kit under an agreed size budget; measure before and after | `[ ]` |
-| P01-R05 | Re-run the geometry audit after any Blender change | `[ ]` |
-
-## PHASE 02 — Lighting, environment and presentation *(proposed)*
-
-| ID | Requirement | Status |
-| --- | --- | --- |
-| P02-R01 | Studio-grade lighting that still works offline and behind a proxy | `[ ]` |
-| P02-R02 | Ground, shadow and horizon treatment that reads as a product shot | `[ ]` |
-| P02-R03 | Tone mapping and colour management set deliberately, not by default | `[ ]` |
-| P02-R04 | Resolve B-01 before any reflective or translucent ground | `[ ]` |
-| P02-R05 | Measure frame rate before and after on a mid-range laptop | `[ ]` |
-
-## PHASE 03 — Interface and information design *(proposed)*
-
-| ID | Requirement | Status |
-| --- | --- | --- |
-| P03-R01 | Premium layout for pack, running gear and options, DE and EN both | `[ ]` |
-| P03-R02 | Present honest pricing well: floor, on-request items, confirmation state | `[ ]` |
-| P03-R03 | Surface the specification and the recorded source conflicts without clutter | `[ ]` |
-| P03-R04 | Responsive down to a phone; no control lost | `[ ]` |
-| P03-R05 | Accessibility: focus, contrast, keyboard reach, reduced motion | `[ ]` |
-
-## PHASE 04 — Interaction and motion *(proposed)*
-
-| ID | Requirement | Status |
-| --- | --- | --- |
-| P04-R01 | Make what opens discoverable without reading | `[ ]` |
-| P04-R02 | Camera moves between presets instead of cutting | `[ ]` |
-| P04-R03 | Option hover/selection feedback in 3D, beyond the current emissive tint | `[ ]` |
-| P04-R04 | Preserve existing hinge data exactly; motion curves only | `[ ]` |
-
-## PHASE 05 — Performance and delivery *(proposed)*
-
-| ID | Requirement | Status |
-| --- | --- | --- |
-| P05-R01 | Code-split the bundle (B-02) | `[ ]` |
-| P05-R02 | Drop the unused Draco encoder from the published payload (B-03) | `[ ]` |
-| P05-R03 | Loading experience that does not show an empty canvas | `[ ]` |
-| P05-R04 | Measure cold load on a throttled connection | `[ ]` |
-
-## PHASE 06 — Regression and sign-off *(proposed)*
-
-| ID | Requirement | Status |
-| --- | --- | --- |
-| P06-R01 | All 48 existing tests still pass, plus new ones | `[ ]` |
-| P06-R02 | All 192 configurations still resolve; geometry audit still clean | `[ ]` |
-| P06-R03 | `qa/enhanced/` shot set matches `qa/baseline/` state for state | `[ ]` |
-| P06-R04 | Share URLs from before the enhancement still resolve identically | `[ ]` |
-| P06-R05 | DE and EN both complete; no key missing | `[ ]` |
-| P06-R06 | Pricing honesty rules provably unchanged | `[ ]` |
+| P08-R01 | All 48 existing tests pass, plus new ones | `[ ]` |
+| P08-R02 | All 192 configurations resolve; geometry audit clean | `[ ]` |
+| P08-R03 | `qa/enhanced/` matches `qa/baseline/` state for state | `[ ]` |
+| P08-R04 | Pre-existing share URLs resolve identically | `[ ]` |
+| P08-R05 | DE and EN both complete | `[ ]` |
+| P08-R06 | Pricing honesty rules provably unchanged | `[ ]` |
