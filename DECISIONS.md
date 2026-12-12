@@ -217,3 +217,51 @@ CANVAS aspect with the free area as a fraction of it, not against the free
 area's own aspect; and the camera basis has to be built from the direction the
 camera looks, or "right" is screen-left and the frame slides the product under
 the panel.
+
+### D-024 — Markers are projected DOM, not drei <Html>
+**2026-12-13 · Block C**
+Hotspots and interior labels are plain DOM in `ui/SceneOverlay.tsx`, positioned
+by projecting anchor points published from the scene.
+**Why:** drei's `<Html>` mounts a React root per marker and portals it. Under
+React 19 the teardown throws - a warning in development, a `removeChild`
+NotFoundError in the production build - and the interior view changes the
+marker set on every visit. Both were observed before this was written. The
+replacement also re-renders only when the marker SET changes, and adds no draw
+calls, because DOM is not geometry.
+
+### D-025 — Anchors are measured from geometry, not world matrices
+**2026-12-13 · Block C**
+Marker positions come from each part's geometry bounding box.
+**Why:** a leaf sits inside a group at its hinge with its own position at
+-pivot, and its world matrix is not correct when the effect that measures it
+runs. The boxes landed in the wrong place and every marker was judged to be
+behind something. Every part is modelled in world coordinates and exported with
+no node transform, so the vertices already are kit space. It also keeps a
+hotspot on the opening when the leaf swings, which is what it points at.
+
+### D-026 — Occlusion ignores the assembly a leaf belongs to, and ignores glass
+**2026-12-13 · Block C**
+A hit hides a marker only if it is more than 0.25 m nearer than the anchor, and
+a material that is transparent at 0.4 or less never hides anything.
+**Why:** a leaf is modelled inside its own surround, so a strict test hid every
+marker on the coop; and the interior view's ghosted walls hid every fitting
+label, which is the one place those labels exist to be read.
+
+### D-027 — The camera only turns for something it cannot already see
+**2026-12-13 · Block C**
+On a configuration change, the camera moves to the changed part only when that
+part's wall is facing away (dot product below 0.15).
+**Why:** three of the five options change something out of sight, and that is
+the problem worth solving. Moving the camera for a part already on screen is
+motion sickness dressed as helpfulness.
+
+### D-028 — Occlusion runs when the camera moves, not on a timer
+**2026-12-13 · Block C**
+The first overlay raycast ten times a second regardless and read
+`clientWidth`/`clientHeight` every frame per marker. Measured cost: **half the
+frame rate** under a 6x CPU throttle - 177.8 to 81.6 fps outside, 83.7 to 46.3
+inside.
+**Why it is recorded:** it was caught by the standing performance measurement
+and not by looking at the screen, where everything seemed fine. The answer only
+changes when the camera does, so the test now watches the camera, and the
+canvas is measured on resize.

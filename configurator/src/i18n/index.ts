@@ -62,6 +62,29 @@ const STRINGS = {
   popHole: { de: 'Ausstiegsklappe', en: 'Pop hole' },
   nestLid: { de: 'Nestdeckel', en: 'Nest lid' },
 
+  // The fittings, named in the interior view the way the product's own CAD
+  // cutaway names them. A coop is a closed box: without the interior view
+  // nobody sees these at all, and without labels nobody knows what they are.
+  fittingNest: { de: 'Abroll-Familienlegenest', en: 'Roll-away family nest' },
+  fittingKotrost: { de: 'Kotrost', en: 'Droppings grid' },
+  fittingPerches: { de: 'Sitzstangenleiter', en: 'Perch ladder' },
+  fittingFeeder: { de: 'CLUCK-O-MATIC 6', en: 'CLUCK-O-MATIC 6 feeder' },
+  fittingWaterTank: { de: '100-l-Tank mit Glockentränke', en: '100 l tank with bell drinker' },
+  fittingNestLever: { de: 'Nestaustrieb (Handhebel)', en: 'Nest ejector (hand lever)' },
+  fittingNestSlider: { de: 'Nestschieber', en: 'Nest slider' },
+
+  // What just changed, said out loud. Three of the five options change
+  // something a customer cannot see from where they are standing.
+  optionAdded: { de: '{name} hinzugefügt', en: '{name} added' },
+  optionRemoved: { de: '{name} entfernt', en: '{name} removed' },
+  packChanged: { de: 'Paket: {name}', en: 'Pack: {name}' },
+  runningChanged: { de: 'Fahrwerk: {name}', en: 'Running gear: {name}' },
+
+  presentation: { de: 'Präsentation', en: 'Presentation' },
+  presentationExit: { de: 'Präsentation beenden', en: 'Exit presentation' },
+  hotspotOpen: { de: '{name} öffnen', en: 'Open {name}' },
+  hotspotClose: { de: '{name} schließen', en: 'Close {name}' },
+
   hens: { de: 'Hühner (Freiland / Bio)', en: 'Hens (free range / organic)' },
   area: { de: 'Innenfläche', en: 'Inside area' },
   footprint: { de: 'Stellfläche', en: 'Footprint' },

@@ -1,15 +1,15 @@
 # CURRENT STATE
 
-**Updated:** 2026-12-13 (end of Block B)
+**Updated:** 2026-12-13 (end of Block C)
 
 | | |
 | --- | --- |
 | Baseline commit | `47c374b40ab35d89c39f53452febaceed8839f86` (on `main`) |
 | Working branch | `enhancement/premium-3d-experience` |
 | `main` | untouched, not pushed to |
-| Current phase | **Block B — the premium look** (lighting, environment, materials, framing) |
+| Current phase | **Block C — the product explains itself** (hotspots, labels, motion, presentation) |
 | Phase status | Work complete; awaiting owner approval |
-| Approval status | Phases 00–03 approved; Block B approved and delivered. **No further block approved.** |
+| Approval status | Phases 00–03, Block B and Block C approved and delivered. **No further block approved.** |
 | First change to the geometry pipeline | Phase 03, materials only |
 | First change to the application | Block B, renderer only: `scene/` |
 
@@ -107,6 +107,24 @@
   247.
 - Report: `enhancement-notes/block-b-lighting.md`.
 
+## Completed in Block C
+
+- Hotspots on the four things that open, built from the manifest, as real
+  keyboard-reachable buttons in a projected DOM overlay — drei's `<Html>` had
+  to be abandoned: it throws on teardown under React 19, in development and in
+  the production build alike.
+- The six interior fittings are named, in both languages.
+- The highlight is an outline instead of the emissive wash that turned
+  galvanised parts beige.
+- A configuration change says what changed and turns the camera to it **only**
+  when it is facing away.
+- Camera moves ease; a drag cancels them; reduced motion cuts them.
+- Presentation mode: interface steps back, coop turns, whole canvas used.
+  View state — it never reaches the share link.
+- A first cut halved the frame rate and was fixed before shipping; draw calls
+  stayed flat at 247 throughout.
+- Report: `enhancement-notes/block-c-explains-itself.md`.
+
 ## Not done, by design
 
 - No geometry change in any phase: not a dimension, origin, hinge, placement or
@@ -138,8 +156,9 @@ None blocking Phase 01. Three things to settle before later work:
 
 ## Next action
 
-Owner reviews `enhancement-notes/block-b-lighting.md` and the `qa/baseline/`
-against `qa/enhanced/` pairs. The natural successor is **Block C** — hotspots,
-interior labels, eased camera moves and an outline highlight to replace the
-emissive wash that still turns galvanised parts beige. **Nothing proceeds until
-approved.**
+Owner reviews `enhancement-notes/block-c-explains-itself.md` and `qa/blockc/`.
+The remaining blocks are **A** (five small defects, including the loading
+state), **D** (the commercial surface and the enquiry route), **E** (the skirt
+geometry fix, then the ground), **F** (payload and accessibility) and **G**
+(regression and the Vercel preview, which needs its own approval because the
+URL is public). **Nothing proceeds until approved.**

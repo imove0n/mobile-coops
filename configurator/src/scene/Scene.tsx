@@ -21,7 +21,15 @@ import { ContactShadows, OrbitControls } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
-import { ACESFilmicToneMapping, Box3, MathUtils, PMREMGenerator, Vector3 } from 'three'
+import {
+  ACESFilmicToneMapping,
+  Box3,
+  MathUtils,
+  PMREMGenerator,
+  Vector3,
+  type PerspectiveCamera,
+} from 'three'
+import { anchorStore } from './anchors'
 import { Coop } from './Coop'
 import { OVERCAST, backdropTexture, skyTexture } from './environment'
 import { useKit } from './useKit'
@@ -86,10 +94,30 @@ function useInsets() {
   return insets
 }
 
+/** Cuts instead of gliding, for anybody who asked the system for that. */
+function prefersReducedMotion() {
+  return (
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  )
+}
+
+const easeInOutCubic = (t: number) =>
+  t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
+
+/** A part the customer has just added or removed, and which way to look. */
+export interface Focus {
+  parts: readonly string[]
+  /** Changes on every change, so the same part twice still moves the camera. */
+  nonce: number
+}
+
 interface RigProps {
   view: ViewPreset
   /** Changes whenever the configuration changes what is on the coop. */
   signature: string
+  focus: Focus | null
+  presenting: boolean
   controls: React.RefObject<OrbitControlsImpl | null>
 }
 
@@ -101,17 +129,75 @@ interface RigProps {
  * know that the drawbar is folded out or that a phone has covered the bottom
  * half of the canvas.
  */
-function CameraRig({ view, signature, controls }: RigProps) {
+function CameraRig({ view, signature, focus, presenting, controls }: RigProps) {
   const { camera, scene, size } = useThree()
-  const insets = useInsets()
+  const panel = useInsets()
+  // In presentation mode the interface has stepped back, so the coop gets the
+  // whole canvas rather than the strip beside a panel that is no longer there.
+  const insets = presenting ? { top: 0, right: 0, bottom: 0 } : panel
   // The kit arrives asynchronously, so the first few attempts find an empty
   // group. Keep asking until there is something to measure.
   const pending = useRef(true)
+  const focused = useRef<readonly string[] | null>(null)
+  // The glide. `from` is where the camera was, `to` where the fit says it
+  // should be, `t` how far along. Nothing is tweened on the first fit: the
+  // coop should be framed the moment it appears, not fly in.
+  const move = useRef<{
+    from: { eye: Vector3; target: Vector3 }
+    to: { eye: Vector3; target: Vector3 }
+    t: number
+    dur: number
+  } | null>(null)
+  const settled = useRef(false)
+
   useEffect(() => {
     pending.current = true
-  }, [view, signature, size.width, size.height, insets.top, insets.right, insets.bottom])
+  }, [
+    view,
+    signature,
+    presenting,
+    size.width,
+    size.height,
+    insets.top,
+    insets.right,
+    insets.bottom,
+  ])
 
-  useFrame(() => {
+  useEffect(() => {
+    if (!focus) return
+    focused.current = focus.parts
+    pending.current = true
+  }, [focus])
+
+  // A drag is the customer taking over. Whatever the camera was doing, stop.
+  useEffect(() => {
+    const c = controls.current
+    if (!c) return
+    const stop = () => {
+      move.current = null
+      pending.current = false
+    }
+    c.addEventListener('start', stop)
+    return () => c.removeEventListener('start', stop)
+  }, [controls])
+
+  useFrame((_, dt) => {
+    // The glide, if one is running.
+    const m = move.current
+    if (m) {
+      m.t = Math.min(1, m.t + dt / m.dur)
+      const k = easeInOutCubic(m.t)
+      camera.position.lerpVectors(m.from.eye, m.to.eye, k)
+      const target = new Vector3().lerpVectors(m.from.target, m.to.target, k)
+      camera.lookAt(target)
+      const c = controls.current
+      if (c) {
+        c.target.copy(target)
+        c.update()
+      }
+      if (m.t >= 1) move.current = null
+    }
+
     if (!pending.current) return
     const group = scene.getObjectByName('coop')
     if (!group || group.children.length === 0) return
@@ -139,6 +225,35 @@ function CameraRig({ view, signature, controls }: RigProps) {
     const tanHFree = tanHCanvas * (freeW / size.width)
 
     const dir = new Vector3(...DIR[view]).normalize()
+
+    // If an option has just added or removed something, make sure the thing
+    // it changed is facing the camera. Three of the five options change
+    // something you cannot see from where you happen to be standing - the
+    // driven pop hole is on the far wall, the nest slider is inside a closed
+    // box - and a configurator that changes nothing you can see has lied.
+    const wanted = focused.current
+    focused.current = null
+    if (wanted && wanted.length && view !== 'inside' && view !== 'top') {
+      const parts = wanted
+        .map((n) => group.getObjectByName(n))
+        .filter((o): o is NonNullable<typeof o> => !!o)
+      if (parts.length) {
+        const where = new Box3()
+        for (const o of parts) where.union(new Box3().setFromObject(o))
+        const away = where.getCenter(new Vector3()).sub(centre)
+        away.y = 0
+        if (away.lengthSq() > 1e-4) {
+          away.normalize()
+          const facing = new Vector3(dir.x, 0, dir.z).normalize().dot(away)
+          // Only turn if it is actually hidden round the back. Swinging the
+          // camera for something already on screen is just motion sickness.
+          if (facing < 0.15) {
+            dir.set(away.x, DIR[view][1], away.z).normalize()
+          }
+        }
+      }
+    }
+
     // Straight down has no natural roll, so lookAt picks one at random and the
     // coop lands on the diagonal. Give the top view an up-vector of its own.
     camera.up.set(0, 1, 0)
@@ -187,13 +302,30 @@ function CameraRig({ view, signature, controls }: RigProps) {
     eye.add(shift)
     target.add(shift)
 
-    camera.position.copy(eye)
-    camera.lookAt(target)
     camera.updateProjectionMatrix()
     const c = controls.current
-    if (c) {
-      c.target.copy(target)
-      c.update()
+
+    // First framing is a cut; every later one glides. Dragging cancels it,
+    // and so does asking the system for reduced motion.
+    // Presentation mode is already turning the camera; a tween on top of it
+    // fights the orbit and reads as a stutter.
+    if (!settled.current || presenting || prefersReducedMotion()) {
+      settled.current = true
+      move.current = null
+      camera.position.copy(eye)
+      camera.lookAt(target)
+      if (c) {
+        c.target.copy(target)
+        c.update()
+      }
+      return
+    }
+
+    move.current = {
+      from: { eye: camera.position.clone(), target: c ? c.target.clone() : target.clone() },
+      to: { eye, target },
+      t: 0,
+      dur: 0.6,
     }
   })
 
@@ -206,6 +338,20 @@ function CameraRig({ view, signature, controls }: RigProps) {
  * Still not drei's <Environment preset>: both textures are drawn on a canvas
  * in environment.ts, so they ship inside the bundle and work offline.
  */
+/** Hand the camera and the canvas to the DOM overlay. See scene/anchors.ts. */
+function PublishCamera() {
+  const { camera, gl } = useThree()
+  useEffect(() => {
+    anchorStore.camera = camera as PerspectiveCamera
+    anchorStore.canvas = gl.domElement
+    return () => {
+      anchorStore.camera = null
+      anchorStore.canvas = null
+    }
+  }, [camera, gl])
+  return null
+}
+
 function Sky() {
   const { gl, scene } = useThree()
   useEffect(() => {
@@ -269,9 +415,13 @@ type CoopProps = {
   onPoint: (part: string | null) => void
 }
 
-type Props = CoopProps & { view: ViewPreset }
+type Props = CoopProps & {
+  view: ViewPreset
+  focus: Focus | null
+  presenting: boolean
+}
 
-export function Scene({ view, ...coop }: Props) {
+export function Scene({ view, focus, presenting, ...coop }: Props) {
   const controls = useRef<OrbitControlsImpl | null>(null)
   // What is on the coop, and how high it stands. Both change the bounds the
   // camera has to frame.
@@ -326,16 +476,28 @@ export function Scene({ view, ...coop }: Props) {
       <directionalLight position={[2.4, 2.0, 6.0]} intensity={0.55} color="#dde6f0" />
 
       <Sky />
+      <PublishCamera />
       <Ground />
 
       <Suspense fallback={null}>
         <Loaded {...coop} />
       </Suspense>
 
-      <CameraRig view={view} signature={signature} controls={controls} />
+      <CameraRig
+        view={view}
+        signature={signature}
+        focus={focus}
+        presenting={presenting}
+        controls={controls}
+      />
       <OrbitControls
         ref={controls}
         enablePan={false}
+        // Presentation mode: the coop turns slowly and the interface gets out
+        // of the way. A way of LOOKING, like the interior view - it changes
+        // nothing that was ordered and never reaches the share link.
+        autoRotate={presenting}
+        autoRotateSpeed={0.45}
         minDistance={2.4}
         maxDistance={16}
         // Stop short of the horizon: below it you see the underside of the

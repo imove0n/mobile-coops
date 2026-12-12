@@ -28,6 +28,14 @@ interface State {
   open: string[]
   /** The part under the pointer in the 3D view, for the caption. */
   pointing: string | null
+  /**
+   * Presentation mode: the interface steps back and the coop turns slowly.
+   *
+   * View state, like `view` and `open`, and for the same reason: it is a way
+   * of LOOKING at the coop. In `config` it would ride along in the shared
+   * link, so sending a colleague a quote would also send them a slideshow.
+   */
+  presenting: boolean
 
   setPack: (pack: PackId) => void
   setRunning: (running: RunningId) => void
@@ -38,6 +46,7 @@ interface State {
   toggleOpen: (leaf: string) => void
   setOpen: (leaves: readonly string[]) => void
   setPointing: (part: string | null) => void
+  setPresenting: (presenting: boolean) => void
   reset: () => void
 }
 
@@ -47,6 +56,7 @@ export const useConfigStore = create<State>((set) => ({
   hovered: null,
   open: [],
   pointing: null,
+  presenting: false,
 
   setPack: (pack) =>
     set((s) => {
@@ -91,8 +101,9 @@ export const useConfigStore = create<State>((set) => ({
     })),
   setOpen: (leaves) => set({ open: [...leaves] }),
   setPointing: (pointing) => set({ pointing }),
+  setPresenting: (presenting) => set({ presenting }),
 
   // Leaves swing shut too: a Reset that left the door hanging open would
   // not look like a reset.
-  reset: () => set({ config: DEFAULT_CONFIG, open: [] }),
+  reset: () => set({ config: DEFAULT_CONFIG, open: [], presenting: false }),
 }))

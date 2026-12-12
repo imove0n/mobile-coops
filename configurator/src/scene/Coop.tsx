@@ -16,8 +16,10 @@
 import { useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { useFrame, type ThreeEvent } from '@react-three/fiber'
 import {
-  Color,
+  Box3,
+  BoxGeometry,
   DoubleSide,
+  EdgesGeometry,
   Group,
   Mesh,
   MeshStandardMaterial,
@@ -25,6 +27,7 @@ import {
   type Object3D,
 } from 'three'
 import { NO_HINGES, slides, type Hinges, type Slide, type Swing } from '../logic/openings'
+import { anchorStore, type Anchor } from './anchors'
 import { baseStateOf } from './materials'
 import { useKit } from './useKit'
 
@@ -43,8 +46,16 @@ interface Props {
   onPoint?: (part: string | null) => void
 }
 
-const HIGHLIGHT = new Color('#e8a33d')
-const OFF = new Color('#000000')
+/** Which fitting carries which name, for the interior view. */
+const FITTINGS: Record<string, string> = {
+  nest: 'fittingNest',
+  kotrost: 'fittingKotrost',
+  perches: 'fittingPerches',
+  feeder: 'fittingFeeder',
+  water_tank: 'fittingWaterTank',
+  nest_lever: 'fittingNestLever',
+  nest_slider: 'fittingNestSlider',
+}
 
 /** Faint enough to see the fittings through, solid enough to read as a wall. */
 const GHOST = 0.13
@@ -92,6 +103,39 @@ function Pickable({ leaf, onToggle, onPoint, children }: Picked & { children: Re
     >
       {children}
     </group>
+  )
+}
+
+/**
+ * The highlight: an outline, not a tint.
+ *
+ * It used to be an amber emissive at 0.22 on the part's own materials, and the
+ * Phase 01 audit caught what that does to galvanised steel - the predator
+ * skirt and the solar panel washed out to a pale beige that reads as the wrong
+ * material rather than as a highlight. Two of the five options are
+ * galvanised-or-dark parts, so the cue was weakest exactly where it was needed.
+ *
+ * A box around the part's bounds works on any colour, touches no material, and
+ * needs nothing to restore. depthTest is off on purpose: a highlight that
+ * hides behind the chassis is not pointing at anything.
+ */
+function Outline({ node }: { node: Object3D }) {
+  const { geometry, centre } = useMemo(() => {
+    const box = new Box3().setFromObject(node)
+    const size = box.getSize(new Vector3())
+    const pad = 0.05
+    const g = new EdgesGeometry(
+      new BoxGeometry(size.x + pad, size.y + pad, size.z + pad),
+    )
+    return { geometry: g, centre: box.getCenter(new Vector3()) }
+  }, [node])
+
+  useEffect(() => () => geometry.dispose(), [geometry])
+
+  return (
+    <lineSegments geometry={geometry} position={centre} renderOrder={3}>
+      <lineBasicMaterial color="#ffffff" transparent opacity={0.92} depthTest={false} />
+    </lineSegments>
   )
 }
 
@@ -206,31 +250,64 @@ export function Coop({
     [parts, kit],
   )
 
+  // Where the hotspots and the fitting labels go. Measured in kit space and
+  // published for SceneOverlay to project; the lift is added there, the same
+  // way the group applies it here. Recomputed only when the configuration
+  // changes what is on the coop - not per frame.
+  useEffect(() => {
+    const out: Anchor[] = []
+    for (const name of parts) {
+      const node = kit.nodes.get(name)
+      if (!node) continue
+      const opening = hinges.byLeaf.get(name)
+      const fitting = FITTINGS[name]
+      if (!opening && !fitting) continue
+
+      // Measured from the GEOMETRY, not from matrixWorld.
+      //
+      // Two reasons, and both bit. A leaf lives inside a group at its hinge
+      // with its own position at -pivot, so its world matrix is only right
+      // once R3F has walked the tree - and this effect runs before that, so
+      // setFromObject returned a box in the wrong place and every marker was
+      // promptly hidden as "behind something". And once the leaf swings, that
+      // box moves with it, while the hotspot should stay on the opening.
+      //
+      // Every part is modelled in world coordinates and exported with no node
+      // transform, so the vertices ARE kit space. That is what we want.
+      const box = new Box3()
+      node.traverse((o) => {
+        if (!(o instanceof Mesh)) return
+        o.geometry.computeBoundingBox()
+        if (o.geometry.boundingBox) box.union(o.geometry.boundingBox)
+      })
+      if (box.isEmpty()) continue
+      const at = box.getCenter(new Vector3())
+      out.push(
+        opening
+          ? { id: name, kind: 'hotspot', label: opening.label, at }
+          : { id: name, kind: 'label', label: fitting, at: at.setY(at.y + 0.12) },
+      )
+    }
+    anchorStore.publish(out)
+  }, [parts, kit, hinges])
+
+  useEffect(() => {
+    anchorStore.lift = lift
+  }, [lift])
+
+  const root = useRef<Group>(null)
+  useEffect(() => {
+    anchorStore.root = root.current
+    return () => {
+      anchorStore.root = null
+    }
+  })
+
   // The pointer leaving the canvas fires no onPointerOut, so without this
   // the cursor would stay a hand over the whole page once it had been one.
   useEffect(() => () => {
     document.body.style.cursor = ''
   }, [])
-
-  // Emissive rather than a colour swap: it reads on the dark green and the
-  // galvanising alike, and it restores exactly, with no copy of the original
-  // colour to keep in step.
-  useEffect(() => {
-    const lit = new Set(highlight)
-    for (const [name, node] of kit.nodes) {
-      const on = lit.has(name)
-      node.traverse((o) => {
-        if (!(o instanceof Mesh)) return
-        const mats = Array.isArray(o.material) ? o.material : [o.material]
-        for (const m of mats) {
-          if (m instanceof MeshStandardMaterial) {
-            m.emissive.copy(on ? HIGHLIGHT : OFF)
-            m.emissiveIntensity = on ? 0.22 : 0
-          }
-        }
-      })
-    }
-  }, [highlight, kit])
 
   // Ghosting, for the interior view. Four properties have to move together:
   // opacity alone leaves the walls writing depth, so the fittings behind
@@ -278,6 +355,14 @@ export function Coop({
     }
   }
 
+  const lit = useMemo(
+    () =>
+      highlight
+        .map((name) => kit.nodes.get(name))
+        .filter((n): n is Object3D => n !== undefined),
+    [highlight, kit],
+  )
+
   const shown = useMemo(() => new Set(parts), [parts])
   const swung = useMemo(() => new Set(open), [open])
   const ghosted = useMemo(() => new Set(ghost), [ghost])
@@ -291,7 +376,7 @@ export function Coop({
     // Named, because the camera rig measures this group's bounds to frame
     // the coop: what is on the screen depends on the configuration, and the
     // deployed drawbar makes the object 1.42 m longer on one side.
-    <group name="coop" position={[0, lift, 0]}>
+    <group ref={root} name="coop" position={[0, lift, 0]}>
       {visible.map((node) => {
         const opening = hinges.byLeaf.get(node.name)
         if (opening) {
@@ -325,6 +410,10 @@ export function Coop({
           </Pickable>
         )
       })}
+
+      {lit.map((node) => (
+        <Outline key={`outline:${node.name}`} node={node} />
+      ))}
     </group>
   )
 }

@@ -1,6 +1,6 @@
 {
   "tag": "after",
-  "at": "2026-12-12T18:17:43.133Z",
+  "at": "2026-12-12T18:41:49.814Z",
   "results": [
     {
       "label": "desktop 1440x900",
@@ -8,14 +8,14 @@
         "width": 1440,
         "height": 900
       },
-      "msToPanel": 273,
-      "msToKit": 210,
-      "iso": 200,
+      "msToPanel": 327,
+      "msToKit": 265,
+      "iso": 200.2,
       "drawCallsPerFrame": 247,
-      "isoThrottled6x": 177.8,
-      "inside": 200.2,
+      "isoThrottled6x": 176.9,
+      "inside": 200,
       "insideDrawCalls": 216,
-      "insideThrottled6x": 83.7,
+      "insideThrottled6x": 84,
       "everythingOpen": 200.3
     },
     {
@@ -24,14 +24,14 @@
         "width": 390,
         "height": 844
       },
-      "msToPanel": 253,
-      "msToKit": 191,
-      "iso": 200.3,
+      "msToPanel": 271,
+      "msToKit": 207,
+      "iso": 200.2,
       "drawCallsPerFrame": 247,
-      "isoThrottled6x": 182.8,
-      "inside": 200.1,
+      "isoThrottled6x": 185.2,
+      "inside": 200,
       "insideDrawCalls": 216,
-      "insideThrottled6x": 86.7,
+      "insideThrottled6x": 91.9,
       "everythingOpen": 200.2
     }
   ]

@@ -142,16 +142,19 @@ IDs whatever slot it lands in (see `DECISIONS.md` D-014). Requirements come from
 
 Report: `enhancement-notes/block-b-lighting.md`.
 
-## BLOCK C — the product explains itself
+## BLOCK C — the product explains itself  *(delivered 2026-12-13, approved start)*
 
-| ID | Requirement | Enhancement | Status |
-| --- | --- | --- | --- |
-| BC-R01 | Show what an option changed | E-05 | `[ ]` |
-| BC-R02 | Name the interior fittings | E-07 | `[ ]` |
-| BC-R03 | Eased camera moves, reduced-motion honoured | E-10 | `[ ]` |
-| BC-R04 | Component hotspots on the four openings, from the manifest | E-19 | `[ ]` |
-| BC-R05 | Highlight reworked: outline, not emissive wash | E-01/UX-05 | `[ ]` |
-| BC-R06 | Presentation mode — a way of looking, never a configuration | E-20 | `[ ]` |
+| ID | Requirement | Enhancement | Status | Evidence |
+| --- | --- | --- | --- | --- |
+| BC-R01 | Show what an option changed | E-05 | `[x]` | Named in a line, and the camera turns to the wall it is on **only if** that wall faces away. `qa/blockc/c3-change-note.png`, `c4-camera-turned.png` |
+| BC-R02 | Name the interior fittings | E-07 | `[x]` | Six labels, both languages. `qa/blockc/c5-interior-labels.png` |
+| BC-R03 | Eased camera moves, reduced-motion honoured | E-10 | `[x]` | 600 ms `easeInOutCubic`; first framing cuts; a drag cancels; `prefers-reduced-motion` cuts |
+| BC-R04 | Component hotspots on the four openings, from the manifest | E-19 | `[x]` | Real buttons in a projected DOM overlay, with occlusion. `qa/blockc/c1-hotspots.png` |
+| BC-R05 | Highlight reworked: outline, not emissive wash | E-01/UX-05 | `[x]` | White bounds outline, `depthTest` off. `qa/blockc/c2-outline-highlight.png` |
+| BC-R06 | Presentation mode — a way of looking, never a configuration | E-20 | `[x]` | `qa/blockc/c6-presentation.png`; `presenting` lives beside `view`, never in `Config` |
+| BC-R07 | No performance regression | — | `[x]` | First cut halved the frame rate and was fixed: 176.9 / 84.0 fps at 6× throttle, draw calls flat at 247 |
+
+Report: `enhancement-notes/block-c-explains-itself.md`.
 
 ## BLOCK D — the commercial surface
 
