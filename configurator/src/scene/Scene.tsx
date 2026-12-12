@@ -118,6 +118,8 @@ interface RigProps {
   signature: string
   focus: Focus | null
   presenting: boolean
+  /** Bumped by "reset view": re-frame where we stand. */
+  reframe: number
   controls: React.RefObject<OrbitControlsImpl | null>
 }
 
@@ -129,7 +131,7 @@ interface RigProps {
  * know that the drawbar is folded out or that a phone has covered the bottom
  * half of the canvas.
  */
-function CameraRig({ view, signature, focus, presenting, controls }: RigProps) {
+function CameraRig({ view, signature, focus, presenting, reframe, controls }: RigProps) {
   const { camera, scene, size } = useThree()
   const panel = useInsets()
   // In presentation mode the interface has stepped back, so the coop gets the
@@ -156,6 +158,7 @@ function CameraRig({ view, signature, focus, presenting, controls }: RigProps) {
     view,
     signature,
     presenting,
+    reframe,
     size.width,
     size.height,
     insets.top,
@@ -288,8 +291,18 @@ function CameraRig({ view, signature, focus, presenting, controls }: RigProps) {
         depth + Math.abs(corner.dot(up)) / tanV,
       )
     }
-    const dist = MathUtils.clamp(need, 2.4, 16)
+    const dist = MathUtils.clamp(need, 2.4, 18)
     const eye = target.clone().addScaledVector(dir, dist)
+
+    // Zoom limits that follow the object rather than two fixed numbers. A
+    // coop on skids and a coop with the drawbar folded out are framed from
+    // very different distances, and a constant 2.4 m floor means one of them
+    // can be zoomed into its own wall while the other barely moves.
+    const c0 = controls.current
+    if (c0) {
+      c0.minDistance = Math.max(1.1, dist * 0.34)
+      c0.maxDistance = Math.min(40, dist * 2.4)
+    }
 
     // Slide the whole frame so the coop sits in the middle of the free area
     // rather than the middle of the canvas. One world unit is this many
@@ -338,6 +351,36 @@ function CameraRig({ view, signature, focus, presenting, controls }: RigProps) {
  * Still not drei's <Environment preset>: both textures are drawn on a canvas
  * in environment.ts, so they ship inside the bundle and work offline.
  */
+/**
+ * Draw at a lower pixel ratio while the customer is dragging.
+ *
+ * A still product shot wants every pixel; a coop being spun does not, and
+ * nobody has ever noticed the difference mid-drag. This keeps the heaviest
+ * frames - the ones during interaction - cheap on a laptop, without touching
+ * the quality of the frame anybody actually looks at.
+ */
+function AdaptiveQuality({
+  controls,
+}: {
+  controls: React.RefObject<OrbitControlsImpl | null>
+}) {
+  const setDpr = useThree((s) => s.setDpr)
+  useEffect(() => {
+    const c = controls.current
+    if (!c) return
+    const full = Math.min(2, typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1)
+    const down = () => setDpr(Math.min(1, full))
+    const up = () => setDpr(full)
+    c.addEventListener('start', down)
+    c.addEventListener('end', up)
+    return () => {
+      c.removeEventListener('start', down)
+      c.removeEventListener('end', up)
+    }
+  }, [controls, setDpr])
+  return null
+}
+
 /** Hand the camera and the canvas to the DOM overlay. See scene/anchors.ts. */
 function PublishCamera() {
   const { camera, gl } = useThree()
@@ -419,9 +462,10 @@ type Props = CoopProps & {
   view: ViewPreset
   focus: Focus | null
   presenting: boolean
+  reframe: number
 }
 
-export function Scene({ view, focus, presenting, ...coop }: Props) {
+export function Scene({ view, focus, presenting, reframe, ...coop }: Props) {
   const controls = useRef<OrbitControlsImpl | null>(null)
   // What is on the coop, and how high it stands. Both change the bounds the
   // camera has to frame.
@@ -456,7 +500,13 @@ export function Scene({ view, focus, presenting, ...coop }: Props) {
         intensity={2.6}
         color="#fff4e2"
         castShadow
-        shadow-mapSize={[2048, 2048]}
+        // 1024 on a phone: the shadow is a quarter of the pixels and nobody
+        // is inspecting its edge on a 390 px screen.
+        shadow-mapSize={
+          typeof window !== 'undefined' && window.innerWidth < 768
+            ? [1024, 1024]
+            : [2048, 2048]
+        }
         shadow-camera-left={-6}
         shadow-camera-right={6}
         shadow-camera-top={6}
@@ -488,8 +538,10 @@ export function Scene({ view, focus, presenting, ...coop }: Props) {
         signature={signature}
         focus={focus}
         presenting={presenting}
+        reframe={reframe}
         controls={controls}
       />
+      <AdaptiveQuality controls={controls} />
       <OrbitControls
         ref={controls}
         enablePan={false}
@@ -498,8 +550,10 @@ export function Scene({ view, focus, presenting, ...coop }: Props) {
         // nothing that was ordered and never reaches the share link.
         autoRotate={presenting}
         autoRotateSpeed={0.45}
+        // Starting values only; CameraRig narrows them to the object once it
+        // knows how big it is.
         minDistance={2.4}
-        maxDistance={16}
+        maxDistance={18}
         // Stop short of the horizon: below it you see the underside of the
         // ground plane, which looks like the model has fallen through.
         maxPolarAngle={Math.PI / 2 - 0.04}

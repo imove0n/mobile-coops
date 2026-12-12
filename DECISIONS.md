@@ -265,3 +265,43 @@ inside.
 and not by looking at the screen, where everything seemed fine. The answer only
 changes when the camera does, so the test now watches the camera, and the
 canvas is measured on resize.
+
+### D-029 — Bevel every arris, one segment, clamped
+**2026-12-13 · approved separately after Phase 03**
+A single bevel step in `join_part`: 1.5 mm, one segment, 35° angle limit,
+clamp-overlap on, with smaller overrides on fine parts.
+**Why:** the close-up renders showed every edge mathematically sharp, and that
+is the strongest "this is CG" tell on the whole model - stronger than the
+placeholder door handle or the flat surfaces. One segment because a 1.5 mm
+chamfer reads as a radius at product distance and costs a third of the
+geometry. Clamping matters more than the width: the skirt is 8 mm sheet and the
+ribs are 5 mm deep, and an unclamped bevel cuts straight through them.
+**Cost:** 7,848 → 23,010 faces, kit 127,676 → 274,620 B, audit unchanged at
+456 pairs and 0 unexpected intersections - as it must be, since a bevel only
+ever removes material at a corner.
+
+### D-030 — The window mesh and the droppings grid are not beveled
+**2026-12-13**
+Both set to 0 in `BEVEL_OVERRIDE`.
+**Why:** they are lattices - 4 mm wire and 16 mm slats - and between them they
+cost 4,100 faces, a sixth of the entire model, for a chamfer that cannot be
+resolved at any distance this coop is ever seen from. The decision is a cost
+argument, not a visual one, and it is recorded so nobody "fixes" it later.
+
+### D-031 — Phase 04 was audited, not re-done
+**2026-12-13 · Phase 04**
+Most of the Phase 04 brief - studio environment, key/fill, reflections, contact
+shadows, exposure, tone mapping, material response, framing, transitions,
+component focus - was already delivered in Blocks B and C. The phase recorded
+that line by line and closed only the real gaps: reset view, fullscreen,
+adaptive quality, object-relative zoom limits, phone shadow budget.
+**Why:** rebuilding working, evidenced work to make a phase look busy would
+have burned the owner's money and risked a regression in the one part of the
+app that had just been measured.
+
+### D-032 — Pixel ratio drops while dragging
+**2026-12-13 · Phase 04**
+DPR falls to 1 on OrbitControls `start` and returns on `end`.
+**Why:** the most expensive frames are the ones during interaction, and nobody
+inspects a product mid-spin. The still frame - the one anybody actually looks
+at - is rendered at full ratio.

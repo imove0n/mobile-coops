@@ -449,6 +449,70 @@ def cut(obj, cutter):
     bpy.data.objects.remove(cutter, do_unlink=True)
 
 
+# ------------------------------------------------------------- the arris --
+# Real folded sheet steel does not have a mathematically sharp edge. Every
+# arris carries a small radius, and that radius catches a thin highlight line
+# down its whole length. It is the first thing the eye reads as metal, and its
+# absence is the single strongest "this is CG" tell in the close-up renders -
+# stronger than the placeholder door handle or the untextured surfaces.
+#
+# ONE segment, not two or three. A 1.5 mm chamfer seen at product distance
+# reads the same as a rounded edge and costs a third of the geometry; this
+# model has to stay inside a 400 KB kit budget.
+#
+# Clamping matters more than the width. The skirt is 8 mm sheet, the window
+# guard is 4 mm wire and the panel ribs are 5 mm deep: an unclamped 1.5 mm
+# bevel eats straight through them. use_clamp_overlap caps the width at what
+# the geometry can take, and the overrides below start smaller still.
+#
+# An angle limit of 35 degrees means only real corners are touched. The
+# revolved parts - tyres, hopper, downpipe - are smooth-shaded with facet
+# angles well under that, so their barrels are left alone and only their
+# cut ends get an edge.
+BEVEL_W = 0.0015
+BEVEL_SEGMENTS = 1
+BEVEL_ANGLE = math.radians(35)
+
+# Parts whose geometry is finer than the default width can survive.
+BEVEL_OVERRIDE = {
+    # Zero means skip, and these two are skipped on a cost argument rather
+    # than a visual one. The window guard is a lattice of 4 mm wire and the
+    # droppings grid a lattice of 16 mm slats: between them they were buying
+    # 4,100 faces - a sixth of the whole model - for a chamfer nobody can
+    # resolve at any distance the coop is ever seen from.
+    'windows': 0.0,             # 4 mm welded mesh
+    'kotrost': 0.0,             # 16 mm slats
+    'skirt': 0.0008,            # 8 mm galvanised sheet
+    'light': 0.0008,            # moulded lamp, already small
+    'power': 0.0008,            # enclosure, RCD, MCB
+    'nest': 0.0010,             # trays and the slitted curtain
+    'feeder': 0.0010,
+    'nest_slider': 0.0010,
+    'nest_lever': 0.0010,
+}
+
+
+def bevel_part(o, width=None, segments=BEVEL_SEGMENTS):
+    """Put a radius on the corners, then bake it in.
+
+    Applied rather than left as a modifier: the exporter writes evaluated
+    meshes, but the audit reads o.data directly, and a bevel the collision
+    test cannot see is a bevel that is not really there.
+    """
+    w = BEVEL_W if width is None else width
+    if w <= 0:
+        return o
+    m = o.modifiers.new('arris', 'BEVEL')
+    m.width = w
+    m.segments = segments
+    m.limit_method = 'ANGLE'
+    m.angle_limit = BEVEL_ANGLE
+    m.use_clamp_overlap = True
+    bpy.context.view_layer.objects.active = o
+    bpy.ops.object.modifier_apply(modifier=m.name)
+    return o
+
+
 def join_part(name, objs):
     """One object per part, which is one glTF node the app can toggle."""
     objs = [o for o in objs if o is not None]
@@ -465,6 +529,7 @@ def join_part(name, objs):
     for c in list(o.users_collection):
         c.objects.unlink(o)
     col.objects.link(o)
+    bevel_part(o, BEVEL_OVERRIDE.get(name))
     return o
 
 

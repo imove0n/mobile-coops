@@ -80,6 +80,9 @@ const STRINGS = {
   packChanged: { de: 'Paket: {name}', en: 'Pack: {name}' },
   runningChanged: { de: 'Fahrwerk: {name}', en: 'Running gear: {name}' },
 
+  viewReset: { de: 'Ansicht zurücksetzen', en: 'Reset view' },
+  fullscreen: { de: 'Vollbild', en: 'Fullscreen' },
+  fullscreenExit: { de: 'Vollbild beenden', en: 'Leave fullscreen' },
   presentation: { de: 'Präsentation', en: 'Presentation' },
   presentationExit: { de: 'Präsentation beenden', en: 'Exit presentation' },
   hotspotOpen: { de: '{name} öffnen', en: 'Open {name}' },

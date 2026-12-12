@@ -106,7 +106,35 @@ Scope as set by the owner. Materials only; no geometry touched.
 | P03-R16 | Verify no geometry regression | `[x]` | Audit identical to baseline; manifest unchanged; 48 tests pass |
 | P03-R17 | Save evidence in `qa/materials/` | `[x]` | 18 renders, 4 browser shots, this report |
 | P03-R18 | Update persistent project files | `[x]` | this file, `CURRENT_STATE.md`, `DECISIONS.md` |
-| P03-R19 | Show actual visual comparisons and wait for approval | `[~]` | hand-off at the end of Phase 03 |
+| P03-R19 | Show actual visual comparisons and wait for approval | `[x]` | approved by the owner |
+| P03-R20 | **Bevel every arris** — approved separately after Phase 03 closed | `[x]` | 1.5 mm / 1 segment / 35° in `join_part`; mesh and grid skipped on a cost argument; 7,848 → 23,010 faces; kit 127,676 → 274,620 B; audit **456 pairs, 0 unexpected**; `qa/showcase/sharp/` vs `qa/showcase/beveled/` |
+
+---
+
+## PHASE 04 — Premium web 3D rendering
+
+Most of this brief was already delivered in Blocks B and C; this phase audited
+it honestly and closed the genuine gaps. Report:
+`enhancement-notes/phase-04-viewer.md`.
+
+| ID | Requirement | Status | Evidence |
+| --- | --- | --- | --- |
+| P04-R01 | Confirm Phase 03 approved; preserve the R3F/three architecture | `[x]` | No dependency added, no viewer rewrite; `scene/` only |
+| P04-R02 | Studio environment, key/fill, reflections, contact shadows, exposure, tone mapping, material response | `[x]` | **Already delivered, Block B** — §1 of the report maps each line to what exists |
+| P04-R03 | Licensed or original environment assets | `[x]` | Generated in code (`scene/environment.ts`); nothing fetched, nothing licensed-in |
+| P04-R04 | No gaming lighting, darkness or bloom | `[x]` | No post-processing chain at all |
+| P04-R05 | Framing, orbit, predefined views incl. Innen, smooth transitions, component focus | `[x]` | **Already delivered, Blocks B and C** |
+| P04-R06 | Zoom behaviour and camera limits | `[x]` | Limits derived from the fitted distance (0.34×–2.4×) instead of two constants |
+| P04-R07 | Reset view | `[x]` | `reset-view` control; distinct from the header's configuration Reset. `qa/viewer/v12`–`v14` |
+| P04-R08 | Fullscreen where practical | `[x]` | `fullscreen` control, hidden where the browser has no Fullscreen API |
+| P04-R09 | Accessible labels, German and English | `[x]` | `title` + `aria-label` from i18n on every viewer control; `qa/viewer/v16` |
+| P04-R10 | Framing accommodates every configuration; nothing clipped | `[x]` | `qa/viewer/v01`–`v08`, including the deployed drawbar and skids |
+| P04-R11 | Live geometry updates; no scene reload; animations and logic preserved | `[x]` | `qa/viewer/v09`–`v11`: everything open, open inside, shut again |
+| P04-R12 | Adaptive quality; avoid large textures | `[x]` | DPR drops to 1 while dragging; phone shadow map 1024; **no textures at all** |
+| P04-R13 | Measure the performance impact | `[x]` | 184.4 / 86.5 fps at 6× throttle, draw calls flat at 247 — *better* than Block C despite 3× the geometry |
+| P04-R14 | Run the existing tests | `[x]` | **48 passed**; 192 configurations; collision audit clean |
+| P04-R15 | Evidence in `qa/viewer/` | `[x]` | 16 states, **0 console errors, 0 404s** |
+| P04-R16 | Update persistent files; wait for approval | `[~]` | this hand-off |
 
 ---
 

@@ -1,15 +1,15 @@
 # CURRENT STATE
 
-**Updated:** 2026-12-13 (end of Block C)
+**Updated:** 2026-12-13 (end of Phase 04)
 
 | | |
 | --- | --- |
 | Baseline commit | `47c374b40ab35d89c39f53452febaceed8839f86` (on `main`) |
 | Working branch | `enhancement/premium-3d-experience` |
 | `main` | untouched, not pushed to |
-| Current phase | **Block C — the product explains itself** (hotspots, labels, motion, presentation) |
+| Current phase | **Phase 04 — premium web 3D rendering** (plus the approved bevels) |
 | Phase status | Work complete; awaiting owner approval |
-| Approval status | Phases 00–03, Block B and Block C approved and delivered. **No further block approved.** |
+| Approval status | Phases 00–04, Blocks B and C, and the bevels: approved and delivered. **No further block approved.** |
 | First change to the geometry pipeline | Phase 03, materials only |
 | First change to the application | Block B, renderer only: `scene/` |
 
@@ -125,6 +125,25 @@
   stayed flat at 247 throughout.
 - Report: `enhancement-notes/block-c-explains-itself.md`.
 
+## Completed in Phase 04
+
+- The Phase 04 brief audited against what already existed: lighting,
+  environment, tone mapping, material response, framing, transitions and
+  component focus were delivered in Blocks B and C, and are mapped line by line
+  in the report rather than rebuilt.
+- Gaps closed: **reset view**, **fullscreen** (hidden where unsupported),
+  **adaptive pixel ratio** while dragging, **zoom limits derived from the
+  object**, and a 1024 shadow map on phones.
+- **Bevels on every arris**, approved separately: 7,848 → 23,010 faces,
+  kit 127,676 → 274,620 B, collision audit unchanged at 456 pairs and 0
+  unexpected intersections.
+- 16 validation states in `qa/viewer/`: three packs, both running gears, fully
+  equipped, all five views, animations open and shut again, orbit/zoom/reset,
+  presentation, German. **0 console errors, 0 404s.**
+- Performance *improved* despite 3× the geometry: 184.4 / 86.5 fps at 6×
+  throttle, draw calls flat at 247.
+- Report: `enhancement-notes/phase-04-viewer.md`.
+
 ## Not done, by design
 
 - No geometry change in any phase: not a dimension, origin, hinge, placement or
@@ -144,8 +163,12 @@ None blocking Phase 01. Three things to settle before later work:
 2. **Commercial input (B-07)** — prices, the hen-capacity conflict and the price
    conflict are owed by BioGreen. E-12 can *show* the conflict; nothing here can
    settle it.
-3. **Payload budget** — proposed in `3D_ENHANCEMENT_PLAN.md` §12: kit plus all
-   textures under 400 KB. Needs the owner's agreement before Block B.
+3. **Payload budget — now a live conflict.** The plan allows 400 KB for kit
+   plus textures. The bevels alone take the kit to **274,620 B**, leaving
+   ~125 KB against the ~140 KB the M-02 texture work needs. They do not both
+   fit: raise the budget to ~450 KB, drop Draco normals from 10 to 8 bits, or
+   choose one. Recommendation: keep the bevels, because they change every
+   silhouette edge rather than the middle of flat surfaces.
 6. **M-02, per-surface variation** — spangle, ply grain and the PV cell grid need
    UV layers and image textures, which is a mesh change. Documented, not applied;
    needs approval. Recommended after Block B, when the lighting is settled.
@@ -156,7 +179,9 @@ None blocking Phase 01. Three things to settle before later work:
 
 ## Next action
 
-Owner reviews `enhancement-notes/block-c-explains-itself.md` and `qa/blockc/`.
+Owner reviews `enhancement-notes/phase-04-viewer.md`, `qa/viewer/` and the
+`qa/showcase/sharp/` vs `qa/showcase/beveled/` pairs, and settles the payload
+budget above.
 The remaining blocks are **A** (five small defects, including the loading
 state), **D** (the commercial surface and the enquiry route), **E** (the skirt
 geometry fix, then the ground), **F** (payload and accessibility) and **G**

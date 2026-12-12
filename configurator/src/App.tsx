@@ -123,6 +123,7 @@ export default function App() {
   const setPointing = useConfigStore((s) => s.setPointing)
   const manifest = useManifest()
   const presenting = useConfigStore((s) => s.presenting)
+  const reframe = useConfigStore((s) => s.reframe)
   const setPresenting = useConfigStore((s) => s.setPresenting)
   const [summaryOpen, setSummaryOpen] = useState(false)
   const { focus, message } = useChangeFeedback(config)
@@ -188,6 +189,7 @@ export default function App() {
         onPoint={setPointing}
         focus={focus}
         presenting={presenting}
+        reframe={reframe}
       />
 
       <SceneOverlay

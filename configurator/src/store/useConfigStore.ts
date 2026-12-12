@@ -36,6 +36,13 @@ interface State {
    * link, so sending a colleague a quote would also send them a slideshow.
    */
   presenting: boolean
+  /**
+   * Bumped to re-frame the camera where it stands.
+   *
+   * A counter rather than a boolean: "reset the view" has to work the second
+   * time somebody presses it, and a flag that is already true says nothing.
+   */
+  reframe: number
 
   setPack: (pack: PackId) => void
   setRunning: (running: RunningId) => void
@@ -47,6 +54,7 @@ interface State {
   setOpen: (leaves: readonly string[]) => void
   setPointing: (part: string | null) => void
   setPresenting: (presenting: boolean) => void
+  resetView: () => void
   reset: () => void
 }
 
@@ -57,6 +65,7 @@ export const useConfigStore = create<State>((set) => ({
   open: [],
   pointing: null,
   presenting: false,
+  reframe: 0,
 
   setPack: (pack) =>
     set((s) => {
@@ -102,8 +111,15 @@ export const useConfigStore = create<State>((set) => ({
   setOpen: (leaves) => set({ open: [...leaves] }),
   setPointing: (pointing) => set({ pointing }),
   setPresenting: (presenting) => set({ presenting }),
+  resetView: () => set((s) => ({ reframe: s.reframe + 1 })),
 
   // Leaves swing shut too: a Reset that left the door hanging open would
   // not look like a reset.
-  reset: () => set({ config: DEFAULT_CONFIG, open: [], presenting: false }),
+  reset: () =>
+    set((s) => ({
+      config: DEFAULT_CONFIG,
+      open: [],
+      presenting: false,
+      reframe: s.reframe + 1,
+    })),
 }))
