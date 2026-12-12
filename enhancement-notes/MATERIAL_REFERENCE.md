@@ -60,3 +60,28 @@ That is the lowest-risk route to a material upgrade: no Blender rebuild, no new
 kit bytes, no re-run of the collision audit, no manifest change. A Blender-side
 change is only needed where **geometry** is missing (PV cell grid, tyre
 lettering, roof fixings).
+
+
+---
+
+# Addendum — photorealism Phase 00 (2026-12-13)
+
+Re-read against the **live** build rather than the Blender renders, and against
+the manufacturer's photographs. Three things changed in this document's
+conclusions:
+
+1. **The albedos are still right, and the scene is still wrong — more so than
+   Phase 02 realised.** Hühnerbaron photograph the coop studio-lit on white.
+   Our daylight-on-grass scene drives the same verified green to near-black on
+   shaded walls. The fix is a lighting preset, not paint.
+2. **The interior lamp exists in the references.** `21-q40--wasser.jpg` shows
+   an IP65 fluorescent batten on the ceiling. Phase 07 recorded it as
+   unmodelled and refused to invent one; the photograph now supports modelling
+   it (PR-022).
+3. **The water tank is contested between two manufacturer sources** — blue box
+   on the platform in the CAD cutaway, white wall-mounted tank in the
+   photograph. The model follows the CAD and will not move without BioGreen
+   (PR-024).
+
+Per-surface proposals are in `COMPONENT_REFERENCE_MATRIX.md`; this file stays
+the record of what each material **is**.

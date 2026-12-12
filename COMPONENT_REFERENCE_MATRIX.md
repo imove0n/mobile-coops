@@ -1,0 +1,98 @@
+# COMPONENT REFERENCE MATRIX — Q0040 photorealism
+
+**Phase 00 · 2026-12-13.** Every row was written after looking at **two things
+side by side**: a screenshot of the live configurator
+(`qa/photorealism/baseline/`) and the manufacturer's own photograph in
+`reference/images/` (local, gitignored, never redistributed).
+
+**Change categories**
+**A** material / lighting only — renderer or `materials.py`, no mesh touched.
+**B** texture or normal map — needs a UV layer, which is mesh data: **approval**.
+**C** non-functional visual geometry — added detail, no dimension changes.
+**D** functional geometry correction — dimensions, positions, hinges: **approval**.
+
+**Confidence** — how certain the reference reading is: high / medium / low.
+
+---
+
+## Exterior shell
+
+| ID | Component | Product reference | Model today | Verified material | Missing detail | Proposal | Cat | Risk | Conf |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| PR-001 | `shell` panel faces | `26-…-hauptbild.jpg`, `35-…-versetzbar.jpg` | Flat colour, uniform roughness; reads as matte plastic | Powder-coated steel sandwich panel, dark olive | Micro-variation, fine orange-peel, slight sheen change across a face | Tileable roughness + normal map | **B** | Needs UVs on `shell` → mesh data | high |
+| PR-002 | Panel green, as rendered | Product photos are studio-lit on white; ours is overcast on grass | Reads near-black on shaded walls | `#444942` lit, `#2B2D2A` shaded (sampled) | — | **Do not change the albedo.** Add a product-photography lighting preset | **A** | None | high |
+| PR-003 | Panel fixings | `26-…-hauptbild.jpg` — screw heads along panel edges and corner posts | Absent | Zinc-plated self-drilling screws | The screws themselves | Small instanced screw heads along trim lines | **C** | Poly count | medium |
+| PR-004 | Door surround corners | `26-…-hauptbild.jpg` — top corners cut at 45° | Square | Galvanised folded section | The chamfer | Chamfer the surround; already noted in the research as "not modelled" | **C** | Geometry near the door opening | high |
+| PR-005 | `roof` | `35-…-versetzbar.jpg` | Flat near-black slab; no detail from any angle | Coated steel, same family as walls | Fascia reveal, fixing line, slight sheen | Lighten value in-scene, add fascia edge + fixings | **A**+**C** | Low | high |
+| PR-006 | Gutter + downpipe | `35-…-versetzbar.jpg` | Simple swept tube, correct position | Coated steel | Rolled lip, brackets, joint at the shoe | Add lip and two brackets | **C** | Low | medium |
+
+## Galvanised steel
+
+| ID | Component | Product reference | Model today | Verified material | Missing detail | Proposal | Cat | Risk | Conf |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| PR-007 | All `galvanised*` | `12-Q-Raubtierschutz-Boden.jpg` — clear spangle | Four grades, correct response, **no spangle** | Hot-dip zinc, `#B4BFC3` | The crystalline mottle | Tileable spangle map (roughness + subtle normal) | **B** | Needs UVs | high |
+| PR-008 | Zinc tone | same | Linear 0.455/0.500/0.535 | Sampled `#B4BFC3` | — | Verify in-scene against the photo; adjust only if it reads wrong | **A** | None | high |
+| PR-009 | Predator skirt wing nuts | `12-Q-Raubtierschutz-Boden.jpg` | Black cubes | Black moulded plastic wing nuts | The wing shape | Model a wing nut, instance it | **C** | None | high |
+
+## Openings and furniture
+
+| ID | Component | Product reference | Model today | Verified material | Missing detail | Proposal | Cat | Risk | Conf |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| PR-010 | Door furniture | `17-Q40-grosse-Tuer.jpg` | One extruded green bar | Green moulded lever pair, **brass lock case**, key barrel | Lever shape, lock case, escutcheon, keyhole | Model the lever + lock case | **C** | None — fittings only | high |
+| PR-011 | Door hinges | `26-…-hauptbild.jpg` | Plain blocks | Galvanised butt hinges, three per leaf | Knuckle, pin, leaf plates | Model one hinge, instance ×3 | **C** | Must not move the hinge AXIS (manifest) | high |
+| PR-012 | `egg_hatch` | `07-Q40-Eierklappe.jpg` | Flat frame + thin lip | Galvanised folded channel with a **rolled edge**, screws | Depth, rolled edge, chain anchor plates | Deepen the section, add the rolled edge | **C** | Sweep path is audited — re-run | high |
+| PR-013 | Nest matting | `07-Q40-Eierklappe.jpg` | Flat dark grey | **Dark artificial grass**, visible pile | The pile | Normal map, or a low instanced tuft field | **B** | Needs UVs | high |
+| PR-014 | Window mesh | `35-…-versetzbar.jpg`, `15/16-Q-Fenster` | Square bars in a flat lattice | **Round welded wire** with weld nubs | Wire section, nubs | Replace bars with cylinders | **C** | Poly count — currently unbevelled on purpose | high |
+| PR-015 | Glazing | `35-…-versetzbar.jpg` | Opaque, very glossy | Clear glass behind the guard | Transmission | Real transparency — unblocked since the ghosting fix | **A** | Interior ghosting interaction — tested | high |
+
+## Running gear
+
+| ID | Component | Product reference | Model today | Verified material | Missing detail | Proposal | Cat | Risk | Conf |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| PR-016 | Tyres | `13-Q40-Deichsel.jpg`, hero | Smooth torus + 14 flat lug slabs | Black rubber, block tread, lettered sidewall | Tread pattern, sidewall relief, bead | Model one tread block, instance round; sidewall normal map | **C** (+**B** for lettering) | Poly count | medium |
+| PR-017 | Rims | hero | Smeared cone with a slot | Painted/galvanised steel rim | Dish, bolt circle, valve stem | Model the dish and bolts | **C** | None | medium |
+| PR-018 | Chassis + drawbar | `09-Q100-Aufbau.jpg`, `13-Q40-Deichsel.jpg` | Clean box sections | Welded square hollow section, **gussets**, bolt heads | Gussets, welds, bolts | Add gussets and bolt heads | **C** | Audited pairs — re-run | high |
+| PR-019 | Towing eye | `13-Q40-Deichsel.jpg` | Simple ring | Forged eye on a plate | Plate, weld bead | Model the plate | **C** | None | medium |
+
+## Electrical
+
+| ID | Component | Product reference | Model today | Verified material | Missing detail | Proposal | Cat | Risk | Conf |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| PR-020 | `power` CEE inlet | `35-…-versetzbar.jpg` + close-up | Enclosure, RCD, MCB, blue CEE — already detailed | IP65 enclosure, **clear lid** | Lid transparency | Make the lid transmissive | **A** | None | high |
+| PR-021 | `light` exterior lamp | `26-…-hauptbild.jpg` | Oval + seam + PIR — good | Moulded polycarbonate | Slight diffusion | Minor material tune | **A** | None | high |
+| PR-022 | **Interior lamp** | **`21-q40--wasser.jpg` — an IP65 fluorescent batten on the ceiling** | **Absent.** Phase 07 recorded it as unmodelled | Sealed tube fitting | The whole fitting | Model a batten on the ceiling | **C** | None — interior only | **high** |
+
+## Interior equipment
+
+| ID | Component | Product reference | Model today | Verified material | Missing detail | Proposal | Cat | Risk | Conf |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| PR-023 | `kotrost` | `25-…CAD cutaway` (perforated mat) | Square lattice of bars | **Moulded plastic honeycomb mat** | The honeycomb | Remodel as a perforated mat | **C** | Clearances to perches — re-run audit | high |
+| PR-024 | `water_tank` | **CONFLICT.** CAD `25-…`: **blue box on the raised platform**. Photo `21-q40--wasser.jpg`: **white translucent tank strapped to a wall bracket near the ceiling** | Blue box on a floor stand — follows the CAD | HDPE | Shape, colour, **position** | **None without BioGreen.** Two manufacturer sources disagree | **D** | Changes interior layout and the audit | — |
+| PR-025 | Tank mounts | `21-q40--wasser.jpg` | None | Black webbing straps, blue buckles, white steel bracket, yellow valve, filter | All of it | Only if PR-024 resolves to the photo | **C** | depends on PR-024 | high |
+| PR-026 | `feeder` | `28-…-lieferumfang.jpg` | Plain cone + pan | CLUCK-O-MATIC 6: ribbed hopper, lid handle, six openings, level window | Openings, lid, ribs | Model the openings and lid | **C** | None | medium |
+| PR-027 | Floor ply | `17-Q40-grosse-Tuer.jpg` | Brown, semi-gloss (Phase 03) | Film-faced ply | Grain | Grain map | **B** | Needs UVs | medium |
+| PR-028 | `perches` | CAD `25-…` shows **five** round poles | Five dowels, flat sawn ends | Planed softwood | Grain, eased ends | Ease the ends; grain map | **C**+**B** | None | high |
+
+## Scene (not a component)
+
+| ID | Subject | Observation from the baseline shots | Proposal | Cat | Risk | Conf |
+| --- | --- | --- | --- | --- | --- | --- |
+| PR-029 | Lighting vs product photography | The manufacturer shoots on **white, studio-lit**; we light overcast daylight on grass, so the same green reads far darker | Add a **studio preset** beside the daylight one — brighter key, neutral backdrop, stronger fill | **A** | None | high |
+| PR-030 | Exposure / tone calibration | Shaded walls crush toward black; the roof is near-black from every angle | Calibrate exposure against `26-…-hauptbild.jpg` | **A** | None | high |
+| PR-031 | Contact shadow and AO | One soft contact shadow; no crevice darkening at panel joints or under trim | Add a cheap AO term | **A** | Frame rate | medium |
+| PR-032 | Close-up framing (tooling) | Hotspot selection frames the **whole coop**, so component "close-ups" in this baseline are wide shots with a wheel-zoom | Add a zoom-to-component for capture, or a dolly in the harness | **A** | None | high |
+
+---
+
+## Summary
+
+| Category | Count | Needs approval |
+| --- | --- | --- |
+| **A** material / lighting / renderer | 10 | no |
+| **B** texture or normal map | 5 | **yes — all need UV layers** |
+| **C** non-functional visual geometry | 16 | no, but each re-runs the audit |
+| **D** functional correction | 1 (PR-024, the water tank) | **yes — and BioGreen must settle the source conflict** |
+
+The single highest-value group is **A** — the product reads dark because the
+scene is a field at dusk and the manufacturer's photographs are a studio.
+Nothing in category A touches geometry, the manifest, or any protected contract.
