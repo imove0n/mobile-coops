@@ -82,82 +82,116 @@ listed here before has been renumbered; see `DECISIONS.md` D-007.)
 
 ---
 
-The implementation phases below come from `ENHANCEMENT_OPPORTUNITIES.md` §2, as revised by the Phase 02 blueprint.
-**All are proposed. None is approved.** Each enhancement ID (E-nn) is defined
-and scored there.
+## PHASE 03 — Blender asset visual enhancement
 
-## PHASE 03 — Block A: defects and quick wins *(proposed)*
+Scope as set by the owner. Materials only; no geometry touched.
+
+| ID | Requirement | Status | Evidence |
+| --- | --- | --- | --- |
+| P03-R01 | Read the persistent files; confirm Phase 02 approved | `[x]` | Phase 02 approved by the owner directing Phase 03 |
+| P03-R02 | Inspect the asset pipeline: parts, export, manifest, materials, mesh names, transforms, animation metadata, audit | `[x]` | `qa/materials/MATERIAL_ENHANCEMENT.md` §1; material-usage map showing one `zinc` serving 15 roles |
+| P03-R03 | Inspect the model in Blender | `[x]` | Driven headless — **Blender MCP is not connected to this session**, so `--background --factory-startup` was used, which is reproducible and leaves no editor state |
+| P03-R04 | Decide the enhancement route | `[x]` | §1 — Blender script for values, a separate material module for structure, renderer deferred, textures blocked by M-02 |
+| P03-R05 | Preserve the reproducible pipeline; no hand edits that vanish on rebuild | `[x]` | `materials.build()` ← `parts.M()` ← `build_all()` ← `export.build_and_export()` |
+| P03-R06 | Improve the listed components' materials from verified references | `[x]` | §2 — four galvanising grades, floor, perches, grid, lining, glazing, PV, tank, tyre, mouldings |
+| P03-R07 | No excessive weathering, dirt or unsupported decoration | `[x]` | §8 — none added; the references show a new product |
+| P03-R08 | Prefer material over mesh change; document and request approval for any geometry change | `[x]` | M-02 raised as a **proposal**, not applied |
+| P03-R09 | Preserve naming and manifest contracts | `[x]` | 31 part names identical; manifest diff is `kitBytes` only |
+| P03-R10 | Export optimised browser-compatible assets | `[x]` | GLB + Draco, 127,676 B, no textures, loads with 0 console errors |
+| P03-R11 | Keep originals recoverable; save editable sources | `[x]` | Git history holds the prior kit and `.blend`; `.blend` re-saved, 32 objects verified identical |
+| P03-R12 | Record asset sizes before and after | `[x]` | §4 — 125,640 → 127,676 B (+1.6%) |
+| P03-R13 | Render the nine required views, before and after | `[x]` | `qa/materials/1…9-*-before.png` and `-after.png` |
+| P03-R14 | Compare against baseline and the product references | `[x]` | §5 with measured deltas; §6 for the browser |
+| P03-R15 | Re-run the geometry collision audit | `[x]` | 192 configs, 456 pairs, 6 leaves, **0 unexpected intersections** |
+| P03-R16 | Verify no geometry regression | `[x]` | Audit identical to baseline; manifest unchanged; 48 tests pass |
+| P03-R17 | Save evidence in `qa/materials/` | `[x]` | 18 renders, 4 browser shots, this report |
+| P03-R18 | Update persistent project files | `[x]` | this file, `CURRENT_STATE.md`, `DECISIONS.md` |
+| P03-R19 | Show actual visual comparisons and wait for approval | `[~]` | hand-off at the end of Phase 03 |
+
+---
+
+## The remaining work — blocks, not phase numbers
+
+Phase numbers now follow the owner's instructions as they arrive, so the
+implementation work below is identified by **block letter** and keeps stable
+IDs whatever slot it lands in (see `DECISIONS.md` D-014). Requirements come from
+`enhancement-notes/ENHANCEMENT_OPPORTUNITIES.md` and the Phase 02 blueprint.
+**None is approved.**
+
+## BLOCK A — defects and quick wins
 
 | ID | Requirement | Enhancement | Status |
 | --- | --- | --- | --- |
-| P03-R01 | German number formatting in the specification table | E-13 | `[ ]` |
-| P03-R02 | Square the "Oben" camera preset | E-14 | `[ ]` |
-| P03-R03 | Loading indicator tied to the kit, not the manifest | E-06 | `[ ]` |
-| P03-R04 | Phone summary sheet behaviour | E-15 | `[ ]` |
-| P03-R05 | Annotate the superseded figures in the research note | E-18 | `[ ]` |
+| BA-R01 | German number formatting in the specification table | E-13 | `[ ]` |
+| BA-R02 | Square the "Oben" camera preset | E-14 | `[ ]` |
+| BA-R03 | Loading indicator tied to the kit, not the manifest | E-06 | `[ ]` |
+| BA-R04 | Phone summary sheet behaviour | E-15 | `[ ]` |
+| BA-R05 | Annotate the superseded figures in the research note | E-18 | `[ ]` |
 
-## PHASE 04 — Block B: the premium look *(proposed)*
-
-| ID | Requirement | Enhancement | Status |
-| --- | --- | --- | --- |
-| P04-R01 | Material realism, applied app-side; no kit rebuild | E-01 | `[ ]` |
-| P04-R02 | Lighting, tone mapping and environment; stays offline-capable | E-02 | `[ ]` |
-| P04-R03 | Responsive camera framing per viewport and view | E-03 | `[ ]` |
-| P04-R04 | Re-shoot `qa/enhanced/` after each step and compare | — | `[ ]` |
-| P04-R05 | Frame rate measured before and after | — | `[ ]` |
-
-## PHASE 05 — Block C: the product explains itself *(proposed)*
+## BLOCK B — the premium look
 
 | ID | Requirement | Enhancement | Status |
 | --- | --- | --- | --- |
-| P05-R01 | Show what an option changed | E-05 | `[ ]` |
-| P05-R02 | Name the interior fittings | E-07 | `[ ]` |
-| P05-R03 | Eased camera moves, reduced-motion honoured | E-10 | `[ ]` |
-| P05-R04 | Component hotspots on the four openings, from the manifest | E-19 | `[ ]` |
-| P05-R05 | Highlight reworked: outline, not emissive wash | E-01/UX-05 | `[ ]` |
-| P05-R06 | Presentation mode — a way of looking, never a configuration | E-20 | `[ ]` |
+| BB-R01 | Material response applied app-side on top of the enhanced kit | E-01 | `[ ]` |
+| BB-R02 | **Teach the ghosting about already-transparent materials** (M-01), then real glass | E-01 | `[ ]` |
+| BB-R03 | Lighting, tone mapping and environment; stays offline-capable | E-02 | `[ ]` |
+| BB-R04 | Responsive camera framing per viewport and view | E-03 | `[ ]` |
+| BB-R05 | Re-shoot `qa/enhanced/` after each step and compare | — | `[ ]` |
+| BB-R06 | Frame rate measured before and after | — | `[ ]` |
 
-## PHASE 06 — Block D: the commercial surface *(proposed)*
-
-| ID | Requirement | Enhancement | Status |
-| --- | --- | --- | --- |
-| P06-R01 | Interface hierarchy and premium presentation | E-04 | `[ ]` |
-| P06-R02 | Enquiry route — no cart, no backend, no checkout | E-11 | `[ ]` |
-| P06-R03 | Surface the capacity conflict honestly | E-12 | `[ ]` |
-| P06-R04 | Pricing tests and honesty rules provably unchanged | — | `[ ]` |
-
-## PHASE 07 — Block E: ground and geometry *(proposed)*
+## BLOCK C — the product explains itself
 
 | ID | Requirement | Enhancement | Status |
 | --- | --- | --- | --- |
-| P07-R01 | Fix the skirt's 60 mm below-ground reach (B-01) | E-09 | `[ ]` |
-| P07-R02 | Rebuild the kit and re-run the Blender audit; manifest contract intact | — | `[ ]` |
-| P07-R03 | Ground and context for the coop to stand on | E-08 | `[ ]` |
+| BC-R01 | Show what an option changed | E-05 | `[ ]` |
+| BC-R02 | Name the interior fittings | E-07 | `[ ]` |
+| BC-R03 | Eased camera moves, reduced-motion honoured | E-10 | `[ ]` |
+| BC-R04 | Component hotspots on the four openings, from the manifest | E-19 | `[ ]` |
+| BC-R05 | Highlight reworked: outline, not emissive wash | E-01/UX-05 | `[ ]` |
+| BC-R06 | Presentation mode — a way of looking, never a configuration | E-20 | `[ ]` |
 
-## PHASE 08 — Block F: housekeeping *(proposed)*
+## BLOCK D — the commercial surface
 
 | ID | Requirement | Enhancement | Status |
 | --- | --- | --- | --- |
-| P08-R01 | Code-split the bundle; drop the unused Draco encoder | E-16 | `[ ]` |
-| P08-R02 | Accessibility pass | E-17 | `[ ]` |
+| BD-R01 | Interface hierarchy and premium presentation | E-04 | `[ ]` |
+| BD-R02 | Enquiry route — no cart, no backend, no checkout | E-11 | `[ ]` |
+| BD-R03 | Surface the capacity conflict honestly | E-12 | `[ ]` |
+| BD-R04 | Pricing tests and honesty rules provably unchanged | — | `[ ]` |
 
-## PHASE 09 — Regression and sign-off *(proposed)*
+## BLOCK E — ground and geometry
+
+| ID | Requirement | Enhancement | Status |
+| --- | --- | --- | --- |
+| BE-R01 | Fix the skirt's 60 mm below-ground reach (B-01) | E-09 | `[ ]` |
+| BE-R02 | Rebuild the kit and re-run the Blender audit; manifest contract intact | — | `[ ]` |
+| BE-R03 | Ground and context for the coop to stand on | E-08 | `[ ]` |
+| BE-R04 | **UVs and tileable maps for per-surface variation** (M-02) — mesh change, needs approval | — | `[ ]` |
+
+## BLOCK F — housekeeping
+
+| ID | Requirement | Enhancement | Status |
+| --- | --- | --- | --- |
+| BF-R01 | Code-split the bundle; drop the unused Draco encoder | E-16 | `[ ]` |
+| BF-R02 | Accessibility pass | E-17 | `[ ]` |
+
+## BLOCK G — regression and sign-off
 
 | ID | Requirement | Status |
 | --- | --- | --- |
-| P09-R01 | All 48 existing tests pass, plus new ones | `[ ]` |
-| P09-R02 | All 192 configurations resolve; geometry audit clean | `[ ]` |
-| P09-R03 | `qa/enhanced/` matches `qa/baseline/` state for state | `[ ]` |
-| P09-R04 | Pre-existing share URLs resolve identically | `[ ]` |
-| P09-R05 | DE and EN both complete | `[ ]` |
-| P09-R06 | Pricing honesty rules provably unchanged | `[ ]` |
-| P09-R07 | Performance measured against the budget in `3D_ENHANCEMENT_PLAN.md` §12 | `[ ]` |
-| P09-R08 | Vercel preview deployed — **only on explicit approval**, since the URL is public to anyone holding it | `[ ]` |
+| BG-R01 | All 48 existing tests pass, plus new ones | `[ ]` |
+| BG-R02 | All 192 configurations resolve; geometry audit clean | `[ ]` |
+| BG-R03 | `qa/enhanced/` matches `qa/baseline/` state for state | `[ ]` |
+| BG-R04 | Pre-existing share URLs resolve identically | `[ ]` |
+| BG-R05 | DE and EN both complete | `[ ]` |
+| BG-R06 | Pricing honesty rules provably unchanged | `[ ]` |
+| BG-R07 | Performance measured against the budget in `3D_ENHANCEMENT_PLAN.md` §12 | `[ ]` |
+| BG-R08 | Vercel preview — **only on explicit approval**; the URL is public to anyone holding it | `[ ]` |
 
-## PHASE 10 — Optional presentation extras *(proposed; only after Phase 09)*
+## BLOCK H — optional presentation extras
 
 | ID | Requirement | Enhancement | Status |
 | --- | --- | --- | --- |
-| P10-R01 | Exploded view, presentation-only | E-22 | `[ ]` |
-| P10-R02 | Outdoor showroom environment — **blocked until P07-R01 lands** | E-23 | `[ ]` |
-| P10-R03 | Any further presentation effects, each separately approved | — | `[ ]` |
+| BH-R01 | Exploded view, presentation-only | E-22 | `[ ]` |
+| BH-R02 | Outdoor showroom environment — blocked until BE-R01 lands | E-23 | `[ ]` |
+| BH-R03 | Any further presentation effects, each separately approved | — | `[ ]` |

@@ -123,3 +123,57 @@ as the photographs, so the gap between render and reality is **lighting**, and
 the plan spends its effort there rather than on repainting the coop.
 The payment-widget colours in the captured markup (Visa, Mastercard, Maestro)
 were identified and excluded.
+
+### D-014 — Stop numbering the unapproved work; use block letters
+**2026-12-13 · Phase 03**
+Phases 00–03 keep their numbers and their evidence. Everything not yet approved
+is identified by **block letter** instead: `BA-R01`, `BB-R03`, and so on.
+**Why:** the owner sets the phase numbers as instructions arrive, and the
+blueprint's proposed Phase 03 (quick wins) was superseded by the Blender asset
+work. Two renumberings in three phases is churn, and a requirement ID is only
+useful if it survives. Block letters are stable whatever slot the work lands in.
+
+### D-015 — Materials live in their own module, delegated from parts.py
+**2026-12-13 · Phase 03**
+`blender/materials.py` holds every material; `parts.M()` delegates to it and the
+six colour constants re-export from it rather than being declared twice.
+**Why:** the material work had to be reviewable and revertible without a line of
+geometry moving. Keeping a second copy of the colours in `parts.py` is the same
+trap the project already avoids for hinges and the lift — the two would part
+company at the first change.
+
+### D-016 — Set values, not node graphs
+**2026-12-13 · Phase 03**
+Materials are plain base colour, roughness and metalness. No procedural node
+textures were built.
+**Why:** verified against the exporter — a Blender procedural does **not** reach
+glTF unless it is baked. A noise plugged into roughness would look right in
+Blender and ship nothing. What is set here is what the browser receives.
+
+### D-017 — One galvanised material became four
+**2026-12-13 · Phase 03**
+`zinc`, `zinc_sheet`, `zinc_mesh`, `zinc_rim`, split by how the metal is formed.
+**Why:** a single material at roughness 0.34 / metalness 0.9 was doing fifteen
+jobs, and that is the response of polished chrome. Hot-dip galvanising scatters.
+The feeder was rendering as a stainless milk churn. Cost: +2,036 bytes, no
+textures.
+
+### D-018 — Glazing stays opaque until the renderer can keep glass
+**2026-12-13 · Phase 03**
+The window, tank and inlet lid are shipped opaque and very glossy, not
+transmissive.
+**Why:** finding M-01. `Coop.tsx` ghosting forces `transparent = false` on every
+material when the interior view is left, so a material that ships transparent
+would turn opaque after one toggle. Shipping working glass means fixing the
+renderer first (BB-R02). A known regression is not worth a nicer window.
+
+### D-019 — The evidence rig had to be fixed before the evidence meant anything
+**2026-12-13 · Phase 03**
+`render_views.py` now lights the scene with a ground-horizon-sky gradient
+instead of a flat grey, and the interior fill dropped from 28 W to 9 W. **Both**
+render sets were re-shot, the "before" from the pre-change `parts.py` taken out
+of Git.
+**Why:** the first pass produced before/after images that were nearly identical,
+and the reason was the rig, not the work: a uniform world gives metal nothing to
+reflect, so roughness changes nothing and galvanising reads as painted
+aluminium. A comparison that cannot show a difference is not evidence.

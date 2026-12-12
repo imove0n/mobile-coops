@@ -1,15 +1,16 @@
 # CURRENT STATE
 
-**Updated:** 2026-12-13 (end of Phase 02)
+**Updated:** 2026-12-13 (end of Phase 03)
 
 | | |
 | --- | --- |
 | Baseline commit | `47c374b40ab35d89c39f53452febaceed8839f86` (on `main`) |
 | Working branch | `enhancement/premium-3d-experience` |
 | `main` | untouched, not pushed to |
-| Current phase | **Phase 02 — premium experience design blueprint** |
+| Current phase | **Phase 03 — Blender asset visual enhancement** |
 | Phase status | Work complete; awaiting owner approval |
-| Approval status | Phases 00 and 01 approved. Phase 02 delivered. **Phase 03 NOT approved — no implementation may begin.** |
+| Approval status | Phases 00–02 approved. Phase 03 delivered. **No further work approved.** |
+| First change to the product | Phase 03. Materials only; geometry untouched |
 
 ## Completed in Phase 00
 
@@ -67,13 +68,32 @@
 - Deliverables: `DESIGN_BLUEPRINT.md`, `UI_BLUEPRINT.md`,
   `3D_ENHANCEMENT_PLAN.md`, `PROTECTED_SYSTEMS.md`.
 
+## Completed in Phase 03
+
+- Pipeline inspected; enhancement routed through the **existing procedural
+  scripts**, with the materials moved into their own module so they can be
+  reviewed and reverted alone.
+- `blender/materials.py` written; `parts.M()` delegates; the duplicated colour
+  constants removed.
+- One galvanised material, doing fifteen jobs at a chrome-like response, split
+  into four grades. Floor, perches, droppings grid, lining, glazing, PV, tank
+  and tyre corrected. **No verified base colour altered.**
+- Kit re-exported: 31 part names identical, manifest diff is `kitBytes` alone,
+  125,640 → 127,676 bytes, no textures.
+- Collision audit re-run: 192 configurations, 456 pairs, 6 leaves, **0
+  unexpected intersections** — identical to baseline.
+- Nine views rendered before and after, with measured differences; browser
+  evidence captured against the Phase 00 baselines.
+- `blender/render_views.py` added as a reproducible render rig; the `.blend`
+  re-saved and verified object-for-object.
+- Report: `qa/materials/MATERIAL_ENHANCEMENT.md`.
+
 ## Not done, by design
 
-- No change to any existing source file, in any of the three phases. The
-  additions are documentation, the QA folders, and two helpers:
-  `qa/shot_url.mjs` and `qa/shot_experience.mjs`.
-- No enhancement, redesign, refactor or dependency change. The blueprint is a
-  design, not a start.
+- No change to any **application** source file, in any phase so far. The web app
+  is untouched; it simply loads the re-exported kit.
+- No geometry change: not a dimension, origin, hinge, placement or clearance.
+- No textures, no weathering, no added detail meshes.
 
 ## Blockers
 
@@ -87,7 +107,10 @@ None blocking Phase 01. Three things to settle before later work:
    conflict are owed by BioGreen. E-12 can *show* the conflict; nothing here can
    settle it.
 3. **Payload budget** — proposed in `3D_ENHANCEMENT_PLAN.md` §12: kit plus all
-   textures under 400 KB. Needs the owner's agreement before Phase 04.
+   textures under 400 KB. Needs the owner's agreement before Block B.
+6. **M-02, per-surface variation** — spangle, ply grain and the PV cell grid need
+   UV layers and image textures, which is a mesh change. Documented, not applied;
+   needs approval. Recommended after Block B, when the lighting is settled.
 4. **Brand accent** — D-012 proposes charcoal and the brand red in place of
    emerald. Needs a yes, or BioGreen's own brand sheet.
 5. **Vercel preview (E-21)** — a preview URL is public to anyone holding the
@@ -95,7 +118,8 @@ None blocking Phase 01. Three things to settle before later work:
 
 ## Next action
 
-Owner reviews the four blueprint documents and approves, amends, or redirects.
-On approval, Phase 03 (Block A — five small fixes, almost no risk) is the
-recommended start, followed by Phase 04 (Block B — the premium look).
-**No code changes until then.**
+Owner reviews `qa/materials/MATERIAL_ENHANCEMENT.md` and the before/after
+renders. The Phase 03 finding points straight at the next step: the kit's
+material values are now right, and how much of that the customer sees is gated
+by the renderer's lighting, which is **Block B**. **Nothing proceeds until
+approved.**

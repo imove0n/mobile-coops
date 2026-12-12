@@ -29,6 +29,8 @@ import math
 
 import bpy
 
+import materials
+
 # ------------------------------------------------------------ the body --
 
 BODY_X = 2.40          # the door elevation, side to side
@@ -186,14 +188,17 @@ AXLE_X = -0.45
 LIFT = 0.17
 DRAWBAR_REACH = 1.42                # stated
 
-GREEN = (0.030, 0.052, 0.022)       # dark olive, off 35-...-versetzbar.jpg.
-                                    # The hero render is colour-boosted and
-                                    # is NOT what the thing looks like.
-ROOF_GREEN = (0.022, 0.038, 0.018)
-ZINC = (0.52, 0.55, 0.57)
-WHITE = (0.74, 0.75, 0.73)
-PLY = (0.050, 0.040, 0.032)
-RUBBER = (0.016, 0.016, 0.017)
+# The colours moved to materials.py in Phase 03, and they are NOT repeated
+# here. Two copies of the same figure is how a model and its documentation
+# part company - the same reason the hinges live in openings() and nowhere
+# else. The dark olive, which the hero render boosts and the site photographs
+# do not, is materials.GREEN.
+GREEN = materials.GREEN
+ROOF_GREEN = materials.ROOF_GREEN
+ZINC = materials.ZINC
+WHITE = materials.WHITE
+PLY = materials.PLY
+RUBBER = materials.RUBBER
 
 COLLECTION = 'coop_parts'
 
@@ -220,13 +225,8 @@ def collection():
 
 
 def mat(name, rgb, rough=0.6, metal=0.0):
-    m = bpy.data.materials.get(name) or bpy.data.materials.new(name)
-    m.use_nodes = True
-    b = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
-    b.inputs['Base Color'].default_value = (*rgb, 1.0)
-    b.inputs['Roughness'].default_value = rough
-    b.inputs['Metallic'].default_value = metal
-    return m
+    """Kept as a thin alias: materials live in materials.py since Phase 03."""
+    return materials.mat(name, rgb, rough=rough, metal=metal)
 
 
 def M():
@@ -236,41 +236,12 @@ def M():
     surface here is painted steel or galvanising, which glTF carries as plain
     base colour, roughness and metalness. Adding a bake step would only ship
     megabytes of flat-coloured images.
+
+    The definitions moved to materials.py in Phase 03, so the material work
+    could be reviewed and reverted without a line of geometry moving. The
+    keys are unchanged, and four new `zinc*` keys were added there.
     """
-    return {
-        'green': mat('coop_green', GREEN, rough=0.42),
-        'roof': mat('roof_green', ROOF_GREEN, rough=0.48),
-        'zinc': mat('galvanised', ZINC, rough=0.34, metal=0.9),
-        'white': mat('panel_white', WHITE, rough=0.60),
-        'ply': mat('siebdruck', PLY, rough=0.45),
-        'dark': mat('shadow', (0.010, 0.010, 0.010), rough=0.9),
-        'rubber': mat('tyre', RUBBER, rough=0.85),
-        'handle': mat('handle_green', (0.045, 0.085, 0.030), rough=0.4),
-        'cee': mat('cee_blue', (0.020, 0.055, 0.20), rough=0.4),
-        'glass': mat('glazing', (0.02, 0.025, 0.03), rough=0.15),
-        'pv': mat('pv_panel', (0.012, 0.016, 0.035), rough=0.20),
-        # Fittings, off the labelled CAD cutaway on the product page.
-        'wood': mat('perch_pine', (0.40, 0.29, 0.14), rough=0.78),
-        'grid': mat('kotrost', (0.38, 0.40, 0.38), rough=0.70),
-        'tank': mat('water_tank', (0.030, 0.120, 0.380), rough=0.35),
-        'red': mat('drinker_red', (0.420, 0.030, 0.020), rough=0.45),
-        # 07-Q40-Eierklappe.jpg is a close-up of the roll-away tray, and the
-        # two things filling it were both missing: the tray is matted with
-        # dark artificial grass, and a slitted green PVC curtain hangs over
-        # the entrance so the nest is dark.
-        # Dark, but not black: at 0.03 the matting read as a hole in the
-        # tray rather than as a surface lying on it.
-        'turf': mat('nest_turf', (0.055, 0.058, 0.050), rough=0.95),
-        'curtain': mat('nest_curtain', (0.075, 0.115, 0.040), rough=0.55),
-        # The exterior lamp is glossy moulded polycarbonate, brighter and
-        # much shinier than the matt white panel skin it is screwed to.
-        'lamp': mat('lamp_white', (0.86, 0.87, 0.86), rough=0.26),
-        'seam': mat('lamp_seam', (0.26, 0.27, 0.26), rough=0.45),
-        'lens': mat('pir_lens', (0.105, 0.108, 0.115), rough=0.32),
-        # The driven pop hole is moulded ABS: dark, but a MOULDING, not a
-        # hole. 'dark' at 0.01 is the shadow colour and reads as a void.
-        'abs': mat('door_abs', (0.034, 0.035, 0.038), rough=0.40),
-    }
+    return materials.build()
 
 
 def mesh_obj(name, verts, faces, material=None):
@@ -929,7 +900,7 @@ def part_windows(m):
                       (x - sx * (PANEL_T + LINING_T) / 2, WIN_Y, FLOOR_Z + WIN_Z),
                       'x', m['zinc'], PANEL_T + LINING_T)
         out += grid_mesh('win_%s_mesh' % side, WIN_W / 2 - 0.01, WIN_H,
-                         (x + sx * 0.012, WIN_Y - WIN_W / 4, FLOOR_Z + WIN_Z), m['zinc'])
+                         (x + sx * 0.012, WIN_Y - WIN_W / 4, FLOOR_Z + WIN_Z), m['zinc_mesh'])
         sw = WIN_W / 2 - 0.01
         sy = WIN_Y + WIN_W / 4
         out.append(box('win_%s_slider' % side, (0.022, sw, WIN_H - 0.02),
@@ -1154,7 +1125,7 @@ def part_wheels(m):
         out.append(revolve('tyre_y%d' % sy, tyre, (AXLE_X, y, zc), axis='y',
                            segs=28, material=m['rubber']))
         out.append(revolve('rim_y%d' % sy, rim, (AXLE_X, y, zc), axis='y',
-                           segs=24, material=m['zinc']))
+                           segs=24, material=m['zinc_rim']))
         # Shallow lugs: a smooth tyre at this size reads as a toy.
         for k in range(14):
             a = 2 * math.pi * k / 14
@@ -1251,9 +1222,10 @@ def part_skirt(m):
     out = []
     for sy in (-1, 1):
         out.append(box('skirt_y%d' % sy, (FRAME_X, 0.008, 0.19),
-                       (0, sy * FRAME_Y / 2, 0.035), m['zinc']))
+                       (0, sy * FRAME_Y / 2, 0.035), m['zinc_sheet']))
     for sx in (-1, 1):
-        out.append(box('skirt_x%d' % sx, (0.008, FRAME_Y, 0.19), (sx * FRAME_X / 2, 0, 0.035), m['zinc']))
+        out.append(box('skirt_x%d' % sx, (0.008, FRAME_Y, 0.19), (sx * FRAME_X / 2, 0, 0.035),
+                       m['zinc_sheet']))
     for sy in (-1, 1):
         for k in range(5):
             x = -FRAME_X / 2 + FRAME_X * (k + 0.5) / 5
@@ -1708,13 +1680,13 @@ def part_feeder(m):
     out.append(revolve('pan', [(0.165, 0.000), (0.230, 0.000), (0.230, 0.080),
                                (0.216, 0.080), (0.216, 0.016), (0.179, 0.016),
                                (0.179, 0.080), (0.165, 0.080)],
-                       (cx, cy, F + legs_h), axis='z', segs=20, material=m['zinc']))
+                       (cx, cy, F + legs_h), axis='z', segs=20, material=m['zinc_sheet']))
     # The hopper stops short of the trough floor; that gap IS the six feed
     # openings, which the dividers below cut it into.
     out.append(revolve('hopper', [(0.004, 0.060), (0.180, 0.060), (0.130, 0.440), (0.004, 0.440)],
-                       (cx, cy, F + legs_h), axis='z', segs=20, material=m['zinc']))
+                       (cx, cy, F + legs_h), axis='z', segs=20, material=m['zinc_sheet']))
     out.append(revolve('lid', [(0.004, 0.435), (0.192, 0.425), (0.192, 0.445), (0.004, 0.520)],
-                       (cx, cy, F + legs_h), axis='z', segs=20, material=m['zinc']))
+                       (cx, cy, F + legs_h), axis='z', segs=20, material=m['zinc_sheet']))
     for k in range(6):
         a = 2 * math.pi * k / 6
         out.append(bar_between('div_%d' % k,
