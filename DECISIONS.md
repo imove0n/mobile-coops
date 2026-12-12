@@ -177,3 +177,43 @@ of Git.
 and the reason was the rig, not the work: a uniform world gives metal nothing to
 reflect, so roughness changes nothing and galvanising reads as painted
 aluminium. A comparison that cannot show a difference is not evidence.
+
+### D-020 — The browser gets a sky, for the same reason Blender did
+**2026-12-13 · Block B**
+`scene/environment.ts` draws a sky-horizon-ground gradient on a canvas and
+PMREMs it, replacing three's `RoomEnvironment` at 0.35 intensity.
+**Why:** Phase 03 measured the consequence of a uniform environment in Cycles -
+metals mirror the same value from every angle, roughness stops mattering, and
+galvanising reads as painted aluminium. The browser was making the identical
+mistake, which is why the enhanced kit only moved 5-12% of browser pixels
+against 15-40% in Cycles. Still nothing fetched: drei's `<Environment preset>`
+needs a CDN and this has to work offline.
+
+### D-021 — Glass is alpha, not transmission
+**2026-12-13 · Block B**
+Glazing ships transparent via opacity, not `KHR_materials_transmission`.
+**Why:** transmission in three.js costs a second render pass of the whole scene.
+This is one 0.8 m pane seen against a dark interior. The correctness is not
+worth the frame rate, and the interior view - which is where glass matters -
+ghosts the walls anyway.
+
+### D-022 — Materials remember what they were
+**2026-12-13 · Block B**
+`materials.ts` records each material's transparency, opacity, depth-write and
+side when the kit is cloned; `Coop.tsx` restores that on leaving the interior
+view instead of assuming opaque.
+**Why:** finding M-01. "Put it back" has to mean what it was. The old code
+turned every transparent material solid on the way out, which is why real glass
+could not ship before this block.
+
+### D-023 — The camera measures the coop instead of being told where to stand
+**2026-12-13 · Block B**
+Fixed eye positions replaced by a bounding-box fit plus an offset into the area
+the interface is not covering.
+**Why:** UX-02. A fixed camera cannot know that the drawbar is folded out, or
+that a phone has covered the bottom half of the canvas. Two bugs fell out of
+writing it and are worth remembering: the frustum must be fitted against the
+CANVAS aspect with the free area as a fraction of it, not against the free
+area's own aspect; and the camera basis has to be built from the direction the
+camera looks, or "right" is screen-left and the frame slides the product under
+the panel.

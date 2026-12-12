@@ -1,16 +1,17 @@
 # CURRENT STATE
 
-**Updated:** 2026-12-13 (end of Phase 03)
+**Updated:** 2026-12-13 (end of Block B)
 
 | | |
 | --- | --- |
 | Baseline commit | `47c374b40ab35d89c39f53452febaceed8839f86` (on `main`) |
 | Working branch | `enhancement/premium-3d-experience` |
 | `main` | untouched, not pushed to |
-| Current phase | **Phase 03 — Blender asset visual enhancement** |
+| Current phase | **Block B — the premium look** (lighting, environment, materials, framing) |
 | Phase status | Work complete; awaiting owner approval |
-| Approval status | Phases 00–02 approved. Phase 03 delivered. **No further work approved.** |
-| First change to the product | Phase 03. Materials only; geometry untouched |
+| Approval status | Phases 00–03 approved; Block B approved and delivered. **No further block approved.** |
+| First change to the geometry pipeline | Phase 03, materials only |
+| First change to the application | Block B, renderer only: `scene/` |
 
 ## Completed in Phase 00
 
@@ -88,11 +89,30 @@
   re-saved and verified object-for-object.
 - Report: `qa/materials/MATERIAL_ENHANCEMENT.md`.
 
+## Completed in Block B
+
+- Material response applied app-side per material name; no base colour touched.
+- The interior view now **restores** materials instead of assuming them opaque
+  (finding M-01), proved by a pixel-identical round trip — which is what let
+  the windows become real glass.
+- Environment replaced with a code-generated sky/horizon/ground gradient, so
+  the galvanising finally has something to reflect. Nothing fetched.
+- Lighting rebuilt: warm key, sky/ground hemisphere, cool rim, camera-side fill;
+  ACES Filmic tone mapping at exposure 1.5, set explicitly.
+- Camera now measures the coop and frames it in the area the interface is not
+  covering — the fix for UX-02, the phone. Two bugs found and recorded on the
+  way. The "Oben" preset is square again (UX-04).
+- Evidence: 25 states in `qa/enhanced/`, 73–75% of pixels moved on every 3D
+  state; `qa/perf-before.json` / `qa/perf-after.json` with draw calls flat at
+  247.
+- Report: `enhancement-notes/block-b-lighting.md`.
+
 ## Not done, by design
 
-- No change to any **application** source file, in any phase so far. The web app
-  is untouched; it simply loads the re-exported kit.
-- No geometry change: not a dimension, origin, hinge, placement or clearance.
+- No geometry change in any phase: not a dimension, origin, hinge, placement or
+  clearance. Block B is renderer-only and did not open Blender.
+- No change to configuration state, the manifest, share URLs, translations or
+  pricing. Only `src/scene/` was touched.
 - No textures, no weathering, no added detail meshes.
 
 ## Blockers
@@ -118,8 +138,8 @@ None blocking Phase 01. Three things to settle before later work:
 
 ## Next action
 
-Owner reviews `qa/materials/MATERIAL_ENHANCEMENT.md` and the before/after
-renders. The Phase 03 finding points straight at the next step: the kit's
-material values are now right, and how much of that the customer sees is gated
-by the renderer's lighting, which is **Block B**. **Nothing proceeds until
+Owner reviews `enhancement-notes/block-b-lighting.md` and the `qa/baseline/`
+against `qa/enhanced/` pairs. The natural successor is **Block C** — hotspots,
+interior labels, eased camera moves and an outline highlight to replace the
+emissive wash that still turns galvanised parts beige. **Nothing proceeds until
 approved.**

@@ -123,21 +123,24 @@ IDs whatever slot it lands in (see `DECISIONS.md` D-014). Requirements come from
 | ID | Requirement | Enhancement | Status |
 | --- | --- | --- | --- |
 | BA-R01 | German number formatting in the specification table | E-13 | `[ ]` |
-| BA-R02 | Square the "Oben" camera preset | E-14 | `[ ]` |
+| BA-R02 | Square the "Oben" camera preset | E-14 | `[x]` — closed in Block B: the preset needed an explicit up-vector, and that lives in the framing code |
 | BA-R03 | Loading indicator tied to the kit, not the manifest | E-06 | `[ ]` |
 | BA-R04 | Phone summary sheet behaviour | E-15 | `[ ]` |
 | BA-R05 | Annotate the superseded figures in the research note | E-18 | `[ ]` |
 
-## BLOCK B — the premium look
+## BLOCK B — the premium look  *(delivered 2026-12-13, approved start)*
 
-| ID | Requirement | Enhancement | Status |
-| --- | --- | --- | --- |
-| BB-R01 | Material response applied app-side on top of the enhanced kit | E-01 | `[ ]` |
-| BB-R02 | **Teach the ghosting about already-transparent materials** (M-01), then real glass | E-01 | `[ ]` |
-| BB-R03 | Lighting, tone mapping and environment; stays offline-capable | E-02 | `[ ]` |
-| BB-R04 | Responsive camera framing per viewport and view | E-03 | `[ ]` |
-| BB-R05 | Re-shoot `qa/enhanced/` after each step and compare | — | `[ ]` |
-| BB-R06 | Frame rate measured before and after | — | `[ ]` |
+| ID | Requirement | Enhancement | Status | Evidence |
+| --- | --- | --- | --- | --- |
+| BB-R01 | Material response applied app-side on top of the enhanced kit | E-01 | `[x]` | `src/scene/materials.ts`, profiles per material name; no base colour touched |
+| BB-R02 | Teach the ghosting about already-transparent materials (M-01), then real glass | E-01 | `[x]` | Side → interior → side round trip is **pixel-identical** (0.00% moved). Glazing is alpha glass |
+| BB-R03 | Lighting, tone mapping and environment; stays offline-capable | E-02 | `[x]` | `src/scene/environment.ts` — sky/horizon/ground gradient drawn on a canvas, PMREM'd. ACES Filmic, exposure 1.5. No network fetch |
+| BB-R04 | Responsive camera framing per viewport and view | E-03 | `[x]` | Box-corner fit + free-area offset. Fixes UX-02 (phone) and UX-04 (top view roll). Two bugs found and recorded |
+| BB-R05 | Re-shoot `qa/enhanced/` and compare | — | `[x]` | 25 states; 73–75% of pixels moved on every 3D state |
+| BB-R06 | Frame rate measured before and after | — | `[x]` | `qa/perf-before.json`, `qa/perf-after.json`. Draw calls 247 → 247; interior @6× 83.6 → 83.7 fps |
+| BB-R07 | Regression gate | — | `[x]` | 48 tests, clean build, 192 configurations, both harnesses 0 errors / 0 404s |
+
+Report: `enhancement-notes/block-b-lighting.md`.
 
 ## BLOCK C — the product explains itself
 

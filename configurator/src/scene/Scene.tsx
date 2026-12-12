@@ -1,96 +1,230 @@
 /**
- * The canvas: ground, light, camera, and the coop.
+ * The canvas: sky, light, camera, and the coop.
  *
- * Lighting is hand-built rather than drei's <Environment preset>, which
- * fetches an HDRI from a CDN. This has to work on a corporate network and
- * offline in a demo, so a sun, a fill and a soft contact shadow it is.
+ * Lighting is built in code rather than fetched. drei's <Environment preset>
+ * pulls an HDRI off a CDN; this has to work on a corporate network and offline
+ * in a demo, so the sky is generated on a canvas (environment.ts) and turned
+ * into a PMREM here.
+ *
+ * WHY A GRADIENT AND NOT A FLAT COLOUR. Phase 03 found this in Blender and it
+ * is just as true in the browser: a uniform environment gives a metal nothing
+ * to reflect, so roughness stops changing anything and galvanising renders as
+ * painted aluminium whatever its values say. Half this product is hot-dip
+ * galvanised steel. A horizon in the environment is what makes it read as
+ * metal - see qa/materials/MATERIAL_ENHANCEMENT.md section 6.
  *
  * AXES. Blender is Z-up and the kit is exported with +Y up, so Blender's
  * -Y (the door wall) becomes three.js +Z. That is why "front" looks down
  * -Z onto the doors, and "side" looks along -X at the drawbar wall.
  */
 import { ContactShadows, OrbitControls } from '@react-three/drei'
-import { Canvas, useThree } from '@react-three/fiber'
-import { Suspense, useEffect, useRef } from 'react'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
-import { PMREMGenerator, Vector3 } from 'three'
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
+import { ACESFilmicToneMapping, Box3, MathUtils, PMREMGenerator, Vector3 } from 'three'
 import { Coop } from './Coop'
+import { OVERCAST, backdropTexture, skyTexture } from './environment'
 import { useKit } from './useKit'
 import type { Hinges } from '../logic/openings'
 import type { ViewPreset } from '../store/useConfigStore'
 
-/** Where the camera sits for each preset, in metres. */
-const EYE: Record<ViewPreset, [number, number, number]> = {
-  // Far enough out that the deployed drawbar, which reaches 1.42 m past
-  // the body, does not run off the edge or under the options rail.
-  iso: [5.6, 3.4, 5.9],
-  front: [0, 1.9, 7.2],
-  side: [8.4, 1.9, 0],
-  top: [0.01, 9.0, 0.01],
+/**
+ * Where the camera looks FROM, as a direction. Not a position any more: how
+ * far away it has to stand depends on what is on the coop - the deployed
+ * drawbar makes the object 1.42 m longer on one side - and on how much of the
+ * canvas the interface is covering, which on a phone is most of it.
+ */
+const DIR: Record<ViewPreset, [number, number, number]> = {
+  // Low enough to keep sky behind the coop. Looking down at 25 degrees fills
+  // the frame with pasture and the product sits in a field of green.
+  iso: [0.74, 0.34, 0.78],
+  front: [0, 0.13, 1],
+  side: [1, 0.13, 0],
+  top: [0.02, 1, 0.08],
   // High and close, looking down into an open box - the angle the product's
   // own CAD cutaway is drawn from.
-  inside: [3.2, 4.4, 3.4],
+  inside: [0.62, 0.72, 0.66],
+}
+
+/** Air around the coop, as a fraction of its own size. */
+const MARGIN: Record<ViewPreset, number> = {
+  iso: 1.07,
+  front: 1.06,
+  side: 1.06,
+  top: 1.15,
+  // Deliberately tight: the interior view exists to look INTO the box.
+  inside: 0.86,
 }
 
 /**
-  * What the camera looks at.
-  *
-  * Not the origin. With the drawbar folded out the coop is no longer the
-  * whole object: it reaches 1.42 m past the runners on one side only, so
-  * aiming at the body puts the hitch off the edge of the screen and under
-  * the options rail. Aim at the middle of what is actually there.
-  */
-function aimAt(targetX: number) {
-  return new Vector3(targetX, 1.1, 0)
+ * How much of the canvas the interface is sitting on, in CSS pixels.
+ *
+ * This is the fix for the worst finding of the Phase 01 audit: the camera
+ * framed the coop identically at every viewport, so on a 390px phone the
+ * product was cropped on all four sides and simply could not be read. The
+ * numbers match the panel in App.tsx - 19.5rem wide from md up, a 45dvh
+ * bottom sheet below it.
+ */
+function useInsets() {
+  const [insets, setInsets] = useState({ top: 0, right: 0, bottom: 0 })
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 768px)')
+    const read = () =>
+      setInsets(
+        mq.matches
+          ? { top: 76, right: 312 + 24, bottom: 0 }
+          : { top: 96, right: 0, bottom: Math.round(window.innerHeight * 0.45) },
+      )
+    read()
+    mq.addEventListener('change', read)
+    window.addEventListener('resize', read)
+    return () => {
+      mq.removeEventListener('change', read)
+      window.removeEventListener('resize', read)
+    }
+  }, [])
+  return insets
 }
 
-function CameraRig({
-  view,
-  targetX,
-  controls,
-}: {
+interface RigProps {
   view: ViewPreset
-  targetX: number
+  /** Changes whenever the configuration changes what is on the coop. */
+  signature: string
   controls: React.RefObject<OrbitControlsImpl | null>
-}) {
-  const { camera } = useThree()
+}
+
+/**
+ * Frame whatever is actually on the coop, in whatever space is actually free.
+ *
+ * Measures the rendered group rather than trusting a table of numbers: the
+ * parts on screen depend on the configuration, and a fixed eye position cannot
+ * know that the drawbar is folded out or that a phone has covered the bottom
+ * half of the canvas.
+ */
+function CameraRig({ view, signature, controls }: RigProps) {
+  const { camera, scene, size } = useThree()
+  const insets = useInsets()
+  // The kit arrives asynchronously, so the first few attempts find an empty
+  // group. Keep asking until there is something to measure.
+  const pending = useRef(true)
   useEffect(() => {
-    const target = aimAt(targetX)
-    const [x, y, z] = EYE[view]
-    camera.position.set(x + targetX, y, z)
+    pending.current = true
+  }, [view, signature, size.width, size.height, insets.top, insets.right, insets.bottom])
+
+  useFrame(() => {
+    if (!pending.current) return
+    const group = scene.getObjectByName('coop')
+    if (!group || group.children.length === 0) return
+
+    const box = new Box3().setFromObject(group)
+    if (box.isEmpty()) return
+    const centre = box.getCenter(new Vector3())
+    if (!(box.getSize(new Vector3()).length() > 0)) return
+    pending.current = false
+
+    // Fit to the area the interface is NOT covering.
+    //
+    // Careful here: the camera's frustum is set by the CANVAS aspect, not by
+    // the free area. Fitting against the free area's own aspect looks right
+    // on a desktop and fails badly on a phone, where the canvas is tall and
+    // narrow and the free strip is wide and short - the first attempt put the
+    // camera 2 m from a 4 m object. So take the canvas frustum as given and
+    // keep only the FRACTION of it that the interface leaves visible.
+    const freeW = Math.max(120, size.width - insets.right)
+    const freeH = Math.max(120, size.height - insets.top - insets.bottom)
+    const vFov = MathUtils.degToRad('fov' in camera ? camera.fov : 38)
+    const tanVCanvas = Math.tan(vFov / 2)
+    const tanHCanvas = tanVCanvas * (size.width / size.height)
+    const tanVFree = tanVCanvas * (freeH / size.height)
+    const tanHFree = tanHCanvas * (freeW / size.width)
+
+    const dir = new Vector3(...DIR[view]).normalize()
+    // Straight down has no natural roll, so lookAt picks one at random and the
+    // coop lands on the diagonal. Give the top view an up-vector of its own.
+    camera.up.set(0, 1, 0)
+    if (view === 'top') camera.up.set(0, 0, -1)
+
+    const target = centre.clone()
+    // The camera basis is built from the direction the camera LOOKS, which is
+    // the opposite of the direction it sits in. Using `dir` here gives a
+    // left-handed basis whose "right" is screen-left, and the frame then
+    // slides the coop under the options panel instead of away from it.
+    const forward = dir.clone().negate()
+    const right = new Vector3().crossVectors(forward, camera.up).normalize()
+    const up = new Vector3().crossVectors(right, forward).normalize()
+
+    // Fit the eight corners of the box, not a sphere around it. A sphere that
+    // contains a 2.7 x 4.2 x 2.4 m object with the drawbar out is far bigger
+    // than the object, and fitting it leaves the coop small and marooned in
+    // the middle of the canvas.
+    const tanH = tanHFree / MARGIN[view]
+    const tanV = tanVFree / MARGIN[view]
+    let need = 0
+    for (let i = 0; i < 8; i++) {
+      const corner = new Vector3(
+        i & 1 ? box.max.x : box.min.x,
+        i & 2 ? box.max.y : box.min.y,
+        i & 4 ? box.max.z : box.min.z,
+      ).sub(target)
+      const depth = corner.dot(dir)
+      need = Math.max(
+        need,
+        depth + Math.abs(corner.dot(right)) / tanH,
+        depth + Math.abs(corner.dot(up)) / tanV,
+      )
+    }
+    const dist = MathUtils.clamp(need, 2.4, 16)
+    const eye = target.clone().addScaledVector(dir, dist)
+
+    // Slide the whole frame so the coop sits in the middle of the free area
+    // rather than the middle of the canvas. One world unit is this many
+    // pixels at this distance, so the shift is half the hidden strip.
+    const worldPerPixel = (2 * dist * tanVCanvas) / size.height
+    const shift = right
+      .clone()
+      .multiplyScalar((insets.right / 2) * worldPerPixel)
+      .addScaledVector(up, ((insets.top - insets.bottom) / 2) * worldPerPixel)
+    eye.add(shift)
+    target.add(shift)
+
+    camera.position.copy(eye)
     camera.lookAt(target)
+    camera.updateProjectionMatrix()
     const c = controls.current
     if (c) {
       c.target.copy(target)
       c.update()
     }
-  }, [view, targetX, camera, controls])
+  })
+
   return null
 }
 
 /**
- * Something for the metal to reflect.
+ * Something for the metal to reflect, and a wash behind the product.
  *
- * The galvanised parts are metalness 0.9, and a metal with nothing around it
- * renders black - the feeder's hopper came out looking like cast iron. This
- * is still not drei's <Environment preset>, which fetches an HDRI from a
- * CDN: RoomEnvironment is generated in code and ships inside three, so it
- * works offline and behind a corporate proxy like the rest of this scene.
+ * Still not drei's <Environment preset>: both textures are drawn on a canvas
+ * in environment.ts, so they ship inside the bundle and work offline.
  */
-function Reflections() {
+function Sky() {
   const { gl, scene } = useThree()
   useEffect(() => {
+    const sky = skyTexture(OVERCAST)
     const pmrem = new PMREMGenerator(gl)
-    const target = pmrem.fromScene(new RoomEnvironment(), 0.04)
+    const target = pmrem.fromEquirectangular(sky)
     scene.environment = target.texture
-    // Low on purpose. The sun and the fill below still do the lighting;
-    // this is here to be reflected, not to light the coop a second time.
-    scene.environmentIntensity = 0.35
+    // The materials carry their own envMapIntensity now (scene/materials.ts),
+    // so this stays at 1 and each surface decides how much it mirrors.
+    scene.environmentIntensity = 1
+    const backdrop = backdropTexture(OVERCAST)
+    scene.background = backdrop
     return () => {
       scene.environment = null
+      scene.background = null
       target.dispose()
       pmrem.dispose()
+      sky.dispose()
+      backdrop.dispose()
     }
   }, [gl, scene])
   return null
@@ -100,15 +234,15 @@ function Ground() {
   return (
     <>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.002, 0]} receiveShadow>
-        <planeGeometry args={[60, 60]} />
-        <meshStandardMaterial color="#5b6b3f" roughness={0.95} />
+        <planeGeometry args={[220, 220]} />
+        <meshStandardMaterial color="#56613c" roughness={0.98} />
       </mesh>
       <ContactShadows
         position={[0, 0.004, 0]}
-        scale={9}
-        blur={2.2}
-        opacity={0.5}
-        far={3}
+        scale={11}
+        blur={1.7}
+        opacity={0.62}
+        far={3.2}
         resolution={1024}
       />
     </>
@@ -137,31 +271,40 @@ type CoopProps = {
 
 type Props = CoopProps & { view: ViewPreset }
 
-/** Half the drawbar's reach: the deployed hitch pulls the centre this way. */
-const DRAWBAR_SHIFT = 0.7
-
 export function Scene({ view, ...coop }: Props) {
   const controls = useRef<OrbitControlsImpl | null>(null)
-  const targetX = coop.parts.includes('drawbar') ? DRAWBAR_SHIFT : 0
+  // What is on the coop, and how high it stands. Both change the bounds the
+  // camera has to frame.
+  const signature = useMemo(
+    () => `${coop.parts.join()}|${coop.lift}`,
+    [coop.parts, coop.lift],
+  )
 
   return (
     <Canvas
       shadows
       dpr={[1, 2]}
-      camera={{ position: EYE.iso, fov: 38, near: 0.1, far: 200 }}
+      camera={{ position: [5.6, 3.4, 5.9], fov: 38, near: 0.1, far: 200 }}
       gl={{ antialias: true }}
+      // Filmic, and said out loud. The default is linear, which blows out the
+      // galvanising wherever the sun catches it and leaves the dark olive flat
+      // everywhere else - the two surfaces this product is made of.
+      onCreated={({ gl }) => {
+        gl.toneMapping = ACESFilmicToneMapping
+        gl.toneMappingExposure = 1.5
+      }}
       data-testid="scene"
     >
-      <color attach="background" args={['#aeb9c4']} />
-      <fog attach="fog" args={['#aeb9c4', 24, 70]} />
+      {/* Reaches the backdrop's own horizon colour, so the ground plane's far
+          edge dissolves instead of drawing a hard line across the sky. */}
+      <fog attach="fog" args={['#c9cfd6', 18, 46]} />
 
-      {/* The body is a dark olive, so a shaded wall goes to near-black on
-          the fill a pale product would need. Hence the strong hemisphere. */}
-      <ambientLight intensity={0.45} />
-      <hemisphereLight args={['#cfdcea', '#5a6a42', 1.5]} />
+      {/* The sun. Lower and warmer than a studio key, because every
+          photograph of this product was taken in German daylight. */}
       <directionalLight
-        position={[5.5, 8, 4]}
+        position={[5.2, 6.4, 3.6]}
         intensity={2.6}
+        color="#fff4e2"
         castShadow
         shadow-mapSize={[2048, 2048]}
         shadow-camera-left={-6}
@@ -169,21 +312,29 @@ export function Scene({ view, ...coop }: Props) {
         shadow-camera-top={6}
         shadow-camera-bottom={-6}
         shadow-bias={-0.0004}
+        shadow-normalBias={0.02}
       />
-      {/* A cool fill from the opposite side, so the shaded wall is not black. */}
-      <directionalLight position={[-6, 3.5, -5]} intensity={0.9} color="#9fb6cc" />
+      {/* Sky above, pasture below. The environment now does most of the
+          ambient work, so this is support rather than the main event. */}
+      <hemisphereLight args={['#c7d2e0', '#55603f', 1.3]} />
+      {/* A cool rim from behind, to lift the dark olive off the backdrop.
+          The one piece of pure product-photography staging in the scene. */}
+      <directionalLight position={[-5.5, 3.2, -5.0]} intensity={0.75} color="#9fb6cc" />
+      {/* And a soft fill from the camera side. The body is a very dark olive:
+          without this the shaded wall goes to near-black and the ribs, the
+          seams and the door furniture all disappear into it. */}
+      <directionalLight position={[2.4, 2.0, 6.0]} intensity={0.55} color="#dde6f0" />
 
-      <Reflections />
+      <Sky />
       <Ground />
 
       <Suspense fallback={null}>
         <Loaded {...coop} />
       </Suspense>
 
-      <CameraRig view={view} targetX={targetX} controls={controls} />
+      <CameraRig view={view} signature={signature} controls={controls} />
       <OrbitControls
         ref={controls}
-        target={aimAt(targetX)}
         enablePan={false}
         minDistance={2.4}
         maxDistance={16}

@@ -1,0 +1,38 @@
+{
+  "tag": "before",
+  "at": "2026-12-12T18:05:36.035Z",
+  "results": [
+    {
+      "label": "desktop 1440x900",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "msToPanel": 260,
+      "msToKit": 200,
+      "iso": 200,
+      "drawCallsPerFrame": 247,
+      "isoThrottled6x": 190.3,
+      "inside": 200,
+      "insideDrawCalls": 215,
+      "insideThrottled6x": 83.6,
+      "everythingOpen": 200.2
+    },
+    {
+      "label": "phone 390x844",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "msToPanel": 251,
+      "msToKit": 192,
+      "iso": 200.1,
+      "drawCallsPerFrame": 244,
+      "isoThrottled6x": 194.1,
+      "inside": 200,
+      "insideDrawCalls": 196,
+      "insideThrottled6x": 97.9,
+      "everythingOpen": 200.1
+    }
+  ]
+}

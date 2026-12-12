@@ -18,7 +18,6 @@ import { useFrame, type ThreeEvent } from '@react-three/fiber'
 import {
   Color,
   DoubleSide,
-  FrontSide,
   Group,
   Mesh,
   MeshStandardMaterial,
@@ -26,6 +25,7 @@ import {
   type Object3D,
 } from 'three'
 import { NO_HINGES, slides, type Hinges, type Slide, type Swing } from '../logic/openings'
+import { baseStateOf } from './materials'
 import { useKit } from './useKit'
 
 interface Props {
@@ -237,6 +237,13 @@ export function Coop({
   // them are culled and the inside looks empty; and a single-sided wall seen
   // from within is invisible, so the far walls would vanish rather than
   // turn to glass.
+  //
+  // Leaving the view RESTORES each material to what it was, which is not the
+  // same as making it opaque. The old code set transparent = false on the way
+  // out, so any material that shipped transparent - the window glazing, now
+  // that the kit has real glass - came back solid and stayed solid. See
+  // qa/materials/MATERIAL_ENHANCEMENT.md, finding M-01. materials.ts records
+  // the original state when the kit is cloned; this puts it back.
   useEffect(() => {
     const ghosted = new Set(ghost)
     for (const [name, node] of kit.nodes) {
@@ -244,17 +251,20 @@ export function Coop({
       node.traverse((o) => {
         if (!(o instanceof Mesh)) return
         o.renderOrder = on ? 2 : 0
-        o.castShadow = !on
         const mats = Array.isArray(o.material) ? o.material : [o.material]
+        let anyTransparent = false
         for (const m of mats) {
           if (!(m instanceof MeshStandardMaterial)) continue
-          if (!m.transparent && !on) continue
-          m.transparent = on
-          m.opacity = on ? GHOST : 1
-          m.depthWrite = !on
-          m.side = on ? DoubleSide : FrontSide
+          const base = baseStateOf(m)
+          m.transparent = on || base.transparent
+          m.opacity = on ? GHOST : base.opacity
+          m.depthWrite = on ? false : base.depthWrite
+          m.side = on ? DoubleSide : base.side
           m.needsUpdate = true
+          anyTransparent = anyTransparent || m.transparent
         }
+        // Glass casting a solid shadow is worse than glass casting none.
+        o.castShadow = !anyTransparent
       })
     }
   }, [ghost, kit])
@@ -278,7 +288,10 @@ export function Coop({
   }
 
   return (
-    <group position={[0, lift, 0]}>
+    // Named, because the camera rig measures this group's bounds to frame
+    // the coop: what is on the screen depends on the configuration, and the
+    // deployed drawbar makes the object 1.42 m longer on one side.
+    <group name="coop" position={[0, lift, 0]}>
       {visible.map((node) => {
         const opening = hinges.byLeaf.get(node.name)
         if (opening) {

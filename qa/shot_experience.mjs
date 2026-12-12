@@ -57,7 +57,14 @@ const de = (page) => page.click('[data-testid="locale"] [data-value="de"]')
 let page = await open(DESKTOP)
 await page.route('**/*.{glb,wasm}', async (route) => {
   await new Promise((r) => setTimeout(r, 3000))
-  await route.continue()
+  // The shot is taken while these are still in flight and the route is torn
+  // down straight after, so a request can outlive its handler. That is the
+  // point of the delay, not a fault.
+  try {
+    await route.continue()
+  } catch {
+    /* route already handled: the page moved on, which is what we wanted */
+  }
 })
 await page.goto('http://localhost:5175/', { waitUntil: 'domcontentloaded', timeout: 60000 })
 await page.waitForTimeout(900)
