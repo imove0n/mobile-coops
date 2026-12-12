@@ -84,3 +84,20 @@ E-16, E-17.
 - Committing any of the 797 reference photographs.
 - Textures big enough to undo the 123 KB kit without an explicit payload budget
   agreed first.
+
+---
+
+## 4. Addendum — enhancements added in Phase 02
+
+From the owner's Essential/Optional scope. Same scales as §1.
+
+| ID | Enhancement | From | Customer value | Visual impact | Effort | Regression risk |
+| --- | --- | --- | --- | --- | --- | --- |
+| **E-19** | **Component hotspots**: markers on the four things that open, built from `manifest.openings`, rendered as real buttons with i18n labels | Owner; UX-14 | **High** | Medium | M | Low — reads existing manifest data, adds no geometry |
+| **E-20** | **Presentation mode**: interface fades, slow orbit, components named as the camera passes. For a stand or a screen share | Owner | Medium | **High** | M | Low — a way of looking, applied after `resolveParts` |
+| **E-21** | **Vercel preview deployment** of the enhanced build | Owner | Medium | — | S | **Needs explicit approval**: a preview URL is public to anyone holding the link. Nothing about the build is secret, but it is an outward-facing publication of BioGreen's work-in-progress, so the owner decides |
+| **E-22** | *(Optional)* **Exploded view**: presentation-only per-part offsets driven 0 → 1 | Owner | Medium | **High** | M | Low — a transform per part, never persisted, never in the URL |
+| **E-23** | *(Optional)* **Outdoor showroom environment**: pasture and sky instead of the flat plane | Owner; UX-11 | Medium | **High** | M–L | **Medium** — *blocked by E-09*, which must land first |
+
+E-19 absorbs part of E-05's intent (making interaction discoverable); E-05
+remains separate because it is about *option feedback*, not about what opens.

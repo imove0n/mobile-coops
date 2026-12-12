@@ -1,15 +1,15 @@
 # CURRENT STATE
 
-**Updated:** 2026-12-13 (end of Phase 01)
+**Updated:** 2026-12-13 (end of Phase 02)
 
 | | |
 | --- | --- |
 | Baseline commit | `47c374b40ab35d89c39f53452febaceed8839f86` (on `main`) |
 | Working branch | `enhancement/premium-3d-experience` |
 | `main` | untouched, not pushed to |
-| Current phase | **Phase 01 — product research and experience audit** |
+| Current phase | **Phase 02 — premium experience design blueprint** |
 | Phase status | Work complete; awaiting owner approval |
-| Approval status | Phase 00 approved. Phase 01 delivered. **Phase 02 NOT approved — no enhancement may begin.** |
+| Approval status | Phases 00 and 01 approved. Phase 02 delivered. **Phase 03 NOT approved — no implementation may begin.** |
 
 ## Completed in Phase 00
 
@@ -45,12 +45,35 @@
 - Deliverables: `enhancement-notes/PRODUCT_UNDERSTANDING.md`, `UX_AUDIT.md`,
   `MATERIAL_REFERENCE.md`, `ENHANCEMENT_OPPORTUNITIES.md`.
 
+## Completed in Phase 02
+
+- Design philosophy fixed, with both failure modes named: CAD utility and SaaS
+  dashboard.
+- Brand references taken from the **captured** Hühnerbaron theme — `#ED1B24`,
+  `#282A2C`, `#363D43`, `#FFFFFF`, Montserrat — and product colours sampled from
+  the photographs. Payment-widget colours identified and excluded. Nothing
+  invented.
+- Ten-step customer journey mapped step by step onto the code that already
+  carries it; no configuration rule changed.
+- Interface designed: header, persistent viewer, three-decision panel, pack /
+  running / accessory cards, contextual descriptions, camera controls, interior
+  mode, hotspots, summary, honest-pricing rules, review and share actions, and
+  wireframes for desktop, tablet and phone.
+- 3D strategy defined, with the renderer/Blender split made explicit: everything
+  essential except the B-01 geometry fix is renderer-only.
+- Ten protected systems documented, each with how it is preserved, how a breach
+  would be detected, and what counts as a violation.
+- Essential, optional and excluded scope separated; E-19…E-23 added.
+- Deliverables: `DESIGN_BLUEPRINT.md`, `UI_BLUEPRINT.md`,
+  `3D_ENHANCEMENT_PLAN.md`, `PROTECTED_SYSTEMS.md`.
+
 ## Not done, by design
 
-- No change to any existing source file, in either phase. The additions are
-  documentation, the QA folders, and two helpers: `qa/shot_url.mjs` and
-  `qa/shot_experience.mjs`.
-- No enhancement, redesign, refactor or dependency change.
+- No change to any existing source file, in any of the three phases. The
+  additions are documentation, the QA folders, and two helpers:
+  `qa/shot_url.mjs` and `qa/shot_experience.mjs`.
+- No enhancement, redesign, refactor or dependency change. The blueprint is a
+  design, not a start.
 
 ## Blockers
 
@@ -63,11 +86,16 @@ None blocking Phase 01. Three things to settle before later work:
 2. **Commercial input (B-07)** — prices, the hen-capacity conflict and the price
    conflict are owed by BioGreen. E-12 can *show* the conflict; nothing here can
    settle it.
-3. **Payload budget** — any textured material work needs an agreed ceiling, or
-   the 123 KB kit quietly becomes megabytes.
+3. **Payload budget** — proposed in `3D_ENHANCEMENT_PLAN.md` §12: kit plus all
+   textures under 400 KB. Needs the owner's agreement before Phase 04.
+4. **Brand accent** — D-012 proposes charcoal and the brand red in place of
+   emerald. Needs a yes, or BioGreen's own brand sheet.
+5. **Vercel preview (E-21)** — a preview URL is public to anyone holding the
+   link. Needs explicit approval before anything is deployed.
 
 ## Next action
 
-Owner reads `enhancement-notes/ENHANCEMENT_OPPORTUNITIES.md` and chooses which
-block to approve first. The recommendation is Block A (five small fixes, almost
-no risk) followed by Block B (the premium look). **Nothing proceeds until then.**
+Owner reviews the four blueprint documents and approves, amends, or redirects.
+On approval, Phase 03 (Block A — five small fixes, almost no risk) is the
+recommended start, followed by Phase 04 (Block B — the premium look).
+**No code changes until then.**

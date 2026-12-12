@@ -90,3 +90,36 @@ Published figures still belong to the research note.
 **Why:** both code figures were changed later, for a stated reason, with the
 evidence written beside them. The fix is to annotate the note (E-18), never to
 "restore" the older numbers.
+
+### D-011 — Phases renumbered once more, for the blueprint
+**2026-12-13 · Phase 02**
+Phase 02 is the **design blueprint**. The implementation blocks move down one:
+Block A → Phase 03, B → 04, C → 05, D → 06, E → 07, F → 08, regression → 09,
+optional extras → new Phase 10.
+**Why:** the owner's phase numbering is authoritative and the blueprint took the
+02 slot. No requirement under the old numbering had been started, so nothing is
+in flight and no evidence is orphaned. This is the last renumbering: Phases
+03–10 now match the approved plan.
+
+### D-012 — Propose the brand's own colours, and retire emerald
+**2026-12-13 · Phase 02 (proposal, needs approval)**
+The interface accent should become charcoal `#282A2C` with brand red `#ED1B24`
+used sparingly; amber stays for "auf Anfrage"; Tailwind emerald is retired.
+**Why:** `#ED1B24` is `primaryAccent` and `#282A2C` is `text_color` in
+Hühnerbaron's own captured theme, with Montserrat as the typeface. The emerald
+currently in the app matches nothing the brand publishes. The coop stays the
+only green thing on screen, which is how a showroom reads.
+**Caveat:** if BioGreen holds a brand sheet, it supersedes this. Nothing was
+invented — every value is quoted from `reference/product-page.html`.
+
+### D-013 — Brand colours read from the captured page, product colours sampled
+**2026-12-13 · Phase 02**
+Interface colours come from the captured Shopify theme config; product colours
+come from Pillow samples of the reference photographs, recorded as *photographic
+samples under their own lighting, not material albedos*.
+**Why:** it keeps "do not invent brand guidelines" verifiable. It also settled
+the central design question: the model's albedos already sit in the same family
+as the photographs, so the gap between render and reality is **lighting**, and
+the plan spends its effort there rather than on repainting the coop.
+The payment-widget colours in the captured markup (Visa, Mastercard, Maestro)
+were identified and excluded.
