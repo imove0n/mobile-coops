@@ -253,6 +253,25 @@ Report: `enhancement-notes/phase-09-presentation.md`. Evidence: `qa/presentation
 
 ---
 
+## PHASE 10 — Independent quality and regression audit
+
+Deliverables: `qa/FINAL_AUDIT.md`, `qa/REGRESSION_REPORT.md`, `qa/BEFORE_AFTER.md`.
+
+| ID | Requirement | Status | Evidence |
+| --- | --- | --- | --- |
+| P10-R01 | Compare against the recorded baseline; inspect the diff for unintended changes | `[x]` | 48 files, +3,958/−434; protected contracts checked **by diff** |
+| P10-R02 | Run the existing suite; do not weaken tests | `[x]` | 76/76; the four baseline files **unchanged by diff**, 48 of the tests still theirs |
+| P10-R03 | Configuration audit incl. serialisation, restoration, share compatibility | `[x]` | 192/128; three URLs restored; both malformed paths asserted |
+| P10-R04 | Geometry audit; no new unexplained intersections; nothing disabled | `[x]` | 456 pairs, 0 unexpected, skirt −0.060 — identical to baseline |
+| P10-R05 | Visual audit with before/after comparisons | `[x]` | 25 pairs, 87–97% changed; `qa/BEFORE_AFTER.md` |
+| P10-R06 | Commercial audit | `[x]` | `product.json` byte-identical; no checkout/CRM strings; no invented prices |
+| P10-R07 | Performance audit; correct significant regressions | `[x]` | Draw calls flat on desktop; **the loading regression was found and fixed** |
+| P10-R08 | Build, type and lint checks; assets present | `[x]` | `tsc` clean, build clean, all assets in `dist/`. **No linter is configured** — recorded, pre-existing |
+| P10-R09 | Verdict per requirement with evidence; reopen where needed | `[x]` | 195 rows: 185 PASS, 3 OPEN, 4 BLOCKED, 1 MISSING, 2 OUT OF SCOPE. **BA-R01 and BA-R03 reopened and fixed** |
+| P10-R10 | Produce the three audit documents; update persistent files | `[x]` | this hand-off |
+
+---
+
 ## The remaining work — blocks, not phase numbers
 
 Phase numbers now follow the owner's instructions as they arrive, so the
@@ -265,10 +284,10 @@ IDs whatever slot it lands in (see `DECISIONS.md` D-014). Requirements come from
 
 | ID | Requirement | Enhancement | Status |
 | --- | --- | --- | --- |
-| BA-R01 | German number formatting in the specification table | E-13 | `[ ]` |
+| BA-R01 | German number formatting in the specification table | E-13 | `[x]` — **reopened and fixed in the Phase 10 audit**; the German summary now reads `2,4 × 2,3 × 2,4 m` |
 | BA-R02 | Square the "Oben" camera preset | E-14 | `[x]` — closed in Block B: the preset needed an explicit up-vector, and that lives in the framing code |
-| BA-R03 | Loading indicator tied to the kit, not the manifest | E-06 | `[ ]` |
-| BA-R04 | Phone summary sheet behaviour | E-15 | `[ ]` |
+| BA-R03 | Loading indicator tied to the kit, not the manifest | E-06 | `[x]` — **reopened and fixed in the Phase 10 audit**; a regression amplified by the 2.2× larger kit |
+| BA-R04 | Phone summary sheet behaviour | E-15 | `[x]` — superseded by the Phase 05 sheet; `qa/interface/m4-phone-summary.png` |
 | BA-R05 | Annotate the superseded figures in the research note | E-18 | `[ ]` |
 
 ## BLOCK B — the premium look  *(delivered 2026-12-13, approved start)*
@@ -306,7 +325,7 @@ Report: `enhancement-notes/block-c-explains-itself.md`.
 | BD-R01 | Interface hierarchy and premium presentation | E-04 | `[x]` — delivered as Phase 05 |
 | BD-R02 | Enquiry route — no cart, no backend, no checkout | E-11 | `[x]` — delivered in Phase 09 as a labelled demonstration with no recipient |
 | BD-R03 | Surface the capacity conflict honestly | E-12 | `[x]` — delivered in Phase 08, with the price conflict, the solar dependency and the window caveat |
-| BD-R04 | Pricing tests and honesty rules provably unchanged | — | `[ ]` |
+| BD-R04 | Pricing tests and honesty rules provably unchanged | — | `[x]` — `pricing.ts` diff is one added helper; three edge cases asserted on rendered text |
 
 ## BLOCK E — ground and geometry
 
@@ -328,13 +347,13 @@ Report: `enhancement-notes/block-c-explains-itself.md`.
 
 | ID | Requirement | Status |
 | --- | --- | --- |
-| BG-R01 | All 48 existing tests pass, plus new ones | `[ ]` |
-| BG-R02 | All 192 configurations resolve; geometry audit clean | `[ ]` |
-| BG-R03 | `qa/enhanced/` matches `qa/baseline/` state for state | `[ ]` |
-| BG-R04 | Pre-existing share URLs resolve identically | `[ ]` |
-| BG-R05 | DE and EN both complete | `[ ]` |
-| BG-R06 | Pricing honesty rules provably unchanged | `[ ]` |
-| BG-R07 | Performance measured against the budget in `3D_ENHANCEMENT_PLAN.md` §12 | `[ ]` |
+| BG-R01 | All 48 existing tests pass, plus new ones | `[x]` — 76/76; the baseline four files untouched by diff |
+| BG-R02 | All 192 configurations resolve; geometry audit clean | `[x]` — 192/128; 456 pairs, 0 unexpected |
+| BG-R03 | `qa/enhanced/` matches `qa/baseline/` state for state | `[x]` — 25 pairs compared, 87–97% changed |
+| BG-R04 | Pre-existing share URLs resolve identically | `[x]` — three asserted plus both malformed paths |
+| BG-R05 | DE and EN both complete | `[x]` — 157 keys, none missing a language, no placeholder mismatch |
+| BG-R06 | Pricing honesty rules provably unchanged | `[x]` — see BD-R04 |
+| BG-R07 | Performance measured against the budget in `3D_ENHANCEMENT_PLAN.md` §12 | `[x]` — kit 274,620 B of 400 KB; `qa/BEFORE_AFTER.md` §3 |
 | BG-R08 | Vercel preview — **only on explicit approval**; the URL is public to anyone holding it | `[ ]` |
 
 ## BLOCK H — optional presentation extras

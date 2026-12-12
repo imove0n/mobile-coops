@@ -474,3 +474,23 @@ BE-R01 - the predator skirt hanging 60 mm below ground on skids, found in
 Phase 00 - is still open in 48 configurations. A believable outdoor ground is
 exactly what would expose it. Building the thing that reveals a known defect,
 for a stakeholder demonstration, is the wrong order.
+
+### D-052 — Two closed items reopened by the audit, and fixed
+**2026-12-13 · Phase 10**
+`BA-R01` (German decimal separators) and `BA-R03` (loading indicator) were
+reopened and fixed during the independent audit.
+**Why:** BA-R01 was found in the Phase 01 audit as UX-03, survived the Phase 05
+interface rewrite, and was still printing `2.4 × 2.3 × 2.4 m` to German
+customers - the default language getting foreign punctuation. BA-R03 is more
+than a defect: the loading indicator watched the 2.7 KB manifest rather than
+the 275 KB kit, and the approved bevels made the kit 2.2 times larger, so work
+we shipped made an existing bug materially worse. That makes it a regression,
+and the audit brief says to correct those.
+
+### D-053 — The audit records its own false alarm
+**2026-12-13 · Phase 10**
+The first i18n completeness check reported 16 keys missing a language. They
+were not: the regex stopped at the `}` inside placeholders like `{n}`. A
+corrected parse found 157 keys, all complete.
+**Why it is written down:** an audit that quietly deletes its own mistakes is
+worth no more than the claims it was brought in to check.

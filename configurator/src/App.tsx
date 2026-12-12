@@ -7,7 +7,7 @@
  * saved copy: otherwise sending somebody a link would show them whatever
  * they last built instead of what was sent.
  */
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { optionById, packById, runningById } from './logic/catalogue'
 import { hinges as readHinges, openable } from './logic/openings'
 import { CUTAWAY_HIDE, cutaway, resolveParts } from './logic/resolve'
@@ -158,6 +158,9 @@ export default function App() {
   const setSelected = useConfigStore((s) => s.setSelected)
   const setPresenting = useConfigStore((s) => s.setPresenting)
   const [summaryOpen, setSummaryOpen] = useState(false)
+  // The KIT, not the manifest. See scene/Scene.tsx.
+  const [kitReady, setKitReady] = useState(false)
+  const onReady = useCallback(() => setKitReady(true), [])
   const { focus: changeFocus, message } = useChangeFeedback(config)
   const [pick, setPick] = useState<Focus | null>(null)
   const pickNonce = useRef(0)
@@ -276,11 +279,12 @@ export default function App() {
         focus={focus}
         presenting={presenting}
         reframe={reframe}
+        onReady={onReady}
       />
 
       <SceneOverlay show={!presenting} selected={selected} onSelect={setSelected} />
 
-      {!manifest && (
+      {!kitReady && (
         <p className="pointer-events-none absolute inset-x-0 top-1/2 text-center text-sm text-neutral-600">
           {t('loading')}
         </p>

@@ -73,6 +73,20 @@ export function headline(q: Quote): { kind: 'exact' | 'from' | 'request'; value:
   return { kind: q.incomplete ? 'from' : 'exact', value: q.subtotal }
 }
 
+/**
+ * A plain number in the customer's own notation.
+ *
+ * German writes 2,4 where English writes 2.4, and the specification table was
+ * printing raw template literals - so the DEFAULT language was the one
+ * showing foreign decimal points. Caught in the Phase 01 audit as UX-03 and
+ * still there at the Phase 10 audit; fixed here.
+ */
+export function formatNumber(value: number, locale: 'de' | 'en' = 'de'): string {
+  return new Intl.NumberFormat(locale === 'de' ? 'de-DE' : 'en-GB', {
+    maximumFractionDigits: 2,
+  }).format(value)
+}
+
 export function formatEuro(value: number, locale: 'de' | 'en' = 'de'): string {
   return new Intl.NumberFormat(locale === 'de' ? 'de-DE' : 'en-GB', {
     style: 'currency',

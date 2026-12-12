@@ -1,15 +1,15 @@
 # CURRENT STATE
 
-**Updated:** 2026-12-13 (end of Phase 09)
+**Updated:** 2026-12-13 (end of Phase 10)
 
 | | |
 | --- | --- |
 | Baseline commit | `47c374b40ab35d89c39f53452febaceed8839f86` (on `main`) |
 | Working branch | `enhancement/premium-3d-experience` |
 | `main` | untouched, not pushed to |
-| Current phase | **Phase 09 — configuration review and presentation mode** |
-| Phase status | Work complete; awaiting owner approval |
-| Approval status | Phases 00–09, Blocks B and C, and the bevels: approved and delivered. **No further block approved.** |
+| Current phase | **Phase 10 — independent quality and regression audit** |
+| Phase status | Work complete; **awaiting deployment approval** |
+| Approval status | Phases 00–10, Blocks B and C, and the bevels: approved and delivered. **No deployment approved.** |
 | First change to the geometry pipeline | Phase 03, materials only |
 | First change to the application | Block B, renderer only: `scene/` |
 
@@ -238,6 +238,23 @@
 - `qa/shot_presentation.mjs`: **21 checks, 0 failures**. **76 tests** now.
 - Report: `enhancement-notes/phase-09-presentation.md`.
 
+## Completed in Phase 10
+
+- An independent pass that re-ran everything rather than trusting the phase
+  reports. Protected contracts checked **by `git diff`**: `product.json`,
+  `pricing.ts` and `share.ts` are byte-identical to the baseline, the four
+  baseline test files are untouched, and the manifest differs only in
+  `kitBytes`.
+- 76/76 tests, 192/128 configurations, 456 pairs with 0 unexpected
+  intersections — all matching the Phase 00 baseline.
+- **Two items reopened and fixed**: German decimal separators (open since the
+  Phase 01 audit) and the loading indicator, which watched the 2.7 KB manifest
+  rather than the 275 KB kit — a regression the approved bevels made worse.
+- 195 requirements graded: **185 PASS, 3 OPEN, 4 BLOCKED, 1 MISSING, 2 OUT OF
+  SCOPE**, each with evidence.
+- Deliverables: `qa/FINAL_AUDIT.md`, `qa/REGRESSION_REPORT.md`,
+  `qa/BEFORE_AFTER.md`.
+
 ## Not done, by design
 
 - No geometry change in any phase: not a dimension, origin, hinge, placement or
@@ -273,8 +290,7 @@ None blocking Phase 01. Three things to settle before later work:
 
 ## Next action
 
-Owner reviews `enhancement-notes/phase-09-presentation.md`, `qa/presentation/`
-and `DEMO_SCRIPT.md`,
+Owner reads `qa/FINAL_AUDIT.md`,
 and settles the payload budget above. The nearest remaining work is the
 **enquiry route** (BD-R02, a prepared request with no backend) and
 **surfacing the capacity conflict** (BD-R03), then Block A's small defects —

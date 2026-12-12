@@ -452,8 +452,15 @@ function Ground() {
  * Nothing renders until the kit has loaded, and Suspense needs something
  * to suspend on. useKit does the suspending; this just gives it a home.
  */
-function Loaded(props: CoopProps) {
+function Loaded({ onReady, ...props }: CoopProps & { onReady: () => void }) {
   useKit()
+  // Reached only once the GLB has arrived and been parsed - useKit suspends
+  // until then. The manifest is 2.7 KB and lands almost immediately; the kit
+  // is 275 KB, and telling the customer the product is ready when only the
+  // manifest has arrived is what left them looking at an empty field.
+  useEffect(() => {
+    onReady()
+  }, [onReady])
   return <Coop {...props} />
 }
 
@@ -476,9 +483,10 @@ type Props = CoopProps & {
   focus: Focus | null
   presenting: boolean
   reframe: number
+  onReady: () => void
 }
 
-export function Scene({ view, focus, presenting, reframe, ...coop }: Props) {
+export function Scene({ view, focus, presenting, reframe, onReady, ...coop }: Props) {
   const controls = useRef<OrbitControlsImpl | null>(null)
   // What is on the coop, and how high it stands. Both change the bounds the
   // camera has to frame.
@@ -543,7 +551,7 @@ export function Scene({ view, focus, presenting, reframe, ...coop }: Props) {
       <Ground />
 
       <Suspense fallback={null}>
-        <Loaded {...coop} />
+        <Loaded {...coop} onReady={onReady} />
       </Suspense>
 
       <CameraRig

@@ -9,7 +9,7 @@
 import { useState } from 'react'
 import { BASE_FITTINGS, MODEL, PACKS, PRICES_CAPTURED_ON, optionById } from '../logic/catalogue'
 import { notesFor } from '../logic/notes'
-import { formatEuro, headline, quote } from '../logic/pricing'
+import { formatEuro, formatNumber, headline, quote } from '../logic/pricing'
 import { requestText } from '../logic/request'
 import { shareUrl } from '../logic/share'
 import { useConfigStore } from '../store/useConfigStore'
@@ -40,6 +40,8 @@ export function Summary({ onClose }: { onClose: () => void }) {
     ? `${MODEL.hensAlt.freeRange} / ${MODEL.hensAlt.organic}`
     : null
 
+  // German writes 2,4 where English writes 2.4.
+  const n = (v: number) => formatNumber(v, locale)
   const [copiedLink, setCopiedLink] = useState(false)
   const [copiedRequest, setCopiedRequest] = useState(false)
   const link = shareUrl(config)
@@ -180,12 +182,12 @@ export function Summary({ onClose }: { onClose: () => void }) {
           <Row label={t('area')} value={`${MODEL.area.toLocaleString(locale)} m²`} />
           <Row
             label={t('bodySize')}
-            value={`${MODEL.body.x} × ${MODEL.body.y} × ${MODEL.body.h} m`}
+            value={`${n(MODEL.body.x)} × ${n(MODEL.body.y)} × ${n(MODEL.body.h)} m`}
           />
-          <Row label={t('footprint')} value={`${MODEL.footprint.x} × ${MODEL.footprint.y} m`} />
+          <Row label={t('footprint')} value={`${n(MODEL.footprint.x)} × ${n(MODEL.footprint.y)} m`} />
           <Row
             label={t('clearHeight')}
-            value={`${MODEL.clear.front} / ${MODEL.clear.back} m`}
+            value={`${n(MODEL.clear.front)} / ${n(MODEL.clear.back)} m`}
           />
           <Row label={t('weight')} value={`ca. ${MODEL.weightKg} kg`} />
           <Row label={t('panel')} value={`${MODEL.panelMm} mm`} />
