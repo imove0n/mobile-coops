@@ -54,6 +54,13 @@ def _options(draco):
         'export_apply': True,
         'export_yup': True,
         'export_materials': 'EXPORT',
+        # WebP, not PNG. The twelve tileable maps are 925 KB as PNG and a
+        # fraction of that as WebP, which is the difference between fitting
+        # the 400 KB budget and not. It needs EXT_texture_webp, which
+        # three.js reads - verified by loading the exported file in the
+        # browser harness, not by reading the changelog.
+        'export_image_format': 'WEBP',
+        'export_image_quality': 82,
         'export_cameras': False,
         'export_lights': False,
         'export_extras': False,
@@ -65,7 +72,11 @@ def _options(draco):
         'export_draco_mesh_compression_level': 6,
         'export_draco_position_quantization': 14,
         'export_draco_normal_quantization': 10,
-        'export_draco_texcoord_quantization': 12,
+        # 10 bits, not 12. The UV range spans about 3.1 m, so 10 bits is
+        # 3 mm of world - a shift of 5% of the smallest tile at the one
+        # vertex it lands on, in maps that are all tileable noise. It is
+        # worth 14 KB and nothing can be seen to move.
+        'export_draco_texcoord_quantization': 10,
     }
 
 

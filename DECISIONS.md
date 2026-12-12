@@ -560,3 +560,105 @@ honeycomb over 1.4 x 1.6 m at a realistic cell size is several thousand faces
 for a difference you cannot resolve from inside the coop, where the grid is
 seen at an acute angle under a bird. If it is ever wanted, it belongs in
 Wave 3 as a normal map with an alpha, not as geometry.
+
+### D-059 — Textures are generated here, not downloaded
+**2026-12-13 · Photorealism Phase 02**
+`blender/textures.py` builds six tileable families — paint, zinc, rubber,
+ply, turf, PV — as twelve maps, and nothing is fetched from anywhere.
+**Why:** the brief allows original or authorised textures only, and the one
+thing that must never happen is the manufacturer's photographs projected onto
+the model. Generating them also buys the property a downloaded tile rarely
+has: they are exactly tileable, so a 0.5 m square repeats across a 2.4 m wall
+with no seam.
+**How the scale survives export:** one UV layer in METRES, and each material
+puts a Mapping node in front of its texture scaled 1/tile. The exporter turns
+that into `KHR_texture_transform`. Verified by parsing the exported GLB and
+by watching the WebGL uploads in a browser, not by reading a changelog.
+
+### D-060 — The UV projection is per VERTEX, and that is worth 134 KB
+**2026-12-13 · Photorealism Phase 02**
+`uv_world()` picks the projection axis from the vertex normal, not the face
+normal, so every loop on a vertex gets the same pair and nothing splits.
+**Why:** a per-face box projection is the textbook answer and it is
+discontinuous wherever the dominant axis changes — on a model assembled from
+several thousand small boxes, nearly every edge. glTF can only store a
+discontinuity by duplicating the vertex, and the duplicate costs the position
+and the normal again as well as the UV. **Measured: 220,640 bytes for the
+per-face version, against 215,332 for the entire geometry.** Per vertex it is
+86,956.
+**What it costs instead:** a little skew where three faces meet and the
+vertices disagree about the axis. Every map here is tileable noise with no
+horizon and no lettering, and the one map with structure — the PV cell grid —
+sits on a flat slab whose vertices all agree.
+
+### D-061 — The green albedo is NOT changed, and now there is a measurement
+**2026-12-13 · Photorealism Phase 02**
+`qa/photorealism/tools/sample_colour.py` reads the coated green and the
+galvanising off the photographs, decoding sRGB properly and white-balancing
+the studio shot on its own background.
+
+| photograph | green, R/G and B/G | condition |
+| --- | --- | --- |
+| `26-...-hauptbild` | 0.58 / 0.68 | studio, white backdrop, neutral |
+| `27-...-wetterfest` | 0.66 / 0.24 | full sun |
+| `35-...-versetzbar` | 0.83 / 0.78 | overcast |
+| **the model** | **0.58 / 0.42** | — |
+
+**The three photographs disagree with each other by far more than any of them
+disagrees with the model.** The blue ratio alone spans 0.24 to 0.78. There is
+no defensible way to pick one, so the Phase 02 finding stands: the albedo is
+right and the lighting is what differs. PR-002 said not to change it; this is
+the measurement that backs it up rather than repeating it.
+**Galvanising fares better:** the studio corner post reads neutral
+(1.00/1.00) and the skirt close-up slightly cool (0.88/1.06); the model sits
+between them at 0.91/1.07. PR-008 verified.
+
+### D-062 — Roughness map means are measured, not written down
+**2026-12-13 · Photorealism Phase 02**
+A roughness map here is a MODULATION hovering just under white, and the
+material's own number rides in front of it as a Math MULTIPLY that the
+exporter writes as `roughnessFactor`. The divisor has to be the map's actual
+mean or the two do not cancel.
+**Why it is a decision and not a detail:** the first cut used hand-written
+constants and every one of them was wrong. The exported file said so out
+loud — `coop_green` came out at `roughnessFactor` 0.83 where Phase 03 had
+measured 0.38, and `panel_white` hit the clamp at 1.00. `ensure()` now
+measures each map and `wire()` divides by that, which cannot drift when a map
+is redrawn.
+
+### D-063 — Glazing is alpha, and the kit now agrees with the renderer
+**2026-12-13 · Photorealism Phase 02**
+The kit's `glazing` material is transparent in Blender too, at the same 0.28
+the renderer has used since Block B.
+**Why alpha and not `KHR_materials_transmission`:** transmission in three.js
+means re-rendering the scene into a buffer, for one 0.40 × 0.44 m pane seen
+against a dark interior. The brief allows "an optimized browser-compatible
+alternative" and this is one.
+**What changed is the agreement.** The kit used to carry an opaque stand-in
+that only Cycles ever saw, so a Blender render and the browser showed
+different windows. They now show the same one.
+**The physical glazing is still separate from the interior view's ghosting:**
+Coop.tsx fades the real materials and restores them from a saved base state.
+There is no second "transparent wall" material for the two to be confused
+with.
+
+### D-064 — The door's window had never been cut
+**2026-12-13 · Photorealism Phase 02**
+The pane and both its frames have been in `_door` since the door was built,
+and the leaf behind them had no hole in it: the glass was embedded in 45 mm
+of green steel, so what a customer saw through that galvanised surround was
+the door.
+**How it was found:** a material close-up aimed straight at the glazing came
+back flat green. At any ordinary distance a green rectangle inside a frame
+reads as a window with something dark behind it, which is why eleven phases
+of screenshots went past it.
+**Risk:** none that the audit can see — a boolean cut only removes material,
+so no clearance can get worse. Re-run anyway: 456 pairs, 0 unexpected.
+
+### D-065 — The tyre is charcoal, not black
+**2026-12-13 · Photorealism Phase 02**
+`RUBBER` goes from 0.014 to 0.021 linear.
+**Why:** the brief asks for this one by name, and it is right. At 0.014 the
+sidewall had no shading left to read and the new tread blocks disappeared
+into their own shadow. A tyre photographs as a very dark grey and never as
+zero.

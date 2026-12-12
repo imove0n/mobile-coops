@@ -133,3 +133,30 @@ opened. They are numbered on from PR-032 and carry the same categories.
 | PR-028 | **Done** — eased perch ends |
 | PR-023 | **Not done, by decision** — see D-058 |
 | PR-024 / PR-025 | **Still blocked on BioGreen.** Two manufacturer sources disagree about the water tank |
+
+---
+
+# ADDENDUM — photorealism Phase 02, 2026-12-13
+
+## Rows this phase settled
+
+| ID | Outcome |
+| --- | --- |
+| PR-001 | **Done** — orange peel on the coated panels, deliberately at the edge of visible |
+| PR-002 | **Verified and unchanged.** The albedo is measured now, not asserted: three photographs disagree with each other by more than any of them disagrees with the model. See D-061 |
+| PR-007 | **Done** — zinc spangle as a wrapping Voronoi at a 12 mm grain, each cell its own tilt and gloss. The single biggest change of the phase |
+| PR-008 | **Verified and unchanged** — the model sits between the studio and close-up zinc readings |
+| PR-013 | **Done** — nest matting pile |
+| PR-015 | **Done** — the glazing is alpha, in the kit as well as the renderer. D-063 |
+| PR-016b | **Dropped** — tyre sidewall lettering. The brief forbids invented branding and none is authorised |
+| PR-020 | **Done** — the CEE enclosure lid is a separate material and reads as a window |
+| PR-027 | **Done**, and not as grain: a Siebdruck board is screen-printed with an anti-slip MESH, which is what the map carries |
+| PR-035 | **Done** — the sash has its own polycarbonate material and fine flutes. Real translucency stays out: it would need depth sorting against its own ribs for a gain that only shows at arm's length |
+
+## New this phase
+
+| ID | Subject | Finding | Cat | Conf |
+| --- | --- | --- | --- | --- |
+| PR-036 | Door glazing | **The pane had never been cut through the leaf** — the glass sat inside 45 mm of green steel, so the window showed the door. Cut; audit unchanged. D-064 | **C** | high |
+| PR-037 | Tyre base colour | Charcoal, not black: at 0.014 linear the sidewall had no shading left to read. D-065 | **A** | high |
+| PR-038 | Perch stringers | Galvanised in the model, **white painted steel** in `21-q40--wasser.jpg`. Not changed: this phase was materials for surfaces that carry maps, and this is a one-line value | **A** | high |

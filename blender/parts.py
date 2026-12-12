@@ -31,6 +31,7 @@ import bpy
 
 import materials
 import detail
+import textures
 
 # ------------------------------------------------------------ the body --
 
@@ -231,18 +232,22 @@ def mat(name, rgb, rough=0.6, metal=0.0):
 
 
 def M():
-    """Flat PBR, no textures - so there is nothing to bake before export.
+    """PBR with tileable maps, generated here and shipped in the GLB.
 
-    The ErnteMAXX kit has to bake because its boards carry wood grain. Every
-    surface here is painted steel or galvanising, which glTF carries as plain
-    base colour, roughness and metalness. Adding a bake step would only ship
-    megabytes of flat-coloured images.
-
-    The definitions moved to materials.py in Phase 03, so the material work
+    The definitions moved to materials.py in Phase 03 so the material work
     could be reviewed and reverted without a line of geometry moving. The
-    keys are unchanged, and four new `zinc*` keys were added there.
+    keys are unchanged.
+
+    Until Phase 02 of the photorealism programme this returned flat values
+    and said so: "every surface here is painted steel or galvanising, which
+    glTF carries as plain base colour, roughness and metalness". That was
+    true and it was also the limit of it. What a value cannot do is VARY
+    across a surface, and the three things that most say "manufactured" -
+    zinc spangle, the orange peel in a powder coat, and the mesh pressed
+    into a Siebdruck floor - are all variation. textures.py generates them
+    as tileable maps; nothing is downloaded and no photograph is projected.
     """
-    return materials.build()
+    return materials.build(textures.ensure())
 
 
 def mesh_obj(name, verts, faces, material=None):
@@ -553,6 +558,49 @@ def bevel_part(o, width=None, segments=BEVEL_SEGMENTS):
     return o
 
 
+def uv_world(o):
+    """A box projection in METRES, chosen per VERTEX so nothing splits.
+
+    One UV unit is one metre everywhere, which is what lets each material
+    pick its own tile size through a Mapping node instead of every part
+    needing its own unwrap.
+
+    The axis is taken from the VERTEX normal, not the face normal, and every
+    loop on a vertex gets the same pair. That one choice is worth about
+    140 KB in the shipped kit. A per-face box projection is the textbook
+    answer and it is discontinuous at every edge where the dominant axis
+    changes - which, on a model assembled from several thousand small boxes,
+    is nearly every edge. glTF cannot store a discontinuity except by
+    duplicating the vertex, so the exporter splits, and the split costs the
+    POSITION and the NORMAL again as well as the UV. Measured: 220,640 bytes
+    for the per-face version against 215,332 for the entire geometry.
+
+    What it costs instead is a little skew. Where three faces meet at a
+    corner the vertices there may project on different axes, so the mapping
+    inside those faces is no longer affine and the texture warps slightly.
+    Every map here is tileable noise with no horizon and no lettering, so
+    there is nothing in them for a warp to spoil - and the one map that does
+    have structure, the PV cell grid, sits on a flat slab whose vertices all
+    agree.
+
+    Written out rather than run through bpy.ops.uv.cube_project: the
+    operator wants an edit-mode context a --background run does not reliably
+    have, and it cannot be told to decide per vertex anyway.
+    """
+    me = o.data
+    uv = me.uv_layers.get('world') or me.uv_layers.new(name='world')
+    coords = []
+    for v in me.vertices:
+        nx, ny, nz = abs(v.normal[0]), abs(v.normal[1]), abs(v.normal[2])
+        ax = 0 if nx >= ny and nx >= nz else (1 if ny >= nz else 2)
+        c = v.co
+        coords.append((c.y, c.z) if ax == 0 else
+                      (c.x, c.z) if ax == 1 else (c.x, c.y))
+    for li, loop in enumerate(me.loops):
+        uv.data[li].uv = coords[loop.vertex_index]
+    return o
+
+
 def join_part(name, objs):
     """One object per part, which is one glTF node the app can toggle."""
     objs = [o for o in objs if o is not None]
@@ -571,6 +619,7 @@ def join_part(name, objs):
     col.objects.link(o)
     bevel_part(o, BEVEL_OVERRIDE.get(name))
     smooth_part(o)
+    uv_world(o)
     return o
 
 
@@ -871,14 +920,28 @@ def _door(m, name, width):
     x0, x1 = cx - width / 2, cx + width / 2
     rd = PANEL_T + LINING_T
 
-    leaf = [box('leaf', (width - 0.01, 0.045, DOOR_H - 0.01), (cx, -hy - 0.012, z), m['green'])]
+    leaf_slab = box('leaf', (width - 0.01, 0.045, DOOR_H - 0.01), (cx, -hy - 0.012, z), m['green'])
+    leaf = [leaf_slab]
     leaf += frame('dframe', width, DOOR_H, (cx, -hy - 0.012, z), 'y', m['zinc'])
     leaf.append(box('glass', (dw, 0.006, dh), (cx, -hy - 0.030, FLOOR_Z + dz), m['glass']))
     leaf += frame('dwin', dw, dh, (cx, -hy - 0.034, FLOOR_Z + dz), 'y', m['zinc'], t=0.025, d=0.020)
     # White inside, like the panel it is cut from - and now something you
     # actually see, because the leaf turns its back to you when it opens.
-    leaf.append(box('leaf_lining', (width - 0.03, 0.006, DOOR_H - 0.03),
-                    (cx, -hy + 0.013, z), m['white']))
+    leaf_lin = box('leaf_lining', (width - 0.03, 0.006, DOOR_H - 0.03),
+                   (cx, -hy + 0.013, z), m['white'])
+    leaf.append(leaf_lin)
+    # CUT THE WINDOW. The pane and both its frames have been here since the
+    # door was built, and the leaf behind them never had a hole in it - so
+    # the glass was embedded in 45 mm of green steel and what a customer saw
+    # through that galvanised surround was the door. It took a material
+    # close-up aimed straight at the glazing to notice, because at any
+    # ordinary distance a green rectangle inside a frame reads as a window
+    # with something dark behind it.
+    #
+    # A cut only ever removes material, so no clearance can get worse; the
+    # audit is re-run anyway.
+    for host in (leaf_slab, leaf_lin):
+        cut(host, box('win_cut', (dw, 0.4, dh), (cx, -hy, FLOOR_Z + dz)))
     # Lever pair, long backplate, key barrel and the brass forend down the
     # free edge - 17-Q40-grosse-Tuer.jpg, which is a close-up of this exact
     # fitting. What was here was the backplate on its own with no lever on

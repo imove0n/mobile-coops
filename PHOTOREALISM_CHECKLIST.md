@@ -82,15 +82,45 @@ matching before is `qa/showcase/beveled/` (fittings) and
 | PR-034 | Door weatherstrip | `[x]` new this phase |
 | PR-035 | Window sash is polycarbonate, not steel panel | `[~]` material and flutes done; **real transmission is Wave 1**, with PR-015 |
 
-### Wave 3 — category B (needs UV layers: mesh data, approval required)
+---
+
+## Phase 02 — PBR materials and texture production
+
+Delivered on branch `photorealism/product-accuracy`. Evidence is a Cycles
+close-up pair in `qa/photorealism/materials/` (`-before` against `-after`,
+same camera, same neutral studio) unless a row says otherwise.
+
+| ID | Requirement | Status | Evidence |
+| --- | --- | --- | --- |
+| PH02-R01 | Material 01 — green sandwich panels | `[x]` | `m1-panel-green`. Albedo UNCHANGED and now measured, D-061; orange peel added at the edge of visible; no dirt, scratches or weathering |
+| PH02-R02 | Material 02 — hot-dip galvanising | `[x]` | `m2-galvanised`. Voronoi spangle at a 12 mm grain, per-cell gloss and tilt. The single biggest change in the phase |
+| PH02-R03 | Material 03 — roof | `[x]` | `m5-roof`. Same paint family, flatter; no invented tiles or corrugation |
+| PH02-R04 | Material 04 — rubber tyres | `[x]` | `m3-tyre`. Charcoal not black (D-065), fine moulding grain, no lettering |
+| PH02-R05 | Material 05 — hubs and fittings | `[x]` | `m3-tyre`. Rim, bolts and cap read as galvanised steel, not chrome |
+| PH02-R06 | Material 06 — windows | `[x]` | `m4-glazing`. Alpha, not transmission (D-063) — **and the pane had never been cut through the leaf** (D-064) |
+| PH02-R07 | Material 07 — protective mesh | `[x]` | Real geometry, round wire, from Phase 01; `galvanised_mesh` softened and given the zinc family at an 0.18 m tile. No alpha card, so no sorting artefacts |
+| PH02-R08 | Material 08 — interior floor | `[x]` | `m6-floor-ply`. The Siebdruck anti-slip mesh, not plank grain |
+| PH02-R09 | Material 09 — interior equipment | `[x]` | `m7-feeder`, `m8-water`. Seven distinct substances; nothing assumed galvanised |
+| PH02-R10 | Material 10 — water system | `[~]` | `m8-water`. Plastic materials in place; the tank itself is **PR-024, blocked** |
+| PH02-R11 | Material 11 — solar panel | `[x]` | `m9-solar`. Cells, gaps, busbars and fingers at a true 156 mm pitch |
+| PH02-R12 | Original textures, correct real-world scale | `[x]` | `blender/textures.py`; nothing downloaded, no photograph projected. D-059 |
+| PH02-R13 | No baked directional lighting | `[x]` | Every map is normal, roughness or flat base colour. The model responds correctly when rotated — `qa/photorealism/materials/browser-after.png` |
+| PH02-R14 | Colour management | `[x]` | Data maps created AND saved as Non-Color; only `pv_c` is sRGB. The first run had this backwards in a way that silently blanked every map |
+| PH02-R15 | Sensible resolutions, reusable tiles | `[x]` | 512 for the six prominent families, 256 rubber, 128 turf. No 2048, no 4K. 12 images, 72,336 B in the kit |
+| PH02-R16 | Materials export correctly to glTF | `[x]` | `qa/photorealism/tools/glb_report.py` reads the file back: 27 materials, 12 WebP images, `KHR_texture_transform`, every `roughnessFactor` matching its Phase 03 value |
+| PH02-R17 | Verified in the browser, not assumed | `[x]` | `qa/photorealism/check_textures.mjs` hooks the WebGL upload: **8×512, 2×256, 2×128, 0 console errors** |
+| PH02-R18 | Payload stays inside budget | `[x]` | **370,992 B** of 400 KB |
+| PH02-R19 | Before-and-after material renders | `[x]` | Nine pairs in `qa/photorealism/materials/` |
+
+### Wave 3 — category B (needed UV layers: approved and done)
 
 | ID | Requirement | Status |
 | --- | --- | --- |
-| PR-007 | Galvanising spangle | `[!]` needs UV approval + payload budget |
-| PR-001 | Panel surface variation | `[!]` same |
-| PR-013 | Nest matting pile | `[!]` same |
-| PR-027 | Ply grain | `[!]` same |
-| PR-016b | Tyre sidewall lettering | `[!]` same |
+| PR-007 | Galvanising spangle | `[x]` Voronoi facets, 12 mm grain |
+| PR-001 | Panel surface variation | `[x]` orange peel, deliberately faint |
+| PR-013 | Nest matting pile | `[x]` turf family |
+| PR-027 | Ply grain | `[x]` — as the Siebdruck MESH, which is what this board has instead of grain |
+| PR-016b | Tyre sidewall lettering | `[-]` dropped: the brief forbids invented branding and none is authorised |
 
 ### Blocked on BioGreen
 

@@ -27,6 +27,8 @@ are right and the lighting was wrong, and nothing here contradicts it.
 """
 import bpy
 
+import textures
+
 # ---------------------------------------------------------------- the body --
 # Unchanged, both of them: read off 35-...-versetzbar.jpg in Phase 01 and
 # confirmed by sampling in Phase 02 (#444942 lit, #2b2d2a shaded).
@@ -41,7 +43,37 @@ WHITE = (0.760, 0.770, 0.755)
 # Film-faced ply is dark BROWN, not black. The old value rendered as a hole in
 # the floor; 17-Q40-grosse-Tuer.jpg shows a brown semi-gloss film.
 PLY = (0.085, 0.062, 0.042)
-RUBBER = (0.014, 0.014, 0.015)
+# Charcoal, not black. A tyre photographs as a very dark grey and never as
+# zero: at 0.014 the sidewall had no shading left to read and the tread
+# blocks vanished into it. The brief asks for this one by name.
+RUBBER = (0.021, 0.021, 0.023)
+
+
+def glass(name, rgb, rough=0.06, alpha=0.3):
+    """Glazing, as alpha rather than transmission.
+
+    Transmission in three.js means re-rendering the scene into a buffer for
+    one 0.4 x 0.44 m pane seen against a dark interior. Alpha costs nothing
+    and is within a hair of it at this size, which is why the renderer has
+    shipped the glass as alpha since Block B. What changes here is that the
+    KIT now agrees with the renderer instead of carrying an opaque stand-in
+    that only Cycles ever saw - so a Blender render and the browser show the
+    same window.
+
+    This is the PHYSICAL glazing. The milky material the interior view puts
+    on the walls is not a material at all: Coop.tsx fades the real ones and
+    restores them from a saved base state, so the two never meet.
+    """
+    m = mat(name, rgb, rough=rough)
+    b = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
+    b.inputs['Alpha'].default_value = alpha
+    b.inputs['IOR'].default_value = 1.52
+    for attr, val in (('blend_method', 'BLEND'), ('surface_render_method', 'BLENDED')):
+        try:
+            setattr(m, attr, val)
+        except (AttributeError, TypeError):
+            pass
+    return m
 
 
 def mat(name, rgb, rough=0.6, metal=0.0):
@@ -54,7 +86,42 @@ def mat(name, rgb, rough=0.6, metal=0.0):
     return m
 
 
-def build():
+# Which family of maps each material wears, and at what tile. A tile of
+# None means the family's own default, which is the size the map was drawn
+# for; the overrides are where a surface is smaller than the thing the tile
+# was designed around.
+#
+# `paint` does double duty on the mouldings. A powder coat and an injection
+# moulding both show the same shallow, slow undulation, and at a 120 mm tile
+# it reads as plastic rather than as painted steel. It costs nothing: the
+# maps are already in the file.
+SKIN = {
+    'coop_green': ('paint', None, 1.0),
+    'roof_green': ('paint', None, 0.9),
+    'panel_white': ('paint', None, 0.8),
+    'handle_green': ('paint', 0.10, 0.6),
+
+    'galvanised': ('zinc', None, 1.0),
+    'galvanised_sheet': ('zinc', 0.42, 0.9),
+    'galvanised_mesh': ('zinc', 0.18, 0.5),
+    'galvanised_rim': ('zinc', 0.30, 1.0),
+
+    'tyre': ('rubber', None, 1.0),
+    'siebdruck': ('ply', None, 0.7),
+    'nest_turf': ('turf', None, 1.0),
+    'pv_panel': ('pv', None, 1.0),
+
+    'kotrost': ('paint', 0.14, 0.7),
+    'water_tank': ('paint', 0.16, 0.6),
+    'door_abs': ('paint', 0.09, 0.7),
+    'lamp_white': ('paint', 0.09, 0.4),
+    'drinker_red': ('paint', 0.10, 0.6),
+    'nest_curtain': ('paint', 0.12, 0.8),
+    'window_poly': ('paint', 0.06, 0.5),
+}
+
+
+def build(images=None):
     """Every material the kit uses, keyed as parts.py expects.
 
     The four `zinc*` entries are the heart of this phase. One galvanised
@@ -64,7 +131,7 @@ def build():
     metal: bright, but it scatters. The feeder came out looking like a
     stainless milk churn and the chassis like painted aluminium.
     """
-    return {
+    out = {
         # -------------------------------------------------- painted steel --
         # Satin powder coat on sandwich panel. Slightly glossier than before:
         # the photographs show a clear sheen running down each rib crown.
@@ -97,7 +164,13 @@ def build():
         # ghosting forces transparent=false on every material when the view is
         # left, which would turn working glass opaque. See MATERIAL_ENHANCEMENT
         # finding M-01 - the renderer has to learn about glass first.
-        'glass': mat('glazing', (0.015, 0.018, 0.022), rough=0.06),
+        # DARK, and transparent. With alpha blending the pane contributes
+        # `alpha` of its own shading on top of what is behind it, so a light
+        # base colour is 28% of white haze laid over the view - which is how
+        # the first cut of this material rendered, as frosted glass. A real
+        # pane contributes almost nothing but its reflection, and that is
+        # what a near-black base with a 0.06 roughness gives.
+        'glass': glass('glazing', (0.042, 0.048, 0.055), rough=0.06, alpha=0.28),
         # A PV module is glass over cells: the one genuinely glossy panel on
         # the coop.
         'pv': mat('pv_panel', (0.010, 0.013, 0.030), rough=0.10),
@@ -137,3 +210,14 @@ def build():
         'lens': mat('pir_lens', (0.105, 0.108, 0.115), rough=0.32),
         'abs': mat('door_abs', (0.034, 0.035, 0.038), rough=0.42),
     }
+    if images:
+        for m in out.values():
+            skin = SKIN.get(m.name)
+            if not skin:
+                continue
+            family, tile, strength = skin
+            bsdf = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
+            textures.wire(m, family, images,
+                          rough=bsdf.inputs['Roughness'].default_value,
+                          tile=tile, normal_strength=strength)
+    return out
