@@ -6,12 +6,13 @@
  * subtotal is shown as a FLOOR, with every "auf Anfrage" line named, so
  * nobody reads it as the price of the thing they just configured.
  */
-import { BASE_FITTINGS, MODEL, PRICES_CAPTURED_ON } from '../logic/catalogue'
+import { BASE_FITTINGS, MODEL, PACKS, PRICES_CAPTURED_ON, optionById } from '../logic/catalogue'
+import { notesFor } from '../logic/notes'
 import { formatEuro, headline, quote } from '../logic/pricing'
 import { useConfigStore } from '../store/useConfigStore'
 import { useLocale, useT } from '../i18n'
 
-function Row({ label, value }: { label: string; value: string }) {
+function Row({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="flex justify-between gap-4 py-1 text-sm">
       <dt className="text-neutral-500">{label}</dt>
@@ -27,10 +28,21 @@ export function Summary({ onClose }: { onClose: () => void }) {
   const q = quote(config)
   const head = headline(q)
 
-  const hens =
-    locale === 'de'
-      ? `${MODEL.hens.freeRange} / ${MODEL.hens.organic}`
-      : `${MODEL.hens.freeRange} / ${MODEL.hens.organic}`
+  const hens = `${MODEL.hens.freeRange} / ${MODEL.hens.organic}`
+  // The second published figure, shown beside the first rather than instead
+  // of it. product.json has carried both since Phase 00 and until now nothing
+  // read them - which meant the interface quietly picked a side on a number
+  // the manufacturer states two ways.
+  const hensAlt = MODEL.hensConflict
+    ? `${MODEL.hensAlt.freeRange} / ${MODEL.hensAlt.organic}`
+    : null
+
+  const notes = notesFor(config, {
+    hens: MODEL.hens,
+    hensAlt: MODEL.hensAlt,
+    hensConflict: MODEL.hensConflict,
+    packs: PACKS.map((p) => ({ id: p.id, price: p.price })),
+  })
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-0 md:items-center md:p-6">
@@ -116,7 +128,21 @@ export function Summary({ onClose }: { onClose: () => void }) {
           {t('specs')}
         </h3>
         <dl className="divide-y divide-neutral-100">
-          <Row label={t('hens')} value={hens} />
+          <Row
+            label={t('hens')}
+            value={
+              hensAlt ? (
+                <>
+                  {hens}
+                  <span className="ml-1.5 font-normal text-request">
+                    {t('hensAlsoAlt', { b: hensAlt })}
+                  </span>
+                </>
+              ) : (
+                hens
+              )
+            }
+          />
           <Row label={t('area')} value={`${MODEL.area.toLocaleString(locale)} m²`} />
           <Row
             label={t('bodySize')}
@@ -140,6 +166,35 @@ export function Summary({ onClose }: { onClose: () => void }) {
             <li key={f}>{f}</li>
           ))}
         </ul>
+
+        {notes.length > 0 && (
+          <>
+            <h3 className="mb-1 mt-5 text-xs font-semibold uppercase tracking-wide text-neutral-500">
+              {t('notesTitle')}
+            </h3>
+            <ul data-testid="config-notes" className="flex flex-col gap-1.5">
+              {notes.map((n) => (
+                <li
+                  key={n.id}
+                  data-value={n.id}
+                  className="border-l-2 border-request/40 pl-2 text-xs leading-snug text-neutral-600"
+                >
+                  {t(
+                    n.text as Parameters<typeof t>[0],
+                    n.id === 'price'
+                      ? {
+                          lo: formatEuro(Number(n.vars?.lo), locale),
+                          hi: formatEuro(Number(n.vars?.hi), locale),
+                        }
+                      : n.id.startsWith('requires:')
+                        ? { name: optionById(n.id.slice(9) as never).name[locale] }
+                        : n.vars,
+                  )}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
 
         <p className="mt-5 text-xs leading-relaxed text-neutral-500">
           {t('priceCaveat', { date: PRICES_CAPTURED_ON })}

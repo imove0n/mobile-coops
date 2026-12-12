@@ -1,15 +1,15 @@
 # CURRENT STATE
 
-**Updated:** 2026-12-13 (end of Phase 07)
+**Updated:** 2026-12-13 (end of Phase 08)
 
 | | |
 | --- | --- |
 | Baseline commit | `47c374b40ab35d89c39f53452febaceed8839f86` (on `main`) |
 | Working branch | `enhancement/premium-3d-experience` |
 | `main` | untouched, not pushed to |
-| Current phase | **Phase 07 — immersive interior exploration** |
+| Current phase | **Phase 08 — configuration experience and commercial accuracy** |
 | Phase status | Work complete; awaiting owner approval |
-| Approval status | Phases 00–07, Blocks B and C, and the bevels: approved and delivered. **No further block approved.** |
+| Approval status | Phases 00–08, Blocks B and C, and the bevels: approved and delivered. **No further block approved.** |
 | First change to the geometry pipeline | Phase 03, materials only |
 | First change to the application | Block B, renderer only: `scene/` |
 
@@ -199,6 +199,26 @@
 - `qa/shot_interior.mjs`: **17 checks, 0 failures**, including the restore.
 - Report: `enhancement-notes/phase-07-interior.md`.
 
+## Completed in Phase 08
+
+- **The capacity conflict finally reaches the customer.** `hensAlt` 45/33 and
+  `hensConflict` have been in the data since Phase 00 with nothing reading
+  them; the specification row now shows both figures and a note says the
+  manufacturer publishes both and we choose neither. Same for the two
+  published prices.
+- **A dependency nobody enforced**: `solar` carries `requires: "power"` and no
+  code read it. Photovoltaics on a Starter pack is now flagged — and still
+  allowed, because enforcing it would cut the protected 192.
+- The unconfirmed window count is stated rather than left to the repository.
+- Reset announces itself as a reset; share says what it copied.
+- `logic/notes.ts` is pure and tested: **55 tests**, up from 48.
+- `qa/shot_configuration.mjs`: **22 checks, 0 failures**, asserting the
+  rendered price text rather than the state behind it.
+- A correction to our own comment: a malformed link keeps the customer's saved
+  configuration, and only reaches the default in a fresh browser. Both paths
+  asserted.
+- Report: `enhancement-notes/phase-08-configuration.md`.
+
 ## Not done, by design
 
 - No geometry change in any phase: not a dimension, origin, hinge, placement or
@@ -234,7 +254,7 @@ None blocking Phase 01. Three things to settle before later work:
 
 ## Next action
 
-Owner reviews `enhancement-notes/phase-07-interior.md` and `qa/interior/`,
+Owner reviews `enhancement-notes/phase-08-configuration.md` and `qa/configuration/`,
 and settles the payload budget above. The nearest remaining work is the
 **enquiry route** (BD-R02, a prepared request with no backend) and
 **surfacing the capacity conflict** (BD-R03), then Block A's small defects —

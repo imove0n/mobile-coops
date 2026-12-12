@@ -209,6 +209,29 @@ Report: `enhancement-notes/phase-07-interior.md`. Evidence: `qa/interior/`.
 
 ---
 
+## PHASE 08 — Configuration experience and commercial accuracy
+
+Report: `enhancement-notes/phase-08-configuration.md`. Evidence: `qa/configuration/`.
+
+| ID | Requirement | Status | Evidence |
+| --- | --- | --- | --- |
+| P08-R01 | Preserve the Zustand state, packs, running gear, options, rules, coverage, share format | `[x]` | No engine file touched; `audit_configs.mjs` still reports **192 configurations, 128 distinct part sets** |
+| P08-R02 | Verify the configuration count against the baseline | `[x]` | 192, identical to Phase 00 |
+| P08-R03 | Invent no new options | `[x]` | Five options, unchanged |
+| P08-R04 | Feedback on pack, running gear, add, remove, incompatible, reset | `[x]` | Change notes since Block C; **reset now announced as a reset**; dependency flagged |
+| P08-R05 | Make the selection ↔ model relationship obvious without excessive camera movement | `[x]` | Camera turns only when the changed part faces away (D-027) |
+| P08-R06 | Preserve every pricing rule; null never zero; confirmed flags and sources kept | `[x]` | `pricing.ts` untouched; three edge cases asserted on the **rendered text** |
+| P08-R07 | Floor + named on-request items; "on request" when nothing is priced; never a misleading zero | `[x]` | `c1`–`c3`; the zero case asserts no digit `0` appears |
+| P08-R08 | Preserve the documented discrepancies: capacity, product price, collection price, window count | `[x]` | All four surfaced as notes; **nothing reconciled** |
+| P08-R09 | Summary shows pack, running gear, accessories, included equipment, prices, unpriced, notes | `[x]` | `c4`, `c9` |
+| P08-R10 | All information derived from existing state | `[x]` | `logic/notes.ts` is pure; **7 new tests** |
+| P08-R11 | Keep readable links; copy, success feedback, restore; no backend | `[x]` | Format frozen; `share-contains` names the code; both malformed-link paths asserted |
+| P08-R12 | Test pricing edge cases, share examples, representative configurations | `[x]` | **22 checks, 0 failures** |
+| P08-R13 | Existing tests pass; German and English | `[x]` | **55 tests** (48 + 7); notes translated |
+| P08-R14 | Evidence in `qa/configuration/`; update persistent files | `[x]` | this hand-off |
+
+---
+
 ## The remaining work — blocks, not phase numbers
 
 Phase numbers now follow the owner's instructions as they arrive, so the
@@ -261,7 +284,7 @@ Report: `enhancement-notes/block-c-explains-itself.md`.
 | --- | --- | --- | --- |
 | BD-R01 | Interface hierarchy and premium presentation | E-04 | `[x]` — delivered as Phase 05 |
 | BD-R02 | Enquiry route — no cart, no backend, no checkout | E-11 | `[ ]` |
-| BD-R03 | Surface the capacity conflict honestly | E-12 | `[ ]` |
+| BD-R03 | Surface the capacity conflict honestly | E-12 | `[x]` — delivered in Phase 08, with the price conflict, the solar dependency and the window caveat |
 | BD-R04 | Pricing tests and honesty rules provably unchanged | — | `[ ]` |
 
 ## BLOCK E — ground and geometry

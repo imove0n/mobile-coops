@@ -218,6 +218,29 @@ const STRINGS = {
     en: 'Tap a marker on the coop to explore a component',
   },
 
+  // Where the manufacturer contradicts itself, or states a dependency this
+  // configurator deliberately does not enforce. See logic/notes.ts.
+  notesTitle: { de: 'Hinweise', en: 'Notes' },
+  noteCapacity: {
+    de: 'Der Hersteller nennt zwei Angaben zur Besatzdichte: {a} und {b} (Freiland / Bio). Beide stehen auf seinen eigenen Seiten; wir wählen keine aus.',
+    en: 'The manufacturer publishes two stocking figures: {a} and {b} (free range / organic). Both appear on their own pages; we do not pick one.',
+  },
+  notePrice: {
+    de: 'Zum Preis nennt der Hersteller {lo} auf der Kollektionsseite und {hi} auf der Produktseite.',
+    en: 'On price the manufacturer states {lo} on the collection page and {hi} on the product page.',
+  },
+  noteRequiresPower: {
+    de: '{name} setzt den 230-V-Anschluss voraus, den dieses Paket nicht enthält. Die Auswahl bleibt möglich — bitte beim Hersteller bestätigen.',
+    en: '{name} needs the 230 V inlet, which this pack does not include. The choice stays available — please confirm with the manufacturer.',
+  },
+  noteWindows: {
+    de: 'Fensteranzahl und -position je Seite sind nicht bestätigt und im Modell angenommen.',
+    en: 'Window count and position per elevation are unconfirmed and assumed in the model.',
+  },
+  hensAlsoAlt: { de: 'auch {b}', en: 'also {b}' },
+  resetDone: { de: 'Konfiguration zurückgesetzt', en: 'Configuration reset' },
+  shareContains: { de: 'Dieser Link enthält: {code}', en: 'This link contains: {code}' },
+
   interiorExit: { de: 'Außenansicht', en: 'Exterior view' },
   interiorTitle: { de: 'Innenausstattung', en: 'Interior equipment' },
   explode: { de: 'Explosionsansicht', en: 'Exploded view' },

@@ -12,7 +12,7 @@
  */
 import { useState } from 'react'
 import { MODEL } from '../logic/catalogue'
-import { shareUrl } from '../logic/share'
+import { encodeConfig, shareUrl } from '../logic/share'
 import { useConfigStore } from '../store/useConfigStore'
 import { useLocale, useLocaleStore, useT } from '../i18n'
 
@@ -66,14 +66,26 @@ export function Header() {
         ))}
       </div>
 
-      <button
-        type="button"
-        onClick={copy}
-        data-testid="share"
-        className="rounded border border-line px-2.5 py-1.5 text-xs text-ink transition hover:bg-shell"
-      >
-        {copied ? t('copied') : t('share')}
-      </button>
+      <div className="relative">
+        <button
+          type="button"
+          onClick={copy}
+          data-testid="share"
+          className="rounded border border-line px-2.5 py-1.5 text-xs text-ink transition hover:bg-shell"
+        >
+          {copied ? t('copied') : t('share')}
+        </button>
+        {/* What was copied, in the readable form the encoding was chosen for:
+            a salesperson pasting this into an email can see what it says. */}
+        {copied && (
+          <p
+            data-testid="share-contains"
+            className="absolute right-0 top-full z-40 mt-1 whitespace-nowrap border border-line bg-surface px-2 py-1 text-[11px] text-ink-soft shadow-sm"
+          >
+            {t('shareContains', { code: encodeConfig(config) })}
+          </p>
+        )}
+      </div>
 
       <button
         type="button"

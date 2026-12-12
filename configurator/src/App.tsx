@@ -12,7 +12,7 @@ import { optionById, packById, runningById } from './logic/catalogue'
 import { hinges as readHinges, openable } from './logic/openings'
 import { CUTAWAY_HIDE, cutaway, resolveParts } from './logic/resolve'
 import { configFromLocation, encodeConfig, loadLocal, saveLocal } from './logic/share'
-import type { Config } from './logic/types'
+import { DEFAULT_CONFIG, type Config } from './logic/types'
 import { Scene, type Focus } from './scene/Scene'
 import { useManifest } from './scene/useKit'
 import { useConfigStore } from './store/useConfigStore'
@@ -100,10 +100,21 @@ function useChangeFeedback(config: Config) {
       ...[...was].filter((p) => !now.has(p)),
     ]
 
+    // A reset is a change like any other, and used to be announced as
+    // "Paket: Pro Pack", which is true and unhelpful.
+    const isReset =
+      config.pack === DEFAULT_CONFIG.pack &&
+      config.running === DEFAULT_CONFIG.running &&
+      config.options.length === 0 &&
+      (before.pack !== config.pack ||
+        before.running !== config.running ||
+        before.options.length > 0)
+
     const added = config.options.filter((o) => !before.options.includes(o))
     const removed = before.options.filter((o) => !config.options.includes(o))
     let text: string | null = null
-    if (added.length) text = t('optionAdded', { name: optionById(added[0]).name[locale] })
+    if (isReset) text = t('resetDone')
+    else if (added.length) text = t('optionAdded', { name: optionById(added[0]).name[locale] })
     else if (removed.length)
       text = t('optionRemoved', { name: optionById(removed[0]).name[locale] })
     else if (before.pack !== config.pack)

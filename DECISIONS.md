@@ -411,3 +411,32 @@ builds the exterior oval bulkhead lamp and its PIR module only.
 does not exist in the kit, and inventing a marker for it would be the first
 thing in this project to claim something the model cannot show. Recorded here
 so it can be modelled deliberately later.
+
+### D-045 — The capacity and price conflicts are shown, not settled
+**2026-12-13 · Phase 08**
+The specification row carries both published hen figures, and notes explain
+that the manufacturer states both and that we choose neither. The two
+published prices get the same treatment.
+**Why:** product.json has carried `hensAlt` and `hensConflict: true` since
+Phase 00 and nothing read them, so the interface was quietly picking a side on
+a number Huehnerbaron publishes two ways. Showing one figure is a decision;
+this project is not entitled to make it.
+
+### D-046 — `requires` is surfaced, not enforced
+**2026-12-13 · Phase 08**
+`solar` carries `requires: "power"` and no code read it. Selecting
+photovoltaics on a Starter pack now produces a note; it is still allowed.
+**Why:** enforcing it would remove configurations, and the reachable count -
+192 - is a protected number that the audit, the tests and three harnesses all
+depend on. If BioGreen confirms the combination genuinely cannot be ordered,
+that is a correction to the coverage and needs its own approval.
+
+### D-047 — A malformed link keeps the customer's saved configuration
+**2026-12-13 · Phase 08 (documentation correction)**
+`share.ts` says a bad code "degrades to the default". It does not, quite:
+`configFromLocation() ?? loadLocal()` falls back to the SAVED configuration,
+and only reaches the default when there is nothing saved.
+**Why it is recorded:** the first validation run asserted the comment and
+failed. The application's behaviour is the better one - a broken link should
+not discard the work somebody already did - so the test was corrected to
+assert both paths, and the behaviour was left alone.
