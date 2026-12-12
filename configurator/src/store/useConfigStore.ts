@@ -64,6 +64,8 @@ interface State {
    * the configuration, the manifest and the kit are all untouched.
    */
   exploded: boolean
+  /** The presenter's panel. Discreet, and off unless asked for. */
+  presenterOpen: boolean
 
   setPack: (pack: PackId) => void
   setRunning: (running: RunningId) => void
@@ -79,6 +81,7 @@ interface State {
   setSheetOpen: (open: boolean) => void
   setSelected: (part: string | null) => void
   setExploded: (exploded: boolean) => void
+  setPresenterOpen: (open: boolean) => void
   reset: () => void
 }
 
@@ -93,6 +96,7 @@ export const useConfigStore = create<State>((set) => ({
   sheetOpen: false,
   selected: null,
   exploded: false,
+  presenterOpen: false,
 
   setPack: (pack) =>
     set((s) => {
@@ -142,6 +146,7 @@ export const useConfigStore = create<State>((set) => ({
   setSheetOpen: (sheetOpen) => set({ sheetOpen }),
   setSelected: (selected) => set({ selected }),
   setExploded: (exploded) => set({ exploded }),
+  setPresenterOpen: (presenterOpen) => set({ presenterOpen }),
 
   // Leaves swing shut too: a Reset that left the door hanging open would
   // not look like a reset.
@@ -151,7 +156,10 @@ export const useConfigStore = create<State>((set) => ({
       open: [],
       presenting: false,
       selected: null,
-  exploded: false,
+      // The coop comes back together, but the presenter's own panel stays
+      // open: resetting the DEMO should not put the presenter's controls
+      // away mid-demonstration.
+      exploded: false,
       reframe: s.reframe + 1,
     })),
 }))

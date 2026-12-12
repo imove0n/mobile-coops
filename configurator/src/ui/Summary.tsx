@@ -6,9 +6,12 @@
  * subtotal is shown as a FLOOR, with every "auf Anfrage" line named, so
  * nobody reads it as the price of the thing they just configured.
  */
+import { useState } from 'react'
 import { BASE_FITTINGS, MODEL, PACKS, PRICES_CAPTURED_ON, optionById } from '../logic/catalogue'
 import { notesFor } from '../logic/notes'
 import { formatEuro, headline, quote } from '../logic/pricing'
+import { requestText } from '../logic/request'
+import { shareUrl } from '../logic/share'
 import { useConfigStore } from '../store/useConfigStore'
 import { useLocale, useT } from '../i18n'
 
@@ -37,6 +40,30 @@ export function Summary({ onClose }: { onClose: () => void }) {
     ? `${MODEL.hensAlt.freeRange} / ${MODEL.hensAlt.organic}`
     : null
 
+  const [copiedLink, setCopiedLink] = useState(false)
+  const [copiedRequest, setCopiedRequest] = useState(false)
+  const link = shareUrl(config)
+  const request = requestText(config, locale, {
+    title: t('reqTitle'),
+    pack: t('reqPack'),
+    running: t('reqRunning'),
+    options: t('reqOptions'),
+    included: t('reqIncluded'),
+    onRequest: t('reqOnRequest'),
+    none: t('reqNone'),
+    link: t('reqLink'),
+  }, link)
+
+  const copy = async (text: string, mark: (on: boolean) => void) => {
+    try {
+      await navigator.clipboard.writeText(text)
+      mark(true)
+      setTimeout(() => mark(false), 1600)
+    } catch {
+      // Clipboard needs a secure context; the text is on screen either way.
+    }
+  }
+
   const notes = notesFor(config, {
     hens: MODEL.hens,
     hensAlt: MODEL.hensAlt,
@@ -45,16 +72,23 @@ export function Summary({ onClose }: { onClose: () => void }) {
   })
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-0 md:items-center md:p-6">
+    // On a desktop the review sits BESIDE the coop, not over it: the point of
+    // a review is to look at what you configured while you read what it costs.
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-0 md:items-stretch md:justify-end md:p-3">
       <div
         role="dialog"
         aria-modal="true"
         aria-label={t('summary')}
         data-testid="summary"
-        className="max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-white p-5 shadow-2xl md:rounded-2xl"
+        className="scroll-contain max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-white p-5 shadow-2xl md:max-h-none md:w-[26rem] md:rounded-none md:border md:border-line"
       >
         <div className="mb-4 flex items-start justify-between gap-4">
-          <h2 className="text-lg font-semibold">{t('summary')}</h2>
+          <div>
+            <p className="text-[11px] uppercase tracking-[0.08em] text-neutral-500">
+              {MODEL.name}
+            </p>
+            <h2 className="text-lg font-semibold">{t('summary')}</h2>
+          </div>
           <button
             type="button"
             onClick={onClose}
@@ -195,6 +229,76 @@ export function Summary({ onClose }: { onClose: () => void }) {
             </ul>
           </>
         )}
+
+        <h3 className="mb-1 mt-5 text-xs font-semibold uppercase tracking-wide text-neutral-500">
+          {t('reviewLink')}
+        </h3>
+        <p
+          data-testid="review-link"
+          className="break-all border border-line bg-shell px-2 py-1.5 font-mono text-[11px] text-ink-soft"
+        >
+          {link}
+        </p>
+        <button
+          type="button"
+          data-testid="review-copy"
+          onClick={() => copy(link, setCopiedLink)}
+          className="mt-1.5 w-full border border-line px-3 py-1.5 text-xs font-medium text-ink transition hover:bg-shell"
+        >
+          {copiedLink ? t('copied') : t('share')}
+        </button>
+
+        {/* The simulated quotation. It sends nothing, stores nothing and asks
+            for nothing: it shows the text a request WOULD carry and hands it
+            to the customer's own clipboard or mail client. */}
+        <div className="mt-5 border border-line p-3" data-testid="quote-demo">
+          <div className="mb-1 flex items-center gap-2">
+            <h3 className="text-xs font-semibold uppercase tracking-wide text-neutral-500">
+              {t('quoteTitle')}
+            </h3>
+            <span className="border border-request/50 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-request">
+              {t('quoteDemoTag')}
+            </span>
+          </div>
+          <p className="text-[11px] leading-snug text-request" data-testid="quote-disclaimer">
+            {t('quoteNothingSent')}
+          </p>
+          <pre
+            data-testid="quote-text"
+            className="mt-2 max-h-40 overflow-auto whitespace-pre-wrap border border-line bg-shell p-2 text-[11px] leading-snug text-ink-soft"
+          >
+            {request}
+          </pre>
+          <div className="mt-2 flex gap-1.5">
+            <button
+              type="button"
+              data-testid="quote-copy"
+              onClick={() => copy(request, setCopiedRequest)}
+              className="flex-1 bg-ink px-3 py-2 text-xs font-semibold text-white transition hover:bg-ink-soft"
+            >
+              {copiedRequest ? t('copied') : t('quoteCopy')}
+            </button>
+            {/* No recipient: it opens the customer's own draft, addressed to
+                nobody, because this project does not know - and must not
+                invent - where such a request would go. */}
+            <a
+              data-testid="quote-mail"
+              href={`mailto:?subject=${encodeURIComponent(t('quoteSubject'))}&body=${encodeURIComponent(request)}`}
+              className="flex-1 border border-line px-3 py-2 text-center text-xs font-medium text-ink transition hover:bg-shell"
+            >
+              {t('quoteMail')}
+            </a>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          data-testid="continue-editing"
+          onClick={onClose}
+          className="mt-4 w-full border border-ink px-3 py-2 text-xs font-semibold text-ink transition hover:bg-shell"
+        >
+          {t('continueEditing')}
+        </button>
 
         <p className="mt-5 text-xs leading-relaxed text-neutral-500">
           {t('priceCaveat', { date: PRICES_CAPTURED_ON })}

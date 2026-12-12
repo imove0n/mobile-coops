@@ -1,15 +1,15 @@
 # CURRENT STATE
 
-**Updated:** 2026-12-13 (end of Phase 08)
+**Updated:** 2026-12-13 (end of Phase 09)
 
 | | |
 | --- | --- |
 | Baseline commit | `47c374b40ab35d89c39f53452febaceed8839f86` (on `main`) |
 | Working branch | `enhancement/premium-3d-experience` |
 | `main` | untouched, not pushed to |
-| Current phase | **Phase 08 — configuration experience and commercial accuracy** |
+| Current phase | **Phase 09 — configuration review and presentation mode** |
 | Phase status | Work complete; awaiting owner approval |
-| Approval status | Phases 00–08, Blocks B and C, and the bevels: approved and delivered. **No further block approved.** |
+| Approval status | Phases 00–09, Blocks B and C, and the bevels: approved and delivered. **No further block approved.** |
 | First change to the geometry pipeline | Phase 03, materials only |
 | First change to the application | Block B, renderer only: `scene/` |
 
@@ -219,6 +219,25 @@
   asserted.
 - Report: `enhancement-notes/phase-08-configuration.md`.
 
+## Completed in Phase 09
+
+- A **review beside the coop**, not over it, carrying the full configuration,
+  the honest pricing, the Phase 08 notes and the configuration link.
+- A **simulated quotation**, labelled a demonstration, saying in both languages
+  that nothing is sent, nothing is stored and no order is placed. Its mail
+  draft has **no recipient**, and no field asks for anything.
+- **Four presets**, validated by 16 tests: real catalogue ids, no
+  pack-included option ticked, clean share round-trip, legal part set.
+- A discreet **presenter panel**: presets, exterior, interior, mechanics,
+  review, reset demo — all through the same store actions a customer uses.
+- `DEMO_SCRIPT.md`: a repeatable three-minute demonstration with timings, a
+  recovery table, and an explicit list of what not to claim.
+- The optional **outdoor showroom was not built**, by decision: it is blocked
+  until the skirt's 60 mm below-ground reach is fixed, and a believable ground
+  is exactly what would expose it.
+- `qa/shot_presentation.mjs`: **21 checks, 0 failures**. **76 tests** now.
+- Report: `enhancement-notes/phase-09-presentation.md`.
+
 ## Not done, by design
 
 - No geometry change in any phase: not a dimension, origin, hinge, placement or
@@ -254,7 +273,8 @@ None blocking Phase 01. Three things to settle before later work:
 
 ## Next action
 
-Owner reviews `enhancement-notes/phase-08-configuration.md` and `qa/configuration/`,
+Owner reviews `enhancement-notes/phase-09-presentation.md`, `qa/presentation/`
+and `DEMO_SCRIPT.md`,
 and settles the payload budget above. The nearest remaining work is the
 **enquiry route** (BD-R02, a prepared request with no backend) and
 **surfacing the capacity conflict** (BD-R03), then Block A's small defects —

@@ -440,3 +440,37 @@ and only reaches the default when there is nothing saved.
 failed. The application's behaviour is the better one - a broken link should
 not discard the work somebody already did - so the test was corrected to
 assert both paths, and the behaviour was left alone.
+
+### D-048 — The review sits beside the coop, not over it
+**2026-12-13 · Phase 09**
+On desktop the summary is a right-hand panel; on a phone it stays a sheet.
+**Why:** the point of a review is to look at what you configured while you read
+what it costs. A modal centred over the viewer hides the only thing the
+customer is actually buying.
+
+### D-049 — The simulated quotation has no recipient
+**2026-12-13 · Phase 09**
+The mail action is `mailto:?subject=...&body=...` - an empty To field - and no
+form field asks for anything.
+**Why:** the brief forbids a real submission and unnecessary personal data.
+Addressing the draft would mean inventing where a request goes, which this
+project does not know; collecting a name or an address would mean storing
+something, which it must not do. The disclaimer says in both languages that
+nothing is sent, nothing is stored and no order is placed.
+
+### D-050 — Presets are tested, not asserted
+**2026-12-13 · Phase 09**
+`logic/presets.test.ts` checks every preset for real catalogue ids, no
+pack-included option ticked, a clean share round-trip, and a legal part set.
+**Why:** a presenter's preset that produces an unreachable or illegal
+configuration would be the worst possible thing to discover in front of a
+stakeholder. Sixteen tests cost less than that moment.
+
+### D-051 — The outdoor showroom is still not built
+**2026-12-13 · Phase 09**
+Phase 09 offered it as optional; it is deliberately skipped.
+**Why:** the blueprint approved it as BH-R02 **blocked until BE-R01**, and
+BE-R01 - the predator skirt hanging 60 mm below ground on skids, found in
+Phase 00 - is still open in 48 configurations. A believable outdoor ground is
+exactly what would expose it. Building the thing that reveals a known defect,
+for a stakeholder demonstration, is the wrong order.

@@ -232,6 +232,27 @@ Report: `enhancement-notes/phase-08-configuration.md`. Evidence: `qa/configurati
 
 ---
 
+## PHASE 09 — Configuration review and presentation mode
+
+Report: `enhancement-notes/phase-09-presentation.md`. Evidence: `qa/presentation/`.
+
+| ID | Requirement | Status | Evidence |
+| --- | --- | --- | --- |
+| P09-R01 | Review showing the configured coop, name, pack, running gear, accessories, included equipment, prices, on-request items, notes, link | `[x]` | `ui/Summary.tsx`; `p5`, `p6`. On desktop it sits **beside** the coop |
+| P09-R02 | All review data derived from actual state | `[x]` | Link asserted against the address bar; total asserted against the price rail |
+| P09-R03 | Return to editing without losing selections | `[x]` | `continue-editing`; configuration intact afterwards |
+| P09-R04 | Clearly-labelled quotation demonstration; nothing sent; no personal data; no Shopify/CRM/email | `[x]` | `quote-demo` tagged *Demonstration*; disclaimer asserted in both languages; **mail draft has no recipient**; no input fields exist |
+| P09-R05 | Presets from valid existing configurations; no invented combinations | `[x]` | `logic/presets.ts` with **16 tests**; each asserted against its share URL |
+| P09-R06 | Presenter controls: reset, presets, exterior, interior, animations, review, share | `[x]` | `ui/Presenter.tsx`, reached by a discreet icon |
+| P09-R07 | Keep presentation controls discreet | `[x]` | One small icon; the panel only when asked for |
+| P09-R08 | Optional showroom environment | `[-]` | **Not built, by decision**: BH-R02 is blocked until BE-R01 (the skirt's 60 mm below ground), and a believable ground is what would expose it |
+| P09-R09 | `DEMO_SCRIPT.md` with a repeatable three-minute demonstration | `[x]` | Ten beats with timings, what to say, recovery table, and what not to claim |
+| P09-R10 | Demo can be reset and repeated | `[x]` | `demo-reset` asserted to return the default |
+| P09-R11 | No real sales integration | `[x]` | No backend, no cart, no checkout, no recipient, no stored field |
+| P09-R12 | Evidence in `qa/presentation/`; update persistent files | `[x]` | **21 checks, 0 failures**; 76 tests; 192 configurations |
+
+---
+
 ## The remaining work — blocks, not phase numbers
 
 Phase numbers now follow the owner's instructions as they arrive, so the
@@ -283,7 +304,7 @@ Report: `enhancement-notes/block-c-explains-itself.md`.
 | ID | Requirement | Enhancement | Status |
 | --- | --- | --- | --- |
 | BD-R01 | Interface hierarchy and premium presentation | E-04 | `[x]` — delivered as Phase 05 |
-| BD-R02 | Enquiry route — no cart, no backend, no checkout | E-11 | `[ ]` |
+| BD-R02 | Enquiry route — no cart, no backend, no checkout | E-11 | `[x]` — delivered in Phase 09 as a labelled demonstration with no recipient |
 | BD-R03 | Surface the capacity conflict honestly | E-12 | `[x]` — delivered in Phase 08, with the price conflict, the solar dependency and the window caveat |
 | BD-R04 | Pricing tests and honesty rules provably unchanged | — | `[ ]` |
 

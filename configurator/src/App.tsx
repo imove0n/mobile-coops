@@ -22,6 +22,7 @@ import { ComponentDetail } from './ui/ComponentDetail'
 import { Header } from './ui/Header'
 import { OpenControls } from './ui/OpenControls'
 import { OptionsPanel } from './ui/OptionsPanel'
+import { Presenter } from './ui/Presenter'
 import { PriceRail } from './ui/PriceRail'
 import { SceneOverlay } from './ui/SceneOverlay'
 import { Summary } from './ui/Summary'
@@ -147,6 +148,7 @@ export default function App() {
   const manifest = useManifest()
   const presenting = useConfigStore((s) => s.presenting)
   const setView = useConfigStore((s) => s.setView)
+  const presenterOpen = useConfigStore((s) => s.presenterOpen)
   const exploded = useConfigStore((s) => s.exploded)
   const setExploded = useConfigStore((s) => s.setExploded)
   const reframe = useConfigStore((s) => s.reframe)
@@ -410,6 +412,9 @@ export default function App() {
           presenting || sheetOpen ? 'pointer-events-none opacity-0 md:opacity-100' : 'opacity-100'
         }`}
       >
+        {presenterOpen && (
+          <Presenter openable={leaves} onReview={() => setSummaryOpen(true)} />
+        )}
         <OpenControls openable={leaves} hinges={hinges} />
         <ViewButtons />
       </div>

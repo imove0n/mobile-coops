@@ -31,6 +31,9 @@ export interface Localised {
   en: string
 }
 
+/** Mirrors the i18n store's locale, without importing React state into logic. */
+export type Locale = 'de' | 'en'
+
 export interface Pack {
   id: PackId
   name: Localised

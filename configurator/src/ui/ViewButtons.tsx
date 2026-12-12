@@ -81,6 +81,8 @@ export function ViewButtons() {
   const setView = useConfigStore((s) => s.setView)
   const setPresenting = useConfigStore((s) => s.setPresenting)
   const resetView = useConfigStore((s) => s.resetView)
+  const presenterOpen = useConfigStore((s) => s.presenterOpen)
+  const setPresenterOpen = useConfigStore((s) => s.setPresenterOpen)
   const fullscreen = useFullscreen()
 
   return (
@@ -126,6 +128,17 @@ export function ViewButtons() {
           )}
         </IconButton>
       )}
+
+      {/* The presenter's panel: discreet, and only there when asked for. */}
+      <IconButton
+        testid="presenter-toggle"
+        label={t('presenterOpen')}
+        pressed={presenterOpen}
+        onClick={() => setPresenterOpen(!presenterOpen)}
+      >
+        <rect x="2" y="3" width="12" height="8" rx="1" />
+        <path d="M6.5 13.5h3M8 11v2.5" />
+      </IconButton>
 
       {/* A way of looking, not a configuration: the interface steps back and
           the coop turns. For a tablet on a stand, or a screen share. */}

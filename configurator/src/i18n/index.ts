@@ -221,6 +221,41 @@ const STRINGS = {
   // Where the manufacturer contradicts itself, or states a dependency this
   // configurator deliberately does not enforce. See logic/notes.ts.
   notesTitle: { de: 'Hinweise', en: 'Notes' },
+
+  // The review, and the simulated request. Nothing here sends anything.
+  continueEditing: { de: 'Weiter konfigurieren', en: 'Continue configuring' },
+  reviewLink: { de: 'Konfigurationslink', en: 'Configuration link' },
+  quoteTitle: { de: 'Angebot anfragen', en: 'Request a quotation' },
+  quoteDemoTag: { de: 'Demonstration', en: 'Demonstration' },
+  quoteNothingSent: {
+    de: 'Dies ist eine Demonstration des künftigen Ablaufs. Es wird nichts gesendet, nichts gespeichert und keine Bestellung ausgelöst.',
+    en: 'This demonstrates the future journey. Nothing is sent, nothing is stored, and no order is placed.',
+  },
+  quoteCopy: { de: 'Anfragetext kopieren', en: 'Copy request text' },
+  quoteMail: { de: 'In E-Mail-Programm öffnen', en: 'Open in mail program' },
+  quoteSubject: { de: 'Anfrage Hühnermobil Q0040', en: 'Enquiry: Hühnermobil Q0040' },
+  reqTitle: { de: 'Anfrage Hühnermobil Q0040', en: 'Enquiry: Hühnermobil Q0040' },
+  reqPack: { de: 'Ausstattungspaket', en: 'Equipment pack' },
+  reqRunning: { de: 'Fahrwerk', en: 'Running gear' },
+  reqOptions: { de: 'Zubehör', en: 'Options' },
+  reqIncluded: { de: 'im Paket enthalten', en: 'included in the pack' },
+  reqOnRequest: { de: 'Auf Anfrage', en: 'On request' },
+  reqNone: { de: 'keines', en: 'none' },
+  reqLink: { de: 'Konfiguration', en: 'Configuration' },
+
+  // The presenter's panel.
+  presenter: { de: 'Präsentationssteuerung', en: 'Presenter controls' },
+  presenterOpen: { de: 'Präsentationssteuerung öffnen', en: 'Open presenter controls' },
+  presets: { de: 'Voreinstellungen', en: 'Presets' },
+  presetBaseline: { de: 'Serienstand (Kufen)', en: 'Baseline (skids)' },
+  presetWheels: { de: 'Mit Rädern', en: 'On wheels' },
+  presetEquipped: { de: 'Vollausstattung', en: 'Fully equipped' },
+  presetInterior: { de: 'Innenansicht', en: 'Interior' },
+  demoReset: { de: 'Demo zurücksetzen', en: 'Reset demo' },
+  demoExterior: { de: 'Außen', en: 'Exterior' },
+  demoInterior: { de: 'Innen', en: 'Interior' },
+  demoAnimate: { de: 'Mechanik zeigen', en: 'Show mechanics' },
+  demoReview: { de: 'Übersicht', en: 'Review' },
   noteCapacity: {
     de: 'Der Hersteller nennt zwei Angaben zur Besatzdichte: {a} und {b} (Freiland / Bio). Beide stehen auf seinen eigenen Seiten; wir wählen keine aus.',
     en: 'The manufacturer publishes two stocking figures: {a} and {b} (free range / organic). Both appear on their own pages; we do not pick one.',
