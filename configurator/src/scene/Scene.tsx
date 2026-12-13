@@ -195,6 +195,12 @@ function CameraRig({ view, signature, focus, presenting, reframe, controls }: Ri
   } | null>(null)
   const settled = useRef(false)
 
+  // The markers need the same free area the camera is framing into.
+  useEffect(() => {
+    anchorStore.insets = insets
+    anchorStore.dirty = true
+  }, [insets])
+
   useEffect(() => {
     pending.current = true
   }, [
@@ -424,9 +430,39 @@ function AdaptiveQuality({
   return null
 }
 
-/** Hand the camera and the canvas to the DOM overlay. See scene/anchors.ts. */
-function PublishCamera() {
+/**
+ * How still the camera has to be before the markers are allowed back.
+ *
+ * Measured in pixels of apparent movement per frame, not in metres or
+ * radians: a tenth of a degree is nothing when the coop fills the screen and
+ * a lot when it is a thumbnail, and what the customer sees move is pixels.
+ * 0.3 px/frame is about 18 px a second - slower than the eye reads as motion,
+ * and comfortably below the drift that damping leaves behind.
+ */
+const STILL_PX = 0.3
+/** How long it has to stay that still. The brief suggested 150-250 ms. */
+const SETTLE_MS = 180
+
+/**
+ * Hands the camera and the canvas to the DOM overlay, drives its per-frame
+ * work, and decides whether the camera is moving. See scene/anchors.ts.
+ *
+ * Everything here happens in ONE priority-0 useFrame, which is the point:
+ * drei's OrbitControls applies damping at priority -1 and three renders after
+ * priority 0, so this sits exactly between them. The matrices are refreshed
+ * first, because `project()` reads `matrixWorldInverse` and the renderer has
+ * not written it yet this frame.
+ *
+ * Motion is read from the camera itself rather than from the controls'
+ * `end` event, which fires when the pointer lifts and not when the camera
+ * stops - with damping on, as drei has it by default, those are a third of a
+ * second apart. Reading the camera also catches the cases no event covers:
+ * the wheel, a pinch, a preset glide, "reset view", and the move into the
+ * interior.
+ */
+function Projector({ controls }: { controls: React.RefObject<OrbitControlsImpl | null> }) {
   const { camera, gl } = useThree()
+
   useEffect(() => {
     anchorStore.camera = camera as PerspectiveCamera
     anchorStore.canvas = gl.domElement
@@ -435,8 +471,84 @@ function PublishCamera() {
       anchorStore.canvas = null
     }
   }, [camera, gl])
+
+  // A pointer on the canvas means moving, now, before the camera has had a
+  // chance to shift a single pixel. Waiting for the movement itself leaves
+  // the markers up through the first frames of a drag, which is exactly when
+  // they are most in the way.
+  const dragging = useRef(false)
+  useEffect(() => {
+    const c = controls.current
+    if (!c) return
+    const down = () => {
+      dragging.current = true
+    }
+    const up = () => {
+      dragging.current = false
+    }
+    c.addEventListener('start', down)
+    c.addEventListener('end', up)
+    return () => {
+      c.removeEventListener('start', down)
+      c.removeEventListener('end', up)
+    }
+  }, [controls])
+
+  const probe = useRef({ ax: 0, ay: 0, bx: 0, by: 0, has: false, lastMotion: 0 })
+  const a = useRef(new Vector3())
+  const b = useRef(new Vector3())
+
+  useFrame(() => {
+    const cam = camera as PerspectiveCamera
+    // The renderer writes these after every priority-0 callback. We need them
+    // now, or every marker is a frame behind its component.
+    cam.updateMatrixWorld()
+    cam.matrixWorldInverse.copy(cam.matrixWorld).invert()
+
+    // Two points fixed in the world - the orbit target and a metre above it -
+    // projected into the screen. Whatever the camera did, if neither of them
+    // moved, nothing the customer can see moved either.
+    const target = controls.current?.target
+    const p = probe.current
+    a.current.copy(target ?? ORIGIN)
+    b.current.copy(a.current)
+    b.current.y += 1
+    a.current.project(cam)
+    b.current.project(cam)
+    const { width, height } = gl.domElement
+    const ax = a.current.x * width
+    const ay = a.current.y * height
+    const bx = b.current.x * width
+    const by = b.current.y * height
+    const shift = p.has
+      ? Math.max(Math.hypot(ax - p.ax, ay - p.ay), Math.hypot(bx - p.bx, by - p.by))
+      : 0
+    p.ax = ax
+    p.ay = ay
+    p.bx = bx
+    p.by = by
+
+    const now = performance.now()
+    if (!p.has) {
+      p.has = true
+      p.lastMotion = now
+    } else if (dragging.current || shift > STILL_PX) {
+      p.lastMotion = now
+      anchorStore.moving = true
+    } else if (anchorStore.moving && now - p.lastMotion > SETTLE_MS) {
+      anchorStore.moving = false
+      // Everything the overlay knows about what is in front of what was
+      // worked out from a camera that has since moved. Ask again.
+      anchorStore.dirty = true
+    }
+
+    anchorStore.onFrame?.()
+  })
+
   return null
 }
+
+const ORIGIN = new Vector3()
 
 function Sky() {
   const { gl, scene } = useThree()
@@ -609,7 +721,7 @@ export function Scene({ view, focus, presenting, reframe, onReady, ...coop }: Pr
       <directionalLight position={[2.0, 4.6, -6.0]} intensity={STUDIO_RIM} color="#ffffff" />
 
       <Sky />
-      <PublishCamera />
+      <Projector controls={controls} />
       <Ground />
 
       <Suspense fallback={null}>

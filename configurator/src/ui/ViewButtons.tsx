@@ -83,6 +83,8 @@ export function ViewButtons() {
   const resetView = useConfigStore((s) => s.resetView)
   const presenterOpen = useConfigStore((s) => s.presenterOpen)
   const setPresenterOpen = useConfigStore((s) => s.setPresenterOpen)
+  const hotspots = useConfigStore((s) => s.hotspots)
+  const setHotspots = useConfigStore((s) => s.setHotspots)
   const fullscreen = useFullscreen()
 
   return (
@@ -128,6 +130,20 @@ export function ViewButtons() {
           )}
         </IconButton>
       )}
+
+      {/* The markers, on or off. One marker in the way of the product is one
+          too many, and the product is what is being sold - so putting them
+          away has to be a control and not a trick. The icon is the marker
+          itself, which is the only honest way to say what the button does. */}
+      <IconButton
+        testid="hotspot-toggle"
+        label={t(hotspots ? 'hotspotsHide' : 'hotspotsShow')}
+        pressed={hotspots}
+        onClick={() => setHotspots(!hotspots)}
+      >
+        <circle cx="8" cy="8" r="5.5" />
+        {hotspots ? <path d="M8 5.6v4.8M5.6 8h4.8" /> : <path d="M3.5 12.5l9-9" />}
+      </IconButton>
 
       {/* The presenter's panel: discreet, and only there when asked for. */}
       <IconButton

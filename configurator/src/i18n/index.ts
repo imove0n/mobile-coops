@@ -288,6 +288,10 @@ const STRINGS = {
   fullscreen: { de: 'Vollbild', en: 'Fullscreen' },
   fullscreenExit: { de: 'Vollbild beenden', en: 'Leave fullscreen' },
   presentation: { de: 'Präsentation', en: 'Presentation' },
+  // The words are the brief's own. "Bauteile" is the trade word a German
+  // customer meets on a parts list, and it is what the markers point at.
+  hotspotsShow: { de: 'Bauteile anzeigen', en: 'Show components' },
+  hotspotsHide: { de: 'Bauteile ausblenden', en: 'Hide components' },
   presentationExit: { de: 'Präsentation beenden', en: 'Exit presentation' },
   hotspotOpen: { de: '{name} öffnen', en: 'Open {name}' },
   hotspotClose: { de: '{name} schließen', en: 'Close {name}' },

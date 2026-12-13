@@ -147,6 +147,7 @@ export default function App() {
   const setPointing = useConfigStore((s) => s.setPointing)
   const manifest = useManifest()
   const presenting = useConfigStore((s) => s.presenting)
+  const hotspots = useConfigStore((s) => s.hotspots)
   const setView = useConfigStore((s) => s.setView)
   const presenterOpen = useConfigStore((s) => s.presenterOpen)
   const exploded = useConfigStore((s) => s.exploded)
@@ -237,9 +238,18 @@ export default function App() {
 
   // A component that an option has just swapped away cannot stay selected,
   // or the detail panel would describe something no longer on the coop.
+  //
+  // Nor can one the view has stopped offering. Going inside puts away the
+  // markers for everything bolted to the outside, and coming out puts away
+  // the markers for the fittings - a panel left open about a wheel you
+  // cannot point at, with its outline drawn through a ghosted wall, is the
+  // same broken state by a different route.
   useEffect(() => {
-    if (selected && !shown.includes(selected)) setSelected(null)
-  }, [selected, shown, setSelected])
+    if (!selected) return
+    const c = componentOf(selected)
+    const reachable = inside ? !c?.outside : !c?.interior
+    if (!shown.includes(selected) || !reachable) setSelected(null)
+  }, [selected, shown, inside, setSelected])
 
 
   // Which hinges exist comes from the kit, not from this file - see
@@ -282,7 +292,13 @@ export default function App() {
         onReady={onReady}
       />
 
-      <SceneOverlay show={!presenting} selected={selected} onSelect={setSelected} />
+      <SceneOverlay
+        show={!presenting && hotspots}
+        selected={selected}
+        interior={view === 'inside'}
+        changed={changeFocus?.parts}
+        onSelect={setSelected}
+      />
 
       {!kitReady && (
         <p className="pointer-events-none absolute inset-x-0 top-1/2 text-center text-sm text-neutral-600">

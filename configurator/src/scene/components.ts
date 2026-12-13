@@ -47,6 +47,18 @@ export interface Component {
   pack?: 'power' | 'light'
   /** Inside the closed box: only reachable in the interior view. */
   interior?: boolean
+  /**
+   * Bolted to the outside of the shell, and not visible from within it.
+   *
+   * The interior view ghosts the walls so the fittings can be seen through
+   * them - which also lets every marker on the far side of the coop show
+   * through, and the running gear underneath it. Standing inside a coop you
+   * cannot see its wheels, so in that view these are not shown at all.
+   *
+   * The openings are not on this list and should not be: a pop hole is a
+   * hole, and it is a hole from both sides. Neither are the windows.
+   */
+  outside?: boolean
 }
 
 export const COMPONENTS: Component[] = [
@@ -79,13 +91,13 @@ export const COMPONENTS: Component[] = [
 
   // ---------------------------------------------------------- exterior --
   { part: 'windows', face: 'x-', name: 'compWindows', description: 'compWindowsD' },
-  { part: 'wheels', face: 'z+', name: 'compWheels', description: 'compWheelsD', running: 'wheels' },
-  { part: 'drawbar', face: 'x+', name: 'compDrawbar', description: 'compDrawbarD', running: 'wheels' },
-  { part: 'skids', face: 'z+', name: 'compSkids', description: 'compSkidsD' },
-  { part: 'skirt', face: 'z+', name: 'compSkirt', description: 'compSkirtD', option: 'skirt' },
-  { part: 'solar', face: 'y+', name: 'compSolar', description: 'compSolarD', option: 'solar' },
-  { part: 'light', face: 'z+', name: 'compLight', description: 'compLightD', pack: 'light' },
-  { part: 'power', face: 'x+', name: 'compPower', description: 'compPowerD', pack: 'power' },
+  { part: 'wheels', face: 'z+', name: 'compWheels', description: 'compWheelsD', running: 'wheels', outside: true },
+  { part: 'drawbar', face: 'x+', name: 'compDrawbar', description: 'compDrawbarD', running: 'wheels', outside: true },
+  { part: 'skids', face: 'z+', name: 'compSkids', description: 'compSkidsD', outside: true },
+  { part: 'skirt', face: 'z+', name: 'compSkirt', description: 'compSkirtD', option: 'skirt', outside: true },
+  { part: 'solar', face: 'y+', name: 'compSolar', description: 'compSolarD', option: 'solar', outside: true },
+  { part: 'light', face: 'z+', name: 'compLight', description: 'compLightD', pack: 'light', outside: true },
+  { part: 'power', face: 'x+', name: 'compPower', description: 'compPowerD', pack: 'power', outside: true },
 
   // ---------------------------------------------------------- interior --
   {
