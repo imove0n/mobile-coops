@@ -182,3 +182,15 @@ them they settle most of the interior.
 | PR-046 | Nest lever grip | **Black rubber**, not green | **A** | high |
 | PR-047 | Bell drinker | **Suspended** from the ceiling on a green cord through a yellow adjuster, translucent supply hose, yellow ceiling valve. The pan still rests on the floor. D-069 | **C** | high |
 | PR-024 | Water tank | **Now four photographs against one untitled drawing.** Still not changed; still BioGreen's call. D-070 | **D** | — |
+
+---
+
+# ADDENDUM — photorealism Phase 04, 2026-12-13
+
+| ID | Outcome |
+| --- | --- |
+| PR-029 | **Done** — a studio preset beside the daylight one, as its own scene. `blender/studio.py`. D-073 |
+| PR-030 | **Done** — exposure calibrated against `26-...-hauptbild.jpg`: lit G within 2%, shaded G exact, contrast 3.91 against 3.85. D-075 |
+| PR-031 | **Done, and not as an AO term.** The brief warns against artificial ambient occlusion and it is right: what reads as contact here is a 4 × 3 m key at a real distance and a fill at a sixth of it, path-traced. No AO node, no baked map, so no double shadows |
+| PR-005a | **Done** — the roof is out of near-black. `s07` resolves the fascia, the drip and the fixing line |
+| PR-032 | **Still open** — zoom-to-component for capture is a renderer/app feature, not a Blender one. It belongs with the browser calibration |

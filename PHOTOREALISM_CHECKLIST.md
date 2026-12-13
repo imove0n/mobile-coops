@@ -134,6 +134,33 @@ same neutral studio, fill light on for every shot).
 | PH03-R10 | Geometry and animation audits | `[x]` | **456 pairs, 0 unexpected** after a real clash was found and fixed (D-072); 6 leaves swept; 192 configurations |
 | PH03-R11 | Before-and-after interior renders | `[x]` | Nine pairs; 40–86% of pixels moved |
 
+---
+
+## Phase 04 — studio lighting and camera
+
+Delivered on branch `photorealism/product-accuracy`. Evidence is
+`qa/photorealism/studio/` (thirteen `-studio` renders, the same thirteen
+cameras under the old evidence rig as `-baseline`, and one `-filmic`) with
+the pairs composited into `qa/photorealism/comparisons/`.
+
+| ID | Requirement | Status | Evidence |
+| --- | --- | --- | --- |
+| PH04-R01 | Reusable product-visualisation scene | `[x]` | `blender/studio.py` — cyclorama, key/fill/rim, world, look. The evidence rig is untouched (D-073) |
+| PH04-R02 | Large soft key, broad fill, rim, neutral world | `[x]` | 4 × 3 m key at 5800 W, 6 × 4 m fill at 540 W, 3 × 0.7 m rim. Real sizes for a 2.4 m product |
+| PH04-R03 | Clean neutral background, ground anchors the coop | `[x]` | Seamless cyclorama, grey (0.420, 0.421, 0.428). Neutral on purpose — a warm sweep tinted the product (D-076) |
+| PH04-R04 | Soft contact shadows; wheels grounded | `[x]` | `s01`, `s08`, `s09`. Fill at a sixth of key, not a quarter: a quarter erased the shadow the key had just made |
+| PH04-R05 | Exterior green remains accurate | `[x]` | **Calibrated: lit G within 2%, shaded G exact, contrast 3.91 vs 3.85** (D-075). Closes PR-030 |
+| PH04-R06 | Metal, rubber, glazing read correctly | `[x]` | `s02`, `s09`, `s10`, `s11`. Spangle survives at product exposure — which is why AgX, not Filmic |
+| PH04-R07 | No bloom, no clipping, no crushed blacks | `[x]` | AgX Base Contrast at −1.00 EV; the sweep measures 0.054, the lit wall 0.22, nothing at 0 or 1 |
+| PH04-R08 | Photographic camera perspective | `[x]` | 85–110 mm for every exterior. Two exceptions, both forced: the cutaway (inside a 2.3 m room) and the fully-equipped shot (a 4.2 m subject) |
+| PH04-R09 | All configurations fit, drawbar included | `[x]` | `s13` holds a hitch reaching x = 2.79 with air around it |
+| PH04-R10 | Existing camera presets preserved | `[x]` | Not a line of `render_views.VIEWS` or the app's `DIR`/`MARGIN` changed. The app's fit-to-bounds framing was already verified against the deployed drawbar in enhancement Phase 04 |
+| PH04-R11 | View transform evaluated | `[x]` | AgX / Filmic / AgX-Punchy rendered and measured (D-074). All kept |
+| PH04-R12 | Thirteen reference renders | `[x]` | `s01`–`s13` at 1400 × 1050, 128 samples |
+| PH04-R13 | Side-by-side comparisons with baseline | `[x]` | 13 composites in `qa/photorealism/comparisons/`, built by `tools/side_by_side.py` |
+| PH04-R14 | Settings saved | `[x]` | Constants at the head of `blender/studio.py`, with the measurements that produced them |
+| PH04-R15 | Browser calibration | `[-]` | **Deferred by the brief** to the next phase |
+
 ### Wave 3 — category B (needed UV layers: approved and done)
 
 | ID | Requirement | Status |

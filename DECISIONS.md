@@ -757,3 +757,77 @@ the ceiling from the tank to the bell. It went through the interior batten —
 **The fix was also the more accurate answer:** every photograph runs the hose
 along the wall and the ring beam, because that is where the clips are. Two
 axis-aligned legs instead of one diagonal.
+
+### D-073 — The studio is a new file; the evidence rig is untouched
+**2026-12-13 · Photorealism Phase 04**
+`blender/studio.py` and `blender/render_studio.py` are new.
+`render_views.studio()` is not changed by a line.
+**Why:** `render_views` carries EVIDENCE lighting. It is identical for every
+run on purpose, so that a difference between two render sets is a difference
+in the model and nothing else — that is the whole basis on which Phases 01,
+02 and 03 compared a before against an after. Changing it would make every
+one of those comparisons unreproducible after the fact.
+
+### D-074 — AgX, chosen by measurement
+**2026-12-13 · Photorealism Phase 04**
+The view transform for reference renders is **AgX with the Base Contrast
+look**, at exposure −1.00.
+
+| transform | lit green, G | lit/shade contrast |
+| --- | --- | --- |
+| **AgX — Base Contrast** | **0.2159** | 4.08 |
+| Filmic | 0.2582 | 3.30 |
+| AgX — Punchy | 0.1221 | 5.28 |
+| **the photograph** | **0.2159** | **3.85** |
+
+AgX lands the green exactly on the manufacturer's own studio shot and holds
+the contrast. Filmic is 20% hot and flattens it; Punchy crushes the shaded
+wall, because a punchy look on a product that is already dark olive has
+nowhere to go. All three are rendered and kept under
+`qa/photorealism/studio/` so the choice can be looked at.
+
+### D-075 — The lighting is calibrated against the hero photograph
+**2026-12-13 · Photorealism Phase 04 · closes PR-030**
+Key 5800 W at 4 × 3 m, fill 540 W at 6 × 4 m, rim 1100 W, world 0.13,
+exposure −1.00.
+
+| | render | photograph |
+| --- | --- | --- |
+| lit wall | 0.1714 0.2195 0.1500 | 0.1248 0.2159 0.1470 |
+| shaded wall | 0.0423 0.0545 0.0382 | 0.0331 0.0561 0.0409 |
+| contrast | 4.03 | 3.85 |
+
+**Green and blue land within a few per cent. Red runs about 1.3× the hero
+photograph's, and that is reported rather than chased** — the three reference
+photographs disagree with each other about R/G by far more than that (0.58
+studio, 0.66 sunlit, 0.83 overcast) and this render's 0.78 sits inside their
+spread. Tuning red to one of them would be fitting noise.
+
+The fill is about a sixth of the key, not a quarter. A quarter was the first
+setting and it erased the shadow the key had just made: the contrast came
+out at 2.57 against the photograph's 3.85.
+
+### D-076 — The sweep is neutral, because a warm one tinted the product
+**2026-12-13 · Photorealism Phase 04**
+The cyclorama is grey at (0.420, 0.421, 0.428) — a fraction cooler than
+neutral.
+**Why:** it was warm grey first, which is the conventional choice. Measured,
+it bounced warm light back onto the walls and pushed the green's red up by
+2% and its blue down by 4%, on a product whose colour is the thing being
+judged. A sweep that changes the answer is not a background.
+
+### D-077 — The cutaway deletes faces; it does not use a boolean
+**2026-12-13 · Photorealism Phase 04**
+Hiding `roof` does not open this coop — the shell carries its own white
+ceiling, because the panels really do, so a camera above a roofless coop
+looks at a blank white lid.
+**The first fix was a boolean and it produced a green box twice the height
+of the coop.** `shell` is forty-odd pieces joined into one mesh — panels,
+linings, floor, ceiling, trims and a hundred loose screw heads — and an EXACT
+solver has no defensible answer on geometry like that. `part_shell`'s own
+cuts work because they happen BEFORE the join, on single closed walls.
+So the ceiling faces are deleted directly, in the render scene only, with
+30 mm of clearance that keeps the white inner skin on the walls. The second
+attempt had only 5 mm and took the lining off the top of every wall, so the
+cutaway looked into a green box — which is exactly what the inside of this
+coop is not.

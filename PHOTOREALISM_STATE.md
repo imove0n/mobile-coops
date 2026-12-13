@@ -1,65 +1,64 @@
 # PHOTOREALISM STATE
 
-**Updated:** 2026-12-13 (end of photorealism Phase 03)
+**Updated:** 2026-12-13 (end of photorealism Phase 04)
 
 | | |
 | --- | --- |
-| Baseline commit | `5c12a9b` (end of photorealism Phase 02) |
+| Baseline commit | `683fd41` (end of photorealism Phase 03) |
 | Working branch | `photorealism/product-accuracy` |
 | `main` | untouched at `47c374b` |
-| Current phase | **Photorealism Phase 03 — interior equipment** |
-| Phase status | Complete; evidence in `qa/photorealism/interior/` |
+| Current phase | **Photorealism Phase 04 — studio lighting and camera** |
+| Phase status | Complete; evidence in `qa/photorealism/studio/` and `.../comparisons/` |
 | Approval status | **Awaiting approval.** Nothing merged, nothing pushed |
 
 ## Done in this phase
 
-- Five product-page spec cards opened for the first time: `28-lieferumfang`,
-  `29-saubere-eier`, `30-nestaustrieb`, `31-artgerecht`, `32-trinksystem`.
-  They are photographs of the delivered product and they settle most of the
-  interior.
-- Perches rebuilt: rectangular battens on white painted steel with a bracket
-  under every rung. Centre lines unchanged. D-066.
-- The droppings grid is light grey plastic, brighter than the floor it
-  stands on. D-067.
-- The nest gains its two red shutters, ply cheeks, a coated-ply lid, batten
-  landing rails, tube legs and a black lever grip. D-068.
-- The bell drinker hangs, with adjuster, cord, translucent hose and ceiling
-  valve. The pan does not move. D-069.
-- The audit caught the hose running through the interior lamp, and the fix
-  was also the more accurate route. D-072.
-- `qa/shot_interior.mjs` now measures the restore in pixels instead of
-  hashing the file, and reports 0 pixels moved. D-071.
+- `blender/studio.py` — a reusable product-photography scene: cyclorama,
+  key/fill/rim at real sizes, neutral gradient world, AgX. The evidence rig
+  in `render_views.py` is untouched, so every earlier before/after stays
+  reproducible. D-073.
+- **Exposure calibrated against the manufacturer's own studio shot** —
+  lit green within 2%, shaded green within 3%, contrast 4.03 against 3.85.
+  Closes PR-030. D-075.
+- **AgX chosen by measurement**, not preference: it lands the green exactly
+  where Filmic runs 20% hot and flattens the galvanising. D-074.
+- Thirteen reference renders and thirteen side-by-side composites.
+- A real interior cutaway: the ceiling comes off, not just the roof. D-077.
 
-## Measurements
+## The calibration, in one table
 
-| | Phase 02 | Phase 03 |
-| --- | --- | --- |
-| Kit | 371,000 B | **376,956 B** of 400 KB |
-| Collision audit | 456 pairs, 0 unexpected | **456 pairs, 0 unexpected** |
-| Configurations | 192 / 128 | **192 / 128** |
-| Tests | 76 | **76** |
-| Harnesses | 8, 0 failures | **8, 0 failures, 0 console errors** |
-| Draw calls / frame | 263 / 230 | **279 / 246** |
-| inside @6x throttle | 64.7 fps | **56.1 fps** |
+| | render | photograph | ratio |
+| --- | --- | --- | --- |
+| lit wall | 0.1714 **0.2195** 0.1500 | 0.1248 **0.2159** 0.1470 | 1.37 / **1.02** / 1.02 |
+| shaded wall | 0.0423 **0.0545** 0.0382 | 0.0331 **0.0561** 0.0409 | 1.28 / **0.97** / 0.93 |
+| lit : shade | **4.03** | **3.85** | 1.05 |
 
-Interior pixel movement against Phase 02: 40% to 86% across nine cameras.
+Red runs 1.3x high and is reported rather than chased: the three reference
+photographs disagree with each other about R/G by more than that, and this
+render sits inside their spread.
+
+## Nothing in the application changed
+
+No geometry, no materials, no kit, no app source. The kit is still
+376,956 B, the audit still 456 pairs with 0 unexpected, 192 configurations,
+76 tests. This phase is Blender-side only, which is what the brief asked
+for - it defers the browser explicitly.
 
 ## Blockers
 
-1. **PR-024 — the water tank.** No longer evenly balanced: **four
-   photographs, three of them official spec cards, against one untitled CAD
-   illustration.** The model still follows the drawing and this phase did not
-   change it, because moving the tank changes the interior layout and the
-   audit, and because it was called BioGreen's decision twice in writing.
-   **The recommendation is to build what the photographs show.** One commit.
+1. **PR-024 — the water tank.** Four photographs, three of them official
+   spec cards, against one untitled CAD illustration. The model still
+   follows the drawing. BioGreen's call; the recommendation is to build what
+   the photographs show.
 2. **Blender MCP**, if you want work done in your open session rather than
-   headless. Still not registered with this CLI.
+   headless.
 
 ## Next action
 
-Owner reviews `qa/photorealism/interior/` — nine before-and-after pairs — and
-either approves, or answers PR-024.
+Owner reviews `qa/photorealism/comparisons/` - thirteen composites, the same
+camera under the old rig and the new studio - and approves or redirects.
 
-What is left in the matrix after this phase is lighting: PR-029 the studio
-preset, PR-030 exposure calibrated against the hero photograph, PR-031 an
-ambient-occlusion term, PR-032 zoom-to-component for capture.
+Next after that is the **browser**: three.js will not reproduce these numbers
+from the same settings, because it rasterises against an environment map
+where Cycles path-traces. That is the calibration the brief defers, and
+PR-032 (zoom-to-component for capture) belongs with it.
