@@ -662,3 +662,98 @@ so no clearance can get worse. Re-run anyway: 456 pairs, 0 unexpected.
 sidewall had no shading left to read and the new tread blocks disappeared
 into their own shadow. A tyre photographs as a very dark grey and never as
 zero.
+
+### D-066 — The perches are battens on white steel, not poles on galvanising
+**2026-12-13 · Photorealism Phase 03**
+`part_perches` now builds rectangular planed softwood rungs, 85 × 38, on
+white-painted steel stringers with an angle bracket under every rung.
+**Why:** `31-...-artgerecht.jpg` is a clear shot straight down the ladder and
+every rung is a batten laid flat with its arrises eased; `21`, `28` and `32`
+agree, and all four show the stringers as white painted steel rather than
+galvanising. The CAD cutaway draws the rungs round, and it draws a lot of
+things round.
+**What did not move:** `PERCH_X0/X1`, `PERCH_Y0/Y1`, `PERCH_Z0/Z1` and
+`PERCH_N`. Only the section changed, and the audit was re-run.
+
+### D-067 — The droppings grid is light grey plastic
+**2026-12-13 · Photorealism Phase 03**
+`kotrost` goes from 0.200 linear to 0.400.
+**Why:** `30-...-nestaustrieb.jpg` and `31-...-artgerecht.jpg` both put the
+grid beside the Siebdruck floor, and it is markedly BRIGHTER than the floor
+and close in value to the white wall lining. The old comment reasoned that a
+plastic grid ought to be darker than the galvanising around it. The product
+disagrees, and a reasoned value is still a guess when a photograph is
+available.
+
+### D-068 — The nest gains its red shutters
+**2026-12-13 · Photorealism Phase 03**
+Two rigid red flaps on the room side, a finger gap between them; dark
+film-faced ply cheeks instead of white; a pale coated-ply lid and front;
+rectangular landing battens on brackets; round galvanised tube legs; a black
+rubber grip on the lever.
+**Why the shutters are ADDED and the green fringe stays:** they are different
+things doing different jobs. The fringe darkens the nest so a hen will use
+it; the red flaps are the *manueller Nestaustrieb* the product page names —
+you drop them at dusk so the hens cannot sleep in the nest. `30` shows the
+green mesh of the nest floor through the gap between the two red flaps, so
+both are present at once.
+**They are also the only strong colour in the interior**, which is most of
+why the nest now reads as the fitting in the photograph.
+
+### D-069 — The bell drinker hangs
+**2026-12-13 · Photorealism Phase 03**
+A yellow adjuster on the bell, a green cord from it to the ceiling, a
+translucent supply hose, and a yellow valve where the hose meets the ceiling.
+**Why:** `31-...-artgerecht.jpg` and the sixth panel of
+`28-...-lieferumfang.jpg` both show the bell suspended, which is how a
+drinker's height is set. The pan does not move — it still rests on the floor,
+which is what `34-...-ausstiegsklappe.jpg` shows through the pop hole and why
+the earlier reading was reasonable. Everything added is above the pan.
+
+### D-070 — PR-024: the evidence is now four photographs to one drawing
+**2026-12-13 · Photorealism Phase 03 · STILL NOT CHANGED**
+The water tank was blocked in photorealism Phase 00 as a genuine conflict
+between manufacturer sources. It is no longer evenly balanced.
+
+| source | what it shows | kind |
+| --- | --- | --- |
+| `21-q40--wasser.jpg` | white translucent tank, wall bracket, straps | photograph |
+| `28-...-lieferumfang.jpg` | the same, captioned *Trinksystem 100 L* | photograph, official spec card |
+| `31-...-artgerecht.jpg` | the same, with the hose running to the drinker | photograph, official spec card |
+| `32-...-trinksystem.jpg` | the same, captioned *100 L Trinksystem* | photograph, official spec card |
+| `25-Unbenannt-1_….png` | a blue box on the raised platform | **untitled CAD illustration** |
+
+**The model still follows the drawing**, because moving the tank changes the
+interior layout, the stand disappears, a bracket and straps and a filter
+appear, and the collision audit changes with it — and because this was called
+BioGreen's decision twice in writing. It is one commit's work once somebody
+says so.
+**The recommendation is unambiguous:** build what the photographs show.
+
+### D-071 — The restore check measures pixels instead of hashing the file
+**2026-12-13 · Photorealism Phase 03**
+`qa/shot_interior.mjs` asserted that leaving the interior restores the
+exterior by comparing a SHA of two PNGs. Byte equality stopped holding.
+**Why it was the proxy that broke, not the restore:** the kit gained hair-thin
+geometry — a 3.5 mm drinker cord, a 6 mm hose — and the door's pane is cut
+now, so the interior shows through transparent glass from outside. Both put
+sub-pixel edges in frame, and an antialiased sub-pixel edge does not have to
+resolve to the same coverage twice. On a failing run, **five pixels out of
+1,296,000 moved and the largest channel difference was 3 of 255.**
+**The assertion is now the thing it always meant** — the images agree — at a
+bar far below anything a real fault could hide under: 40 pixels in 1.3
+million and no channel past 8/255. A component left a millimetre out of place
+moves thousands of pixels; a material restored wrong moves a whole surface.
+It currently reports **0 pixels moved, max 1/255**.
+**This is written down because weakening a test to make it pass is exactly
+what the Phase 10 brief forbade.** The byte hash is still tried first and
+still passes on its own terms when it can.
+
+### D-072 — The audit caught the hose running through the lamp
+**2026-12-13 · Photorealism Phase 03**
+The first routing of the drinker's supply hose was a straight diagonal across
+the ceiling from the tank to the bell. It went through the interior batten —
+16 faces, found by `blender/audit.py`, not by looking at a render.
+**The fix was also the more accurate answer:** every photograph runs the hose
+along the wall and the ring beam, because that is where the clips are. Two
+axis-aligned legs instead of one diagonal.

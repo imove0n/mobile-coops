@@ -112,6 +112,28 @@ same camera, same neutral studio) unless a row says otherwise.
 | PH02-R18 | Payload stays inside budget | `[x]` | **370,992 B** of 400 KB |
 | PH02-R19 | Before-and-after material renders | `[x]` | Nine pairs in `qa/photorealism/materials/` |
 
+---
+
+## Phase 03 — photorealistic interior equipment
+
+Delivered on branch `photorealism/product-accuracy`. Evidence is a Cycles
+pair in `qa/photorealism/interior/` (`-before` against `-after`, same camera,
+same neutral studio, fill light on for every shot).
+
+| ID | Requirement | Status | Evidence |
+| --- | --- | --- | --- |
+| PH03-R01 | Reference analysis against the ACTUAL Q0040 | `[x]` | Four product-page spec cards opened for the first time: `28-lieferumfang`, `29-saubere-eier`, `30-nestaustrieb`, `31-artgerecht`, plus `32-trinksystem`. No generic coop interiors used |
+| PH03-R02 | Nesting system | `[x]` | `i1-nest`, `i2-nest-shutters`. Red shutters, ply cheeks, coated lid, batten landing rails, tube legs, black lever grip. D-068 |
+| PH03-R03 | CLUCK-O-MATIC feeder | `[~]` | `i5-feeder`. Silhouette, openings, lid grip and galvanised sheet already correct from Phase 01; **no closer reference exists** — the product page shows it only as a line in the delivery list |
+| PH03-R04 | Water system | `[~]` | `i6-drinker`, `i7-water-tank`. The drinker now hangs, with adjuster, cord, hose and ceiling valve (D-069). **The tank itself is PR-024 and still follows the drawing** (D-070) |
+| PH03-R05 | Perches and droppings grid | `[x]` | `i3-perches`, `i4-grid-floor`. Battens on white steel with brackets (D-066); the grid is light grey plastic (D-067) |
+| PH03-R06 | Electrical equipment | `[x]` | `i9-lamp-electrics`. The batten from Phase 01; nothing invented, and no wiring added |
+| PH03-R07 | Configuration-aware visibility | `[x]` | `qa/shot_interior.mjs`: nest lever standard, slider only when ordered, lever replaced when it is |
+| PH03-R08 | Interior presentation, not unnaturally dark | `[x]` | Nine interior renders under the neutral studio with the fill on. The grid correction alone lifts the floor area of every shot |
+| PH03-R09 | No change to physical construction for visibility | `[x]` | No wall, panel or opening touched. `cutaway()` untouched |
+| PH03-R10 | Geometry and animation audits | `[x]` | **456 pairs, 0 unexpected** after a real clash was found and fixed (D-072); 6 leaves swept; 192 configurations |
+| PH03-R11 | Before-and-after interior renders | `[x]` | Nine pairs; 40–86% of pixels moved |
+
 ### Wave 3 — category B (needed UV layers: approved and done)
 
 | ID | Requirement | Status |

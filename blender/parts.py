@@ -1777,7 +1777,13 @@ PERCH_N = 5
 PERCH_X0, PERCH_X1 = -1.10, 0.22
 PERCH_Y0, PERCH_Y1 = -0.22, 0.90
 PERCH_Z0, PERCH_Z1 = 0.60, 1.04
-PERCH_R = 0.023
+# RECTANGULAR battens, not round poles. 31-...-artgerecht.jpg is a clear
+# shot straight down the ladder and every rung is a planed softwood batten
+# laid flat, wide face up, with the arrises eased. The CAD cutaway draws
+# them as round and it draws a lot of things as round; four photographs do
+# not. The centre lines do not move - only the section.
+PERCH_R = 0.023                     # kept: the nest's landing rails use it
+PERCH_W, PERCH_T = 0.085, 0.038
 
 TANK = (0.80, 0.42, 0.32)               # 107 L: the stated 100 plus freeboard
 TANK_C = (0.70, 0.80)
@@ -1820,11 +1826,14 @@ def part_nest(m):
     out.append(box('back_board', (w, 0.018, 0.230), (xc, yw + 0.009, F + 1.175), m['ply']))
     out.append(box('trough_lip', (w, 0.018, 0.050), (xc, yw + 0.160, F + 0.975), m['white']))
 
+    # Dark film-faced PLYWOOD cheeks, not white steel. 30-...-nestaustrieb
+    # is a close-up of this box: the sides are the same brown phenolic board
+    # as the back panel behind the egg hatch, bolted at the corners, and the
+    # ply edge shows light tan at every cut.
     for sx, x in ((-1, NEST_X0), (1, NEST_X1)):
         out.append(box('end_x%d' % sx, (0.020, yr - yw, 0.58),
-                       (x - sx * 0.010, (yw + yr) / 2, F + 1.31), m['white']))
-    # The room side carries a green band in the drawing; the rest is white.
-    out.append(box('front', (w, 0.022, 0.160), (xc, yr, F + 1.08), m['green']))
+                       (x - sx * 0.010, (yw + yr) / 2, F + 1.31), m['ply']))
+    out.append(box('front', (w, 0.022, 0.160), (xc, yr, F + 1.08), m['nest_board']))
     # A slitted green PVC curtain over the entrance, so the nest is dark
     # enough that a hen will use it. Hangs on the ROOM side: in the photo
     # the eggs roll away from it, towards the trough on the wall side.
@@ -1835,6 +1844,18 @@ def part_nest(m):
                        (NEST_X0 + w * (i + 0.5) / ns, yr - 0.014, (cz0 + cz1) / 2),
                        m['curtain']))
     out.append(box('curtain_rail', (w, 0.022, 0.018), (xc, yr - 0.014, cz1 + 0.009), m['zinc']))
+    # AND, in front of the fringe, the two RED shutters. This is the
+    # "manueller Nestaustrieb" the product page names: rigid flaps you drop
+    # at dusk so the hens cannot sleep in the nest. They hang from under the
+    # lid's lower edge, two of them with a finger gap between, and they are
+    # the only strong colour in the whole interior - 30-...-nestaustrieb.
+    #
+    # They are ADDED, not swapped for the fringe. The two are different
+    # things doing different jobs and 30 shows the green mesh of the nest
+    # floor through the gap between the red flaps.
+    for sx in (-1, 1):
+        out.append(box('shutter_%d' % sx, ((w - 0.030) / 2, 0.006, 0.300),
+                       (xc + sx * (w + 0.030) / 4, yr + 0.008, F + 1.195), m['red']))
 
     # "Nest roof half-opens inside for cleaning": two leaves on a centre
     # hinge, not one slab - and the door-side one is a part of its own, so
@@ -1842,24 +1863,30 @@ def part_nest(m):
     leaf = (w - 0.014) / 2
     out.append(bar_between('lid_x-1', (xc - (leaf + 0.014) / 2, yw + 0.012, F + NEST_LID_W),
                            (xc - (leaf + 0.014) / 2, yr + 0.060, F + NEST_LID_R),
-                           leaf, 0.022, m['white']))
+                           leaf, 0.022, m['nest_board']))
     out.append(bar_between('hinge', (xc, yw + 0.012, F + NEST_LID_W + 0.014),
                            (xc, yr + 0.060, F + NEST_LID_R + 0.014), 0.030, 0.016, m['zinc']))
 
+    # Round galvanised TUBE legs, as 30 shows - four of them, not posts.
     for sx in (-1, 1):
         for sy, y in ((-1, yw + 0.10), (1, yr - 0.08)):
-            out.append(box('leg_%d%d' % (sx, sy), (0.045, 0.045, NEST_TRAY_W),
-                           (xc + sx * (w / 2 - 0.08), y, F + NEST_TRAY_W / 2), m['zinc']))
+            lx = xc + sx * (w / 2 - 0.08)
+            out.append(detail.prism('leg_%d%d' % (sx, sy), (lx, y, F),
+                                    (lx, y, F + NEST_TRAY_W), 0.021, m['zinc'], segs=8))
     out.append(box('rail', (w - 0.10, 0.040, 0.040), (xc, (yw + yr) / 2, F + 0.94), m['zinc']))
-    # Something to land on: the tray is a metre up. TWO slats - the spec
-    # says so, and one slat is a perch, not a landing area.
+    # Something to land on: the tray is a metre up. TWO battens - the spec
+    # says so, and one is a perch, not a landing area. Rectangular, like the
+    # ladder's rungs and for the same reason.
     for i, dy in enumerate((0.08, 0.20)):
-        out.append(pole('approach_%d' % i, NEST_X0 + 0.06, NEST_X1 - 0.06,
-                        yr + dy, F + 0.90, PERCH_R, m['wood']))
+        out.append(box('approach_%d' % i, (NEST_X1 - NEST_X0 - 0.12, 0.070, 0.034),
+                       (xc, yr + dy, F + 0.90), m['wood']))
+        for sx in (-1, 1):
+            out.append(box('appbkt_%d%d' % (i, sx), (0.040, 0.030, 0.090),
+                           (xc + sx * (w / 2 - 0.10), yr + dy, F + 0.86), m['zinc']))
 
     lx = xc + (leaf + 0.014) / 2
     lid = [bar_between('lid_x1', (lx, yw + 0.012, F + NEST_LID_W),
-                       (lx, yr + 0.060, F + NEST_LID_R), leaf, 0.022, m['white']),
+                       (lx, yr + 0.060, F + NEST_LID_R), leaf, 0.022, m['nest_board']),
            box('lid_grip', (0.11, 0.022, 0.030), (lx + leaf / 2 - 0.09, yr + 0.040,
                                                   F + NEST_LID_R + 0.024), m['zinc'])]
     return {'nest': join_part('nest', out),
@@ -1909,16 +1936,27 @@ def part_perches(m):
     out = []
     for i in range(PERCH_N):
         t = i / (PERCH_N - 1)
-        out.append(pole('perch_%d' % i, PERCH_X0, PERCH_X1,
-                        PERCH_Y0 + t * (PERCH_Y1 - PERCH_Y0),
-                        F + PERCH_Z0 + t * (PERCH_Z1 - PERCH_Z0), PERCH_R, m['wood']))
+        y = PERCH_Y0 + t * (PERCH_Y1 - PERCH_Y0)
+        z = F + PERCH_Z0 + t * (PERCH_Z1 - PERCH_Z0)
+        out.append(box('perch_%d' % i, (PERCH_X1 - PERCH_X0, PERCH_W, PERCH_T),
+                       ((PERCH_X0 + PERCH_X1) / 2, y, z), m['wood']))
+    # White painted steel, not galvanising - 21, 28, 31 and 32 all show it.
     for sx, x in ((-1, PERCH_X0 + 0.08), (1, PERCH_X1 - 0.08)):
         out.append(bar_between('stringer_x%d' % sx,
                                (x, PERCH_Y0, F + PERCH_Z0), (x, PERCH_Y1, F + PERCH_Z1),
-                               0.045, 0.045, m['zinc']))
+                               0.045, 0.045, m['steel_white']))
         for tag, y, zt in (('f', PERCH_Y0, PERCH_Z0), ('b', PERCH_Y1, PERCH_Z1)):
             out.append(box('foot_%s%d' % (tag, sx), (0.040, 0.040, zt - GRID_H),
-                           (x, y, F + (GRID_H + zt) / 2), m['zinc']))
+                           (x, y, F + (GRID_H + zt) / 2), m['steel_white']))
+        # The angle bracket under every rung, which is how the battens are
+        # actually carried - visible on each stringer in 31.
+        for i in range(PERCH_N):
+            t = i / (PERCH_N - 1)
+            out.append(box('bkt_%d%d' % (sx, i), (0.030, 0.055, 0.045),
+                           (x - sx * 0.030,
+                            PERCH_Y0 + t * (PERCH_Y1 - PERCH_Y0),
+                            F + PERCH_Z0 + t * (PERCH_Z1 - PERCH_Z0) - 0.040),
+                           m['steel_white']))
     return join_part('perches', out)
 
 
@@ -1952,9 +1990,41 @@ def part_water_tank(m):
     out.append(revolve('bell', [(0.004, 0.095), (0.165, 0.095), (0.150, 0.150),
                                 (0.082, 0.230), (0.082, 0.430), (0.004, 0.430)],
                        (bx, by, F), axis='z', segs=20, material=m['red']))
-    out.append(box('bell_cord', (0.008, 0.008, 0.075), (bx, by, F + 0.465), m['zinc']))
-    out.append(bar_between('hose', (cx - 0.28, cy - d / 2 - 0.08, z0 + 0.06),
-                           (bx, by, F + 0.50), 0.018, 0.018, m['zinc']))
+    # IT HANGS. 31-...-artgerecht.jpg and the sixth panel of
+    # 28-...-lieferumfang.jpg both show the bell suspended from the ceiling
+    # on a green cord through a yellow adjuster, with the pan resting just
+    # on the litter - which is how you set a drinker's height. The model had
+    # it standing on an 80 mm stub, which is why the whole fitting read as
+    # an ornament somebody had put down rather than as plumbing.
+    #
+    # The pan does not move. What is added is everything above it.
+    cz = roof_u(by) - 0.012
+    out.append(revolve('bell_top', [(0.004, 0.430), (0.052, 0.430), (0.046, 0.500),
+                                    (0.026, 0.520), (0.004, 0.520)],
+                       (bx, by, F), axis='z', segs=12, material=m['yellow']))
+    out.append(detail.prism('bell_cord', (bx, by, F + 0.520), (bx, by, cz),
+                            0.0035, m['curtain'], segs=5))
+    # The supply hose: translucent, and it runs with the cord rather than
+    # cutting a straight line across the room the way the old one did.
+    out.append(detail.prism('hose_drop', (bx + 0.030, by, F + 0.470),
+                            (bx + 0.030, by, cz - 0.060), 0.006, m['diffuser'], segs=6))
+    # Two axis-aligned legs, not one diagonal. A hose strung straight across
+    # the middle of the ceiling went through the interior batten - the audit
+    # found it, 16 faces - and it was wrong anyway: every photograph runs
+    # the hose along the wall and the ring beam, because that is where the
+    # clips are. Hugging the wall both fixes the clash and matches 32.
+    hy_ = cy - d / 2 - 0.05
+    out.append(detail.prism('hose_run', (bx + 0.030, by, cz - 0.060),
+                            (bx + 0.030, hy_, cz - 0.060), 0.006, m['diffuser'], segs=6))
+    out.append(detail.prism('hose_cross', (bx + 0.030, hy_, cz - 0.060),
+                            (cx - 0.28, hy_, cz - 0.060), 0.006, m['diffuser'], segs=6))
+    out.append(detail.prism('hose_feed', (cx - 0.28, hy_, cz - 0.060),
+                            (cx - 0.28, hy_, z0 + 0.06),
+                            0.006, m['diffuser'], segs=6))
+    # The yellow valve on the ceiling, which is the first thing you see in
+    # 32-...-trinksystem.jpg.
+    out.append(revolve('valve', [(0.004, 0.0), (0.020, 0.0), (0.020, -0.055), (0.004, -0.055)],
+                       (bx + 0.030, by, cz), axis='z', segs=10, material=m['yellow']))
     return join_part('water_tank', out)
 
 
@@ -1978,7 +2048,10 @@ def part_nest_lever(m):
     out = [box('pivot', (0.060, 0.070, 0.070), (x, yr - 0.14, F + 1.22), m['zinc'])]
     out.append(bar_between('lever', (x, yr - 0.14, F + 1.22), (x, yr - 0.02, F + 1.50),
                            0.030, 0.030, m['zinc']))
-    out.append(box('grip', (0.036, 0.036, 0.090), (x, yr - 0.015, F + 1.55), m['handle']))
+    # BLACK rubber, not green - 30-...-nestaustrieb has a hand's-length
+    # close-up of it.
+    out.append(detail.prism('grip', (x, yr - 0.015, F + 1.50),
+                            (x, yr - 0.015, F + 1.59), 0.019, m['dark'], segs=10))
     out.append(bar_between('rod', (x, yr - 0.16, F + 1.19), (x, yw + 0.30, F + 1.11),
                            0.020, 0.020, m['zinc']))
     return join_part('nest_lever', out)

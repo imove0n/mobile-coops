@@ -160,3 +160,25 @@ opened. They are numbered on from PR-032 and carry the same categories.
 | PR-036 | Door glazing | **The pane had never been cut through the leaf** — the glass sat inside 45 mm of green steel, so the window showed the door. Cut; audit unchanged. D-064 | **C** | high |
 | PR-037 | Tyre base colour | Charcoal, not black: at 0.014 linear the sidewall had no shading left to read. D-065 | **A** | high |
 | PR-038 | Perch stringers | Galvanised in the model, **white painted steel** in `21-q40--wasser.jpg`. Not changed: this phase was materials for surfaces that carry maps, and this is a one-line value | **A** | high |
+
+---
+
+# ADDENDUM — photorealism Phase 03, 2026-12-13
+
+Five product-page spec cards were opened for the first time in this phase:
+`28-lieferumfang`, `29-saubere-eier`, `30-nestaustrieb`, `31-artgerecht` and
+`32-trinksystem`. They are photographs of the delivered product, and between
+them they settle most of the interior.
+
+| ID | Component | Finding | Cat | Conf |
+| --- | --- | --- | --- | --- |
+| PR-039 | Perch rungs | **Rectangular planed battens**, laid flat, arrises eased — not round poles. Centre lines unchanged. D-066 | **C** | high |
+| PR-040 | Perch stringers | **White painted steel**, with an angle bracket under every rung. Four photographs. Closes PR-038 | **A**+**C** | high |
+| PR-041 | Droppings grid | **Light grey plastic**, brighter than the floor it stands on. The model had it darker. D-067 | **A** | high |
+| PR-042 | Nest shutters | **Two rigid RED flaps** on the room side with a finger gap — the *manueller Nestaustrieb*. Absent from the model. D-068 | **C** | high |
+| PR-043 | Nest cheeks and lid | Cheeks are **dark film-faced ply**, lid and front a **pale coated ply**. Both were white steel | **A** | high |
+| PR-044 | Nest landing rails | **Rectangular battens on galvanised brackets**, not round poles | **C** | high |
+| PR-045 | Nest legs | **Round galvanised tube**, not square posts | **C** | high |
+| PR-046 | Nest lever grip | **Black rubber**, not green | **A** | high |
+| PR-047 | Bell drinker | **Suspended** from the ceiling on a green cord through a yellow adjuster, translucent supply hose, yellow ceiling valve. The pan still rests on the floor. D-069 | **C** | high |
+| PR-024 | Water tank | **Now four photographs against one untitled drawing.** Still not changed; still BioGreen's call. D-070 | **D** | — |

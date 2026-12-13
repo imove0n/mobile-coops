@@ -55,6 +55,13 @@ export const PROFILES: Record<string, Profile> = {
   perch_pine: { env: 0.25 },
   nest_turf: { env: 0.15 },
   nest_curtain: { env: 0.3 },
+  // The perch ladder's stringers: white PAINTED steel, so glossier than the
+  // matte wall lining but nowhere near galvanising.
+  steel_white: { env: 0.6 },
+  // The nest's coated ply lid and front.
+  nest_board: { env: 0.35 },
+  // The drinker's adjuster and the ceiling valve.
+  fitting_yellow: { env: 0.5 },
 
   // Mouldings.
   tyre: { env: 0.25 },

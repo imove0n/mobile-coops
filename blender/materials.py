@@ -117,6 +117,9 @@ SKIN = {
     'lamp_white': ('paint', 0.09, 0.4),
     'drinker_red': ('paint', 0.10, 0.6),
     'nest_curtain': ('paint', 0.12, 0.8),
+    'steel_white': ('paint', 0.20, 0.7),
+    'nest_board': ('ply', 0.26, 0.5),
+    'fitting_yellow': ('paint', 0.07, 0.6),
     'window_poly': ('paint', 0.06, 0.5),
 }
 
@@ -178,9 +181,27 @@ def build(images=None):
         # ------------------------------------------------------ fittings --
         # Planed softwood. The old value rendered as pale cream plastic.
         'wood': mat('perch_pine', (0.260, 0.175, 0.085), rough=0.70),
-        # Moulded plastic grid. It was lighter than the galvanising around it,
-        # which is backwards.
-        'grid': mat('kotrost', (0.200, 0.210, 0.200), rough=0.62),
+        # The perch ladder's stringers are WHITE PAINTED STEEL, not
+        # galvanising - 21, 28, 31 and 32 all show it, and it is the thing
+        # that makes the ladder read as a fitted product rather than as
+        # site-welded angle. Glossier than the wall panel it stands against.
+        'steel_white': mat('steel_white', (0.620, 0.630, 0.620), rough=0.34),
+        # The nest's lid and its sloping roof: film-faced ply in a pale
+        # grey-green, with the ply edge showing light tan at every cut.
+        # 30-...-nestaustrieb is a close-up of it.
+        'nest_board': mat('nest_board', (0.300, 0.318, 0.272), rough=0.44),
+        # The drinker's adjuster and the ceiling valve. Small, and the only
+        # yellow in the coop, which is exactly why it reads.
+        'yellow': mat('fitting_yellow', (0.620, 0.420, 0.030), rough=0.38),
+        # Moulded plastic grid. It is LIGHT - a pale warm grey, brighter
+        # than the Siebdruck floor it stands on and close in value to the
+        # white wall lining. Four photographs agree and none of them shows
+        # anything dark: 30-...-nestaustrieb and 31-...-artgerecht both put
+        # it beside the floor, and the contrast runs the other way from the
+        # value this kit had. The old comment reasoned that a plastic grid
+        # should be darker than the galvanising around it; the product
+        # disagrees.
+        'grid': mat('kotrost', (0.400, 0.410, 0.395), rough=0.58),
         'tank': mat('water_tank', (0.040, 0.105, 0.300), rough=0.42),
         'red': mat('drinker_red', (0.400, 0.030, 0.022), rough=0.38),
         'turf': mat('nest_turf', (0.055, 0.058, 0.050), rough=0.95),
