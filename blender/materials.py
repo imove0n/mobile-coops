@@ -27,6 +27,8 @@ are right and the lighting was wrong, and nothing here contradicts it.
 """
 import bpy
 
+import textures
+
 # ---------------------------------------------------------------- the body --
 # Unchanged, both of them: read off 35-...-versetzbar.jpg in Phase 01 and
 # confirmed by sampling in Phase 02 (#444942 lit, #2b2d2a shaded).
@@ -41,7 +43,37 @@ WHITE = (0.760, 0.770, 0.755)
 # Film-faced ply is dark BROWN, not black. The old value rendered as a hole in
 # the floor; 17-Q40-grosse-Tuer.jpg shows a brown semi-gloss film.
 PLY = (0.085, 0.062, 0.042)
-RUBBER = (0.014, 0.014, 0.015)
+# Charcoal, not black. A tyre photographs as a very dark grey and never as
+# zero: at 0.014 the sidewall had no shading left to read and the tread
+# blocks vanished into it. The brief asks for this one by name.
+RUBBER = (0.021, 0.021, 0.023)
+
+
+def glass(name, rgb, rough=0.06, alpha=0.3):
+    """Glazing, as alpha rather than transmission.
+
+    Transmission in three.js means re-rendering the scene into a buffer for
+    one 0.4 x 0.44 m pane seen against a dark interior. Alpha costs nothing
+    and is within a hair of it at this size, which is why the renderer has
+    shipped the glass as alpha since Block B. What changes here is that the
+    KIT now agrees with the renderer instead of carrying an opaque stand-in
+    that only Cycles ever saw - so a Blender render and the browser show the
+    same window.
+
+    This is the PHYSICAL glazing. The milky material the interior view puts
+    on the walls is not a material at all: Coop.tsx fades the real ones and
+    restores them from a saved base state, so the two never meet.
+    """
+    m = mat(name, rgb, rough=rough)
+    b = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
+    b.inputs['Alpha'].default_value = alpha
+    b.inputs['IOR'].default_value = 1.52
+    for attr, val in (('blend_method', 'BLEND'), ('surface_render_method', 'BLENDED')):
+        try:
+            setattr(m, attr, val)
+        except (AttributeError, TypeError):
+            pass
+    return m
 
 
 def mat(name, rgb, rough=0.6, metal=0.0):
@@ -54,7 +86,45 @@ def mat(name, rgb, rough=0.6, metal=0.0):
     return m
 
 
-def build():
+# Which family of maps each material wears, and at what tile. A tile of
+# None means the family's own default, which is the size the map was drawn
+# for; the overrides are where a surface is smaller than the thing the tile
+# was designed around.
+#
+# `paint` does double duty on the mouldings. A powder coat and an injection
+# moulding both show the same shallow, slow undulation, and at a 120 mm tile
+# it reads as plastic rather than as painted steel. It costs nothing: the
+# maps are already in the file.
+SKIN = {
+    'coop_green': ('paint', None, 1.0),
+    'roof_green': ('paint', None, 0.9),
+    'panel_white': ('paint', None, 0.8),
+    'handle_green': ('paint', 0.10, 0.6),
+
+    'galvanised': ('zinc', None, 1.0),
+    'galvanised_sheet': ('zinc', 0.42, 0.9),
+    'galvanised_mesh': ('zinc', 0.18, 0.5),
+    'galvanised_rim': ('zinc', 0.30, 1.0),
+
+    'tyre': ('rubber', None, 1.0),
+    'siebdruck': ('ply', None, 0.7),
+    'nest_turf': ('turf', None, 1.0),
+    'pv_panel': ('pv', None, 1.0),
+
+    'kotrost': ('paint', 0.14, 0.7),
+    'water_tank': ('paint', 0.16, 0.6),
+    'door_abs': ('paint', 0.09, 0.7),
+    'lamp_white': ('paint', 0.09, 0.4),
+    'drinker_red': ('paint', 0.10, 0.6),
+    'nest_curtain': ('paint', 0.12, 0.8),
+    'steel_white': ('paint', 0.20, 0.7),
+    'nest_board': ('ply', 0.26, 0.5),
+    'fitting_yellow': ('paint', 0.07, 0.6),
+    'window_poly': ('paint', 0.06, 0.5),
+}
+
+
+def build(images=None):
     """Every material the kit uses, keyed as parts.py expects.
 
     The four `zinc*` entries are the heart of this phase. One galvanised
@@ -64,7 +134,7 @@ def build():
     metal: bright, but it scatters. The feeder came out looking like a
     stainless milk churn and the chassis like painted aluminium.
     """
-    return {
+    out = {
         # -------------------------------------------------- painted steel --
         # Satin powder coat on sandwich panel. Slightly glossier than before:
         # the photographs show a clear sheen running down each rib crown.
@@ -97,7 +167,13 @@ def build():
         # ghosting forces transparent=false on every material when the view is
         # left, which would turn working glass opaque. See MATERIAL_ENHANCEMENT
         # finding M-01 - the renderer has to learn about glass first.
-        'glass': mat('glazing', (0.015, 0.018, 0.022), rough=0.06),
+        # DARK, and transparent. With alpha blending the pane contributes
+        # `alpha` of its own shading on top of what is behind it, so a light
+        # base colour is 28% of white haze laid over the view - which is how
+        # the first cut of this material rendered, as frosted glass. A real
+        # pane contributes almost nothing but its reflection, and that is
+        # what a near-black base with a 0.06 roughness gives.
+        'glass': glass('glazing', (0.042, 0.048, 0.055), rough=0.06, alpha=0.28),
         # A PV module is glass over cells: the one genuinely glossy panel on
         # the coop.
         'pv': mat('pv_panel', (0.010, 0.013, 0.030), rough=0.10),
@@ -105,17 +181,64 @@ def build():
         # ------------------------------------------------------ fittings --
         # Planed softwood. The old value rendered as pale cream plastic.
         'wood': mat('perch_pine', (0.260, 0.175, 0.085), rough=0.70),
-        # Moulded plastic grid. It was lighter than the galvanising around it,
-        # which is backwards.
-        'grid': mat('kotrost', (0.200, 0.210, 0.200), rough=0.62),
+        # The perch ladder's stringers are WHITE PAINTED STEEL, not
+        # galvanising - 21, 28, 31 and 32 all show it, and it is the thing
+        # that makes the ladder read as a fitted product rather than as
+        # site-welded angle. Glossier than the wall panel it stands against.
+        'steel_white': mat('steel_white', (0.620, 0.630, 0.620), rough=0.34),
+        # The nest's lid and its sloping roof: film-faced ply in a pale
+        # grey-green, with the ply edge showing light tan at every cut.
+        # 30-...-nestaustrieb is a close-up of it.
+        'nest_board': mat('nest_board', (0.300, 0.318, 0.272), rough=0.44),
+        # The drinker's adjuster and the ceiling valve. Small, and the only
+        # yellow in the coop, which is exactly why it reads.
+        'yellow': mat('fitting_yellow', (0.620, 0.420, 0.030), rough=0.38),
+        # Moulded plastic grid. It is LIGHT - a pale warm grey, brighter
+        # than the Siebdruck floor it stands on and close in value to the
+        # white wall lining. Four photographs agree and none of them shows
+        # anything dark: 30-...-nestaustrieb and 31-...-artgerecht both put
+        # it beside the floor, and the contrast runs the other way from the
+        # value this kit had. The old comment reasoned that a plastic grid
+        # should be darker than the galvanising around it; the product
+        # disagrees.
+        'grid': mat('kotrost', (0.400, 0.410, 0.395), rough=0.58),
         'tank': mat('water_tank', (0.040, 0.105, 0.300), rough=0.42),
         'red': mat('drinker_red', (0.400, 0.030, 0.022), rough=0.38),
         'turf': mat('nest_turf', (0.055, 0.058, 0.050), rough=0.95),
         'curtain': mat('nest_curtain', (0.075, 0.115, 0.040), rough=0.50),
 
+        # The sliding half of the window is NOT the white steel panel this
+        # kit had there. 15-Q-Fenster.jpg is a close-up of it, and it is
+        # CLEAR corrugated polycarbonate: you can read the yard through it.
+        # The research note recorded "a piece of the same ribbed panel" from
+        # a distant shot (13), and the close-up supersedes that reading. The
+        # flutes were already right; the material was not.
+        #
+        # Shipped pale and glossy rather than genuinely transmissive, which
+        # is a RENDERER change and belongs with PR-015 in Wave 1. From
+        # outside, which is where it is seen, this is how it reads: a cool,
+        # bright, striped band beside the mesh.
+        'poly': mat('window_poly', (0.385, 0.425, 0.430), rough=0.11),
+
         # -------------------------------------------------------- fixtures --
         'lamp': mat('lamp_white', (0.86, 0.87, 0.86), rough=0.22),
+        # The interior batten's diffuser - 21-q40--wasser.jpg.
+        'diffuser': mat('lamp_diffuser', (0.800, 0.815, 0.810), rough=0.30),
+        # The lock case and key barrel on the door are BRASS, and they are
+        # the only warm thing on the whole coop - 17-Q40-grosse-Tuer.jpg.
+        'brass': mat('lock_brass', (0.430, 0.295, 0.085), rough=0.34, metal=0.88),
         'seam': mat('lamp_seam', (0.26, 0.27, 0.26), rough=0.45),
         'lens': mat('pir_lens', (0.105, 0.108, 0.115), rough=0.32),
         'abs': mat('door_abs', (0.034, 0.035, 0.038), rough=0.42),
     }
+    if images:
+        for m in out.values():
+            skin = SKIN.get(m.name)
+            if not skin:
+                continue
+            family, tile, strength = skin
+            bsdf = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
+            textures.wire(m, family, images,
+                          rough=bsdf.inputs['Roughness'].default_value,
+                          tile=tile, normal_strength=strength)
+    return out

@@ -494,3 +494,465 @@ were not: the regex stopped at the `}` inside placeholders like `{n}`. A
 corrected parse found 157 keys, all complete.
 **Why it is written down:** an audit that quietly deletes its own mistakes is
 worth no more than the claims it was brought in to check.
+
+### D-054 — Smoothing by angle, with weighted normals, on every part
+**2026-12-13 · Photorealism Phase 01**
+`join_part` now marks edges sharp above 50 degrees, smooths the rest, and
+bakes a WEIGHTED_NORMAL modifier before the part is handed to the exporter.
+**Why:** the approved 1.5 mm chamfer was a *facet*, not a radius. Flat-shaded,
+it read as a third face with a hard line each side of it, which is what the
+Phase 00 close-ups were actually showing. Fifty degrees is chosen, not
+default: a chamfer on a right angle leaves two 45-degree transitions, which
+soften, while a corner that was never bevelled - the window guard, the
+droppings grid - stays at 90 and stays sharp. Weighting by face area is what
+keeps the flats flat, so the whole gradient lands in the chamfer.
+**What it cost:** nothing. The kit got *smaller*, 274,620 to 215,788 bytes,
+because flat shading splits a vertex per face and smooth shading lets Draco
+share them again. This is the measurement that answers the payload question
+open since Phase 02.
+
+### D-055 — The window sash is polycarbonate, and the guard is coarser
+**2026-12-13 · Photorealism Phase 01**
+Two readings in `reference/spec-huehnerbaron-40.md` are superseded by
+`15-Q-Fenster.jpg`, which is a close-up of this sash and which no earlier
+phase had opened.
+- The slid-across half is **clear corrugated polycarbonate**, not "a piece of
+  the same ribbed panel". The yard is legible through it. The earlier reading
+  came from `13-Q40-Deichsel.jpg`, at thirty times the distance.
+- The predator guard is **round welded wire at roughly a 60 mm aperture**, not
+  26 mm square bar: about nine squares across the 580 mm opening.
+**Why it is recorded rather than quietly fixed:** the research note is the
+project's memory, and a corrected line that does not say it was corrected is
+indistinguishable from a line nobody checked. The superseded text is struck
+through in place, with the photograph that supersedes it named.
+**Note on the aperture:** 26 mm was never a sourced figure - it was
+`grid_mesh`'s default. The new figure is read off a photograph and is cited as
+such. Mesh aperture is a predator-protection property, so if BioGreen can give
+the manufacturer's figure it should replace this reading.
+
+### D-056 — The interior lamp is built, because there is now a photograph
+**2026-12-13 · Photorealism Phase 01**
+Phase 07 recorded the interior lamp as unmodelled and declined to invent one.
+`21-q40--wasser.jpg` shows it: a sealed IP65 batten on the ceiling. It is now
+modelled, and it rides on the `light` part so it arrives and leaves with the
+exterior lamp and the manifest's part list is unchanged.
+**Confidence is split on purpose:** the fitting is high - it is plainly in the
+photograph - and where it RUNS is medium. One oblique shot puts it on the
+ceiling parallel to a wall, and that is all the photograph says.
+
+### D-057 — Screws only where a photograph shows them
+**2026-12-13 · Photorealism Phase 01**
+Fixing heads are added to the corner posts, the base trim, the roof fascia and
+the window jambs, and nowhere else.
+**Why:** the brief warns against adding bolts to raise the detail count, and
+it is right - invented fasteners are the fastest way to make a model look like
+a game asset. Every run here is on a line where `26-...-hauptbild.jpg` or
+`12-Q-Raubtierschutz-Boden.jpg` shows the heads, at roughly the spacing they
+show. The door surround has none, because at that angle the photographs do
+not resolve them.
+
+### D-058 — The droppings grid stays a lattice
+**2026-12-13 · Photorealism Phase 01**
+PR-023 proposed remodelling the droppings grid as a moulded honeycomb mat.
+Not done.
+**Why:** it is the same argument that kept the bevel off this part. A
+honeycomb over 1.4 x 1.6 m at a realistic cell size is several thousand faces
+for a difference you cannot resolve from inside the coop, where the grid is
+seen at an acute angle under a bird. If it is ever wanted, it belongs in
+Wave 3 as a normal map with an alpha, not as geometry.
+
+### D-059 — Textures are generated here, not downloaded
+**2026-12-13 · Photorealism Phase 02**
+`blender/textures.py` builds six tileable families — paint, zinc, rubber,
+ply, turf, PV — as twelve maps, and nothing is fetched from anywhere.
+**Why:** the brief allows original or authorised textures only, and the one
+thing that must never happen is the manufacturer's photographs projected onto
+the model. Generating them also buys the property a downloaded tile rarely
+has: they are exactly tileable, so a 0.5 m square repeats across a 2.4 m wall
+with no seam.
+**How the scale survives export:** one UV layer in METRES, and each material
+puts a Mapping node in front of its texture scaled 1/tile. The exporter turns
+that into `KHR_texture_transform`. Verified by parsing the exported GLB and
+by watching the WebGL uploads in a browser, not by reading a changelog.
+
+### D-060 — The UV projection is per VERTEX, and that is worth 134 KB
+**2026-12-13 · Photorealism Phase 02**
+`uv_world()` picks the projection axis from the vertex normal, not the face
+normal, so every loop on a vertex gets the same pair and nothing splits.
+**Why:** a per-face box projection is the textbook answer and it is
+discontinuous wherever the dominant axis changes — on a model assembled from
+several thousand small boxes, nearly every edge. glTF can only store a
+discontinuity by duplicating the vertex, and the duplicate costs the position
+and the normal again as well as the UV. **Measured: 220,640 bytes for the
+per-face version, against 215,332 for the entire geometry.** Per vertex it is
+86,956.
+**What it costs instead:** a little skew where three faces meet and the
+vertices disagree about the axis. Every map here is tileable noise with no
+horizon and no lettering, and the one map with structure — the PV cell grid —
+sits on a flat slab whose vertices all agree.
+
+### D-061 — The green albedo is NOT changed, and now there is a measurement
+**2026-12-13 · Photorealism Phase 02**
+`qa/photorealism/tools/sample_colour.py` reads the coated green and the
+galvanising off the photographs, decoding sRGB properly and white-balancing
+the studio shot on its own background.
+
+| photograph | green, R/G and B/G | condition |
+| --- | --- | --- |
+| `26-...-hauptbild` | 0.58 / 0.68 | studio, white backdrop, neutral |
+| `27-...-wetterfest` | 0.66 / 0.24 | full sun |
+| `35-...-versetzbar` | 0.83 / 0.78 | overcast |
+| **the model** | **0.58 / 0.42** | — |
+
+**The three photographs disagree with each other by far more than any of them
+disagrees with the model.** The blue ratio alone spans 0.24 to 0.78. There is
+no defensible way to pick one, so the Phase 02 finding stands: the albedo is
+right and the lighting is what differs. PR-002 said not to change it; this is
+the measurement that backs it up rather than repeating it.
+**Galvanising fares better:** the studio corner post reads neutral
+(1.00/1.00) and the skirt close-up slightly cool (0.88/1.06); the model sits
+between them at 0.91/1.07. PR-008 verified.
+
+### D-062 — Roughness map means are measured, not written down
+**2026-12-13 · Photorealism Phase 02**
+A roughness map here is a MODULATION hovering just under white, and the
+material's own number rides in front of it as a Math MULTIPLY that the
+exporter writes as `roughnessFactor`. The divisor has to be the map's actual
+mean or the two do not cancel.
+**Why it is a decision and not a detail:** the first cut used hand-written
+constants and every one of them was wrong. The exported file said so out
+loud — `coop_green` came out at `roughnessFactor` 0.83 where Phase 03 had
+measured 0.38, and `panel_white` hit the clamp at 1.00. `ensure()` now
+measures each map and `wire()` divides by that, which cannot drift when a map
+is redrawn.
+
+### D-063 — Glazing is alpha, and the kit now agrees with the renderer
+**2026-12-13 · Photorealism Phase 02**
+The kit's `glazing` material is transparent in Blender too, at the same 0.28
+the renderer has used since Block B.
+**Why alpha and not `KHR_materials_transmission`:** transmission in three.js
+means re-rendering the scene into a buffer, for one 0.40 × 0.44 m pane seen
+against a dark interior. The brief allows "an optimized browser-compatible
+alternative" and this is one.
+**What changed is the agreement.** The kit used to carry an opaque stand-in
+that only Cycles ever saw, so a Blender render and the browser showed
+different windows. They now show the same one.
+**The physical glazing is still separate from the interior view's ghosting:**
+Coop.tsx fades the real materials and restores them from a saved base state.
+There is no second "transparent wall" material for the two to be confused
+with.
+
+### D-064 — The door's window had never been cut
+**2026-12-13 · Photorealism Phase 02**
+The pane and both its frames have been in `_door` since the door was built,
+and the leaf behind them had no hole in it: the glass was embedded in 45 mm
+of green steel, so what a customer saw through that galvanised surround was
+the door.
+**How it was found:** a material close-up aimed straight at the glazing came
+back flat green. At any ordinary distance a green rectangle inside a frame
+reads as a window with something dark behind it, which is why eleven phases
+of screenshots went past it.
+**Risk:** none that the audit can see — a boolean cut only removes material,
+so no clearance can get worse. Re-run anyway: 456 pairs, 0 unexpected.
+
+### D-065 — The tyre is charcoal, not black
+**2026-12-13 · Photorealism Phase 02**
+`RUBBER` goes from 0.014 to 0.021 linear.
+**Why:** the brief asks for this one by name, and it is right. At 0.014 the
+sidewall had no shading left to read and the new tread blocks disappeared
+into their own shadow. A tyre photographs as a very dark grey and never as
+zero.
+
+### D-066 — The perches are battens on white steel, not poles on galvanising
+**2026-12-13 · Photorealism Phase 03**
+`part_perches` now builds rectangular planed softwood rungs, 85 × 38, on
+white-painted steel stringers with an angle bracket under every rung.
+**Why:** `31-...-artgerecht.jpg` is a clear shot straight down the ladder and
+every rung is a batten laid flat with its arrises eased; `21`, `28` and `32`
+agree, and all four show the stringers as white painted steel rather than
+galvanising. The CAD cutaway draws the rungs round, and it draws a lot of
+things round.
+**What did not move:** `PERCH_X0/X1`, `PERCH_Y0/Y1`, `PERCH_Z0/Z1` and
+`PERCH_N`. Only the section changed, and the audit was re-run.
+
+### D-067 — The droppings grid is light grey plastic
+**2026-12-13 · Photorealism Phase 03**
+`kotrost` goes from 0.200 linear to 0.400.
+**Why:** `30-...-nestaustrieb.jpg` and `31-...-artgerecht.jpg` both put the
+grid beside the Siebdruck floor, and it is markedly BRIGHTER than the floor
+and close in value to the white wall lining. The old comment reasoned that a
+plastic grid ought to be darker than the galvanising around it. The product
+disagrees, and a reasoned value is still a guess when a photograph is
+available.
+
+### D-068 — The nest gains its red shutters
+**2026-12-13 · Photorealism Phase 03**
+Two rigid red flaps on the room side, a finger gap between them; dark
+film-faced ply cheeks instead of white; a pale coated-ply lid and front;
+rectangular landing battens on brackets; round galvanised tube legs; a black
+rubber grip on the lever.
+**Why the shutters are ADDED and the green fringe stays:** they are different
+things doing different jobs. The fringe darkens the nest so a hen will use
+it; the red flaps are the *manueller Nestaustrieb* the product page names —
+you drop them at dusk so the hens cannot sleep in the nest. `30` shows the
+green mesh of the nest floor through the gap between the two red flaps, so
+both are present at once.
+**They are also the only strong colour in the interior**, which is most of
+why the nest now reads as the fitting in the photograph.
+
+### D-069 — The bell drinker hangs
+**2026-12-13 · Photorealism Phase 03**
+A yellow adjuster on the bell, a green cord from it to the ceiling, a
+translucent supply hose, and a yellow valve where the hose meets the ceiling.
+**Why:** `31-...-artgerecht.jpg` and the sixth panel of
+`28-...-lieferumfang.jpg` both show the bell suspended, which is how a
+drinker's height is set. The pan does not move — it still rests on the floor,
+which is what `34-...-ausstiegsklappe.jpg` shows through the pop hole and why
+the earlier reading was reasonable. Everything added is above the pan.
+
+### D-070 — PR-024: the evidence is now four photographs to one drawing
+**2026-12-13 · Photorealism Phase 03 · STILL NOT CHANGED**
+The water tank was blocked in photorealism Phase 00 as a genuine conflict
+between manufacturer sources. It is no longer evenly balanced.
+
+| source | what it shows | kind |
+| --- | --- | --- |
+| `21-q40--wasser.jpg` | white translucent tank, wall bracket, straps | photograph |
+| `28-...-lieferumfang.jpg` | the same, captioned *Trinksystem 100 L* | photograph, official spec card |
+| `31-...-artgerecht.jpg` | the same, with the hose running to the drinker | photograph, official spec card |
+| `32-...-trinksystem.jpg` | the same, captioned *100 L Trinksystem* | photograph, official spec card |
+| `25-Unbenannt-1_….png` | a blue box on the raised platform | **untitled CAD illustration** |
+
+**The model still follows the drawing**, because moving the tank changes the
+interior layout, the stand disappears, a bracket and straps and a filter
+appear, and the collision audit changes with it — and because this was called
+BioGreen's decision twice in writing. It is one commit's work once somebody
+says so.
+**The recommendation is unambiguous:** build what the photographs show.
+
+### D-071 — The restore check measures pixels instead of hashing the file
+**2026-12-13 · Photorealism Phase 03**
+`qa/shot_interior.mjs` asserted that leaving the interior restores the
+exterior by comparing a SHA of two PNGs. Byte equality stopped holding.
+**Why it was the proxy that broke, not the restore:** the kit gained hair-thin
+geometry — a 3.5 mm drinker cord, a 6 mm hose — and the door's pane is cut
+now, so the interior shows through transparent glass from outside. Both put
+sub-pixel edges in frame, and an antialiased sub-pixel edge does not have to
+resolve to the same coverage twice. On a failing run, **five pixels out of
+1,296,000 moved and the largest channel difference was 3 of 255.**
+**The assertion is now the thing it always meant** — the images agree — at a
+bar far below anything a real fault could hide under: 40 pixels in 1.3
+million and no channel past 8/255. A component left a millimetre out of place
+moves thousands of pixels; a material restored wrong moves a whole surface.
+It currently reports **0 pixels moved, max 1/255**.
+**This is written down because weakening a test to make it pass is exactly
+what the Phase 10 brief forbade.** The byte hash is still tried first and
+still passes on its own terms when it can.
+
+### D-072 — The audit caught the hose running through the lamp
+**2026-12-13 · Photorealism Phase 03**
+The first routing of the drinker's supply hose was a straight diagonal across
+the ceiling from the tank to the bell. It went through the interior batten —
+16 faces, found by `blender/audit.py`, not by looking at a render.
+**The fix was also the more accurate answer:** every photograph runs the hose
+along the wall and the ring beam, because that is where the clips are. Two
+axis-aligned legs instead of one diagonal.
+
+### D-073 — The studio is a new file; the evidence rig is untouched
+**2026-12-13 · Photorealism Phase 04**
+`blender/studio.py` and `blender/render_studio.py` are new.
+`render_views.studio()` is not changed by a line.
+**Why:** `render_views` carries EVIDENCE lighting. It is identical for every
+run on purpose, so that a difference between two render sets is a difference
+in the model and nothing else — that is the whole basis on which Phases 01,
+02 and 03 compared a before against an after. Changing it would make every
+one of those comparisons unreproducible after the fact.
+
+### D-074 — AgX, chosen by measurement
+**2026-12-13 · Photorealism Phase 04**
+The view transform for reference renders is **AgX with the Base Contrast
+look**, at exposure −1.00.
+
+| transform | lit green, G | lit/shade contrast |
+| --- | --- | --- |
+| **AgX — Base Contrast** | **0.2159** | 4.08 |
+| Filmic | 0.2582 | 3.30 |
+| AgX — Punchy | 0.1221 | 5.28 |
+| **the photograph** | **0.2159** | **3.85** |
+
+AgX lands the green exactly on the manufacturer's own studio shot and holds
+the contrast. Filmic is 20% hot and flattens it; Punchy crushes the shaded
+wall, because a punchy look on a product that is already dark olive has
+nowhere to go. All three are rendered and kept under
+`qa/photorealism/studio/` so the choice can be looked at.
+
+### D-075 — The lighting is calibrated against the hero photograph
+**2026-12-13 · Photorealism Phase 04 · closes PR-030**
+Key 5800 W at 4 × 3 m, fill 540 W at 6 × 4 m, rim 1100 W, world 0.13,
+exposure −1.00.
+
+| | render | photograph |
+| --- | --- | --- |
+| lit wall | 0.1714 0.2195 0.1500 | 0.1248 0.2159 0.1470 |
+| shaded wall | 0.0423 0.0545 0.0382 | 0.0331 0.0561 0.0409 |
+| contrast | 4.03 | 3.85 |
+
+**Green and blue land within a few per cent. Red runs about 1.3× the hero
+photograph's, and that is reported rather than chased** — the three reference
+photographs disagree with each other about R/G by far more than that (0.58
+studio, 0.66 sunlit, 0.83 overcast) and this render's 0.78 sits inside their
+spread. Tuning red to one of them would be fitting noise.
+
+The fill is about a sixth of the key, not a quarter. A quarter was the first
+setting and it erased the shadow the key had just made: the contrast came
+out at 2.57 against the photograph's 3.85.
+
+### D-076 — The sweep is neutral, because a warm one tinted the product
+**2026-12-13 · Photorealism Phase 04**
+The cyclorama is grey at (0.420, 0.421, 0.428) — a fraction cooler than
+neutral.
+**Why:** it was warm grey first, which is the conventional choice. Measured,
+it bounced warm light back onto the walls and pushed the green's red up by
+2% and its blue down by 4%, on a product whose colour is the thing being
+judged. A sweep that changes the answer is not a background.
+
+### D-077 — The cutaway deletes faces; it does not use a boolean
+**2026-12-13 · Photorealism Phase 04**
+Hiding `roof` does not open this coop — the shell carries its own white
+ceiling, because the panels really do, so a camera above a roofless coop
+looks at a blank white lid.
+**The first fix was a boolean and it produced a green box twice the height
+of the coop.** `shell` is forty-odd pieces joined into one mesh — panels,
+linings, floor, ceiling, trims and a hundred loose screw heads — and an EXACT
+solver has no defensible answer on geometry like that. `part_shell`'s own
+cuts work because they happen BEFORE the join, on single closed walls.
+So the ceiling faces are deleted directly, in the render scene only, with
+30 mm of clearance that keeps the white inner skin on the walls. The second
+attempt had only 5 mm and took the lining off the top of every wall, so the
+cutaway looked into a green box — which is exactly what the inside of this
+coop is not.
+
+### D-078 — AgX in the browser too, and calibrated the same way
+**2026-12-13 · Photorealism Phase 05**
+`gl.toneMapping = AgXToneMapping`, exposure 1.75, replacing ACES Filmic at
+1.5. three.js has had its own AgX since r160 and it is close enough to
+Blender's to calibrate against the same patches.
+
+| | browser | photograph | ratio |
+| --- | --- | --- | --- |
+| lit wall | 0.1845 **0.2195** 0.1845 | 0.1248 **0.2159** 0.1470 | 1.48 / **1.02** / 1.25 |
+| shaded wall | 0.0369 **0.0561** 0.0296 | 0.0331 **0.0561** 0.0409 | 1.11 / **1.00** / 0.72 |
+| lit : shade | **3.91** | **3.85** | 1.02 |
+
+**Green lands within 2% and the shaded green exactly; the contrast within
+2%.** Red runs about 1.5× and blue 1.25× the photograph's, where Blender ran
+1.37 and 1.02 — three.js's AgX is a little less saturated than Blender's, and
+a neutral environment adds desaturated light on top. Reported rather than
+chased, on the same grounds as D-075: the three reference photographs
+disagree with each other about R/G by more than the gap between any two of
+these.
+**The settings are NOT Blender's**, and could not be: three rasterises
+against a prefiltered environment map where Cycles path-traces a room. The
+measurement is what matches, not the numbers.
+
+### D-079 — The browser's studio environment is DARKER than Blender's
+**2026-12-13 · Photorealism Phase 05**
+The equirect gradient is linear ~0.25 at the zenith where the Blender world
+is 0.88, and the key and fill are painted on as bright blobs.
+**Why:** in three a prefiltered environment map supplies the diffuse ambient
+as well as the specular, so a map bright enough to *look* like a studio
+floods the shaded wall. Measured, the first version gave a lit : shade
+contrast of **1.54** where the photograph has 3.85 — the product was evenly
+lit and had no form at all.
+The fix is the one a real studio uses: **dark walls, bright softboxes.** The
+gradient is low and the blobs stay white, so metal still has a shape to
+mirror and the shaded wall still goes dark.
+
+### D-080 — Variance shadow maps, because a softbox has a penumbra
+**2026-12-13 · Photorealism Phase 05**
+`shadows={{ type: VSMShadowMap }}`, radius 26, 28 blur samples.
+**Why:** the key stands in for a 4 × 3 m softbox at 8 m, which throws a
+penumbra about a third of a metre wide. A directional light throws a hard
+edge, and PCF-soft has a fixed kernel that ignores `radius` — so the first
+cut put a hard black quadrilateral on a studio floor. VSM takes a blur
+radius, which is the only way to get a penumbra out of a light with no area.
+**The radius is in shadow-map TEXELS**, not world units: on a 2048 map across
+a 12 m camera, the 7 that looked reasonable is four centimetres.
+
+### D-081 — The fog IS the horizon, so it has to match the sweep
+**2026-12-13 · Photorealism Phase 05**
+Fog colour `#44454a`, matching the backdrop at the row the floor's far edge
+lands on.
+**Why:** the floor runs to 110 m and the fog's far plane is at 46 m, so
+everything beyond it is pure fog colour — the fog is not haze here, it is the
+horizon. Darkening the backdrop without moving the fog left a hard black
+stripe along the top of the canvas.
+**And the backdrop texture is square now.** three draws a plain-texture
+background with COVER behaviour, so an 8 × 256 gradient is scaled to the
+viewport's width and almost all of it ends up off-screen. That is why four
+rounds of changing it moved nothing: the patch that was supposed to be
+measuring the sweep was measuring the fog, and it read a constant 0.5089
+every time.
+
+### D-082 — The four-way comparison ships as three panes
+**2026-12-13 · Photorealism Phase 05**
+The brief asks for manufacturer reference / original browser / Blender render
+/ enhanced browser, side by side. The committed composites carry **three**:
+the manufacturer's photograph is not in them.
+**Why:** `AGENTS.md` forbids committing third-party reference photography,
+and a composite is a copy. The comparison against the photograph is still
+made — it is the calibration table above, which is a stronger claim than a
+visual pairing because it is a number anyone can re-measure with
+`qa/photorealism/calibrate_browser.mjs`.
+
+### D-083 — A `tint` nudge on the browser material profiles
+**2026-12-13 · Photorealism Phase 06**
+`Profile` gains an optional `tint`, a multiplier on the base colour, applied
+in `dressPart`.
+**Why:** the window sash measured at **1.51 of the lit wall where the
+approved Blender render has 0.30** — five times too bright, a flat white
+rectangle where Blender shows corrugation. `env` and `roughness` alone could
+not close it.
+**What it is and is not:** it compensates the RENDERER, not the product. The
+kit's albedo is untouched, so the Blender renders, the exported GLB and the
+sampled values all stay true; only what three draws is nudged. That is
+exactly what this table was built for — the type's own comment has said
+"nudges, in the rare case the browser needs a different answer to Cycles"
+since Block B.
+**Measured after:** sash at **0.33** against Blender's 0.30.
+
+### D-084 — The roof is left alone, and the finding is shipped instead
+**2026-12-13 · Photorealism Phase 06 · OPEN**
+The roof measures **1.58 of the lit wall where the approved Blender render
+has 0.50** — three times too bright, on the largest surface in a
+three-quarter view.
+
+| tried | effect |
+| --- | --- |
+| `envMapIntensity` 0.5 → 0.22 | none |
+| `envMapIntensity` → 0.0 | −13% |
+| hemisphere 0.26 → 0.0 | none |
+| key height 6.6 → 3.0 | −7%, and it broke the wall calibration |
+| tint scaling the albedo 5× | −11% |
+
+**Whatever lights that surface is not its reflection, its ambient or its base
+colour.** No change was made: a nudge that measures as a no-op is worse than
+no nudge, because it leaves a confident comment where there is no
+understanding. `scene/materials.ts` carries the finding where the next person
+will meet it, and `FINAL_VISUAL_AUDIT.md` §4 proposes the experiment that
+would isolate it — one flat upward-facing quad in both renderers, one light,
+no environment, no texture.
+
+### D-085 — This audit records its own failed measurement
+**2026-12-13 · Photorealism Phase 06**
+The first roof patch straddled the slab's lower edge, so two thirds of it
+was wall and trim. It took blacking the roof out entirely — and still
+reading 0.23 — to expose it. Three rounds of material sweeps before that
+produced identical numbers to four decimal places, which should have been
+the tell and was not read as one.
+**Why it is written down:** the Phase 10 audit of the enhancement programme
+recorded its own false alarm on the same grounds, and the reason holds. An
+audit that quietly deletes its own mistakes is worth no more than the claims
+it was brought in to check — and in this case the mistake is load-bearing,
+because it is why §4's conclusion is "three causes ruled out" rather than
+"cause found".

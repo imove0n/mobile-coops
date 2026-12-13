@@ -32,11 +32,37 @@ export interface Profile {
   side?: Side
   /** Nudges, in the rare case the browser needs a different answer to Cycles. */
   roughness?: number
+  /**
+   * A multiplier on the base colour, for the rarer case still: a surface
+   * whose DIRECT lighting lands differently here than in Cycles.
+   *
+   * Phase 06 measured one. Against the approved Blender render, where the
+   * roof reads half the lit wall's value, the browser had it at 1.58 times -
+   * three times too bright, on the largest surface in a three-quarter view.
+   * It is not reflection and it is not ambient: switching the environment
+   * off entirely moved it 13%, and the hemisphere light not at all. It is a
+   * directional light with no falloff on an upward-facing surface.
+   *
+   * This compensates the RENDERER, not the product. The kit's albedo is
+   * untouched, so the Blender renders, the exported GLB and the sampled
+   * values all stay true; only what three draws is nudged, which is exactly
+   * what this table was built for.
+   */
+  tint?: number
 }
 
 export const PROFILES: Record<string, Profile> = {
   // Painted steel: a satin coat reflects the sky, but softly.
   coop_green: { env: 0.55 },
+  // UNCHANGED, and that is a finding rather than an omission. The roof
+  // reads too pale at grazing angles against the approved Blender render -
+  // 1.58 of the lit wall where Blender has 0.50 - and Phase 06 could not
+  // move it: env 0.5 -> 0.22 -> 0.0 changed the measured value by nothing,
+  // and a tint that scaled the albedo by 5 moved it 11%. Whatever is
+  // lighting it is not this material's reflection, its ambient or its base
+  // colour. Shipping a nudge that measures as a no-op would be worse than
+  // leaving it, so it is left and written up open in
+  // qa/photorealism/FINAL_VISUAL_AUDIT.md.
   roof_green: { env: 0.5 },
   handle_green: { env: 0.8 },
 
@@ -55,6 +81,13 @@ export const PROFILES: Record<string, Profile> = {
   perch_pine: { env: 0.25 },
   nest_turf: { env: 0.15 },
   nest_curtain: { env: 0.3 },
+  // The perch ladder's stringers: white PAINTED steel, so glossier than the
+  // matte wall lining but nowhere near galvanising.
+  steel_white: { env: 0.6 },
+  // The nest's coated ply lid and front.
+  nest_board: { env: 0.35 },
+  // The drinker's adjuster and the ceiling valve.
+  fitting_yellow: { env: 0.5 },
 
   // Mouldings.
   tyre: { env: 0.25 },
@@ -65,6 +98,21 @@ export const PROFILES: Record<string, Profile> = {
   lamp_white: { env: 0.9 },
   lamp_seam: { env: 0.6 },
   pir_lens: { env: 0.8 },
+  // The interior batten's diffuser: a lit-looking plastic tube, so it takes
+  // very little from the environment and reads by its own value.
+  lamp_diffuser: { env: 0.25 },
+  // The window's sliding half is clear corrugated polycarbonate, not the
+  // white steel panel this kit used to put there - 15-Q-Fenster.jpg. It is
+  // shipped opaque and bright, which is how it reads from outside; real
+  // transmission belongs with the glass, in PR-015.
+  // Measured. Against the approved Blender render the sash sits at 0.30 of
+  // the lit wall; the browser had it at 1.51 - five times too bright, a
+  // flat white rectangle where Blender shows corrugation. env 1.0 -> 0.30,
+  // roughness pinned at 0.24, and the tint below brings it to 0.33.
+  window_poly: { env: 0.30, roughness: 0.24, tint: 0.15 },
+  // The lock case and key barrel. The only warm metal on the coop, so it
+  // wants a touch more environment than the galvanising around it.
+  lock_brass: { env: 1.3 },
 
   // Glass. The kit ships this opaque on purpose - see MATERIAL_ENHANCEMENT
   // M-01 - because until this release the interior view's ghosting forced
@@ -110,6 +158,7 @@ export function dressPart(node: Object3D): void {
       if (p) {
         if (p.env !== undefined) m.envMapIntensity = p.env
         if (p.roughness !== undefined) m.roughness = p.roughness
+        if (p.tint !== undefined) m.color.multiplyScalar(p.tint)
         if (p.transparent) {
           m.transparent = true
           m.opacity = p.opacity ?? 1

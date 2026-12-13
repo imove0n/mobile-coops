@@ -1,0 +1,38 @@
+{
+  "tag": "prephase",
+  "at": "2026-12-12T22:47:34.347Z",
+  "results": [
+    {
+      "label": "desktop 1440x900",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "msToPanel": 294,
+      "msToKit": 217,
+      "iso": 200.1,
+      "drawCallsPerFrame": 247,
+      "isoThrottled6x": 172.6,
+      "inside": 199.1,
+      "insideDrawCalls": 216,
+      "insideThrottled6x": 80.2,
+      "everythingOpen": 200
+    },
+    {
+      "label": "phone 390x844",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "msToPanel": 269,
+      "msToKit": 200,
+      "iso": 200.2,
+      "drawCallsPerFrame": 247,
+      "isoThrottled6x": 175.8,
+      "inside": 199.1,
+      "insideDrawCalls": 216,
+      "insideThrottled6x": 81.9,
+      "everythingOpen": 200
+    }
+  ]
+}

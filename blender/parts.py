@@ -30,6 +30,8 @@ import math
 import bpy
 
 import materials
+import detail
+import textures
 
 # ------------------------------------------------------------ the body --
 
@@ -230,18 +232,22 @@ def mat(name, rgb, rough=0.6, metal=0.0):
 
 
 def M():
-    """Flat PBR, no textures - so there is nothing to bake before export.
+    """PBR with tileable maps, generated here and shipped in the GLB.
 
-    The ErnteMAXX kit has to bake because its boards carry wood grain. Every
-    surface here is painted steel or galvanising, which glTF carries as plain
-    base colour, roughness and metalness. Adding a bake step would only ship
-    megabytes of flat-coloured images.
-
-    The definitions moved to materials.py in Phase 03, so the material work
+    The definitions moved to materials.py in Phase 03 so the material work
     could be reviewed and reverted without a line of geometry moving. The
-    keys are unchanged, and four new `zinc*` keys were added there.
+    keys are unchanged.
+
+    Until Phase 02 of the photorealism programme this returned flat values
+    and said so: "every surface here is painted steel or galvanising, which
+    glTF carries as plain base colour, roughness and metalness". That was
+    true and it was also the limit of it. What a value cannot do is VARY
+    across a surface, and the three things that most say "manufactured" -
+    zinc spangle, the orange peel in a powder coat, and the mesh pressed
+    into a Siebdruck floor - are all variation. textures.py generates them
+    as tileable maps; nothing is downloaded and no photograph is projected.
     """
-    return materials.build()
+    return materials.build(textures.ensure())
 
 
 def mesh_obj(name, verts, faces, material=None):
@@ -492,6 +498,45 @@ BEVEL_OVERRIDE = {
 }
 
 
+# A one-segment chamfer is a FACET until something tells the renderer it is
+# meant to be a radius. Flat-shaded, the 1.5 mm band reads as a third face
+# with a hard line each side of it - in the close-ups it looked like a
+# bevelled cut, which is what it is, rather than like folded sheet.
+#
+# Fifty degrees is chosen, not default. A chamfer on a right angle leaves two
+# 45 degree transitions: above 45 they soften and the band carries a gradient
+# instead of a line. A real corner that was never bevelled - the window
+# guard, the droppings grid - is still 90 and stays sharp. Panel ribs come in
+# at 48.7 degrees, so they soften too, which is correct: rolled sandwich
+# panel ribs have no arris either.
+#
+# WEIGHTED_NORMAL is what keeps the flats flat. Averaging a 1.5 mm band's
+# normal equally with a 2 m panel's would tilt the panel; weighting by face
+# area leaves the panel alone and puts the whole gradient in the band, which
+# is what a radius does.
+SMOOTH_ANGLE = math.radians(50)
+
+
+def smooth_part(o, angle=SMOOTH_ANGLE):
+    import bmesh
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    for f in bm.faces:
+        f.smooth = True
+    for e in bm.edges:
+        e.smooth = (len(e.link_faces) == 2 and e.calc_face_angle(3.15) < angle)
+    bm.to_mesh(o.data)
+    bm.free()
+    try:
+        md = o.modifiers.new('weighted', 'WEIGHTED_NORMAL')
+        md.keep_sharp = True
+        bpy.context.view_layer.objects.active = o
+        bpy.ops.object.modifier_apply(modifier=md.name)
+    except Exception as exc:                      # pragma: no cover
+        print('  weighted normals unavailable on %s: %s' % (o.name, exc))
+    return o
+
+
 def bevel_part(o, width=None, segments=BEVEL_SEGMENTS):
     """Put a radius on the corners, then bake it in.
 
@@ -513,6 +558,49 @@ def bevel_part(o, width=None, segments=BEVEL_SEGMENTS):
     return o
 
 
+def uv_world(o):
+    """A box projection in METRES, chosen per VERTEX so nothing splits.
+
+    One UV unit is one metre everywhere, which is what lets each material
+    pick its own tile size through a Mapping node instead of every part
+    needing its own unwrap.
+
+    The axis is taken from the VERTEX normal, not the face normal, and every
+    loop on a vertex gets the same pair. That one choice is worth about
+    140 KB in the shipped kit. A per-face box projection is the textbook
+    answer and it is discontinuous at every edge where the dominant axis
+    changes - which, on a model assembled from several thousand small boxes,
+    is nearly every edge. glTF cannot store a discontinuity except by
+    duplicating the vertex, so the exporter splits, and the split costs the
+    POSITION and the NORMAL again as well as the UV. Measured: 220,640 bytes
+    for the per-face version against 215,332 for the entire geometry.
+
+    What it costs instead is a little skew. Where three faces meet at a
+    corner the vertices there may project on different axes, so the mapping
+    inside those faces is no longer affine and the texture warps slightly.
+    Every map here is tileable noise with no horizon and no lettering, so
+    there is nothing in them for a warp to spoil - and the one map that does
+    have structure, the PV cell grid, sits on a flat slab whose vertices all
+    agree.
+
+    Written out rather than run through bpy.ops.uv.cube_project: the
+    operator wants an edit-mode context a --background run does not reliably
+    have, and it cannot be told to decide per vertex anyway.
+    """
+    me = o.data
+    uv = me.uv_layers.get('world') or me.uv_layers.new(name='world')
+    coords = []
+    for v in me.vertices:
+        nx, ny, nz = abs(v.normal[0]), abs(v.normal[1]), abs(v.normal[2])
+        ax = 0 if nx >= ny and nx >= nz else (1 if ny >= nz else 2)
+        c = v.co
+        coords.append((c.y, c.z) if ax == 0 else
+                      (c.x, c.z) if ax == 1 else (c.x, c.y))
+    for li, loop in enumerate(me.loops):
+        uv.data[li].uv = coords[loop.vertex_index]
+    return o
+
+
 def join_part(name, objs):
     """One object per part, which is one glTF node the app can toggle."""
     objs = [o for o in objs if o is not None]
@@ -530,6 +618,8 @@ def join_part(name, objs):
         c.objects.unlink(o)
     col.objects.link(o)
     bevel_part(o, BEVEL_OVERRIDE.get(name))
+    smooth_part(o)
+    uv_world(o)
     return o
 
 
@@ -603,17 +693,18 @@ def frame(name, w, h, centre, axis, material, t=0.035, d=0.030):
             box(name + '_r', (d, t, h), (cx, cy + w / 2 + t / 2, cz), material)]
 
 
-def grid_mesh(name, w, h, centre, material, pitch=0.026, bar=0.004):
-    """Welded square mesh as real bars - a textured plane never reads right."""
-    cx, cy, cz = centre
-    out, nv, nh = [], max(2, int(w / pitch)), max(2, int(h / pitch))
-    for i in range(nv + 1):
-        out.append(box('%s_v%d' % (name, i), (0.004, bar, h),
-                       (cx, cy - w / 2 + w * i / nv, cz), material))
-    for i in range(nh + 1):
-        out.append(box('%s_h%d' % (name, i), (0.004, w, bar),
-                       (cx, cy, cz - h / 2 + h * i / nh), material))
-    return out
+# The predator guard's aperture, read off 15-Q-Fenster.jpg: about nine
+# squares across the 580 mm opening. This was built at 26 mm, which is a
+# finer mesh than the photograph shows AND more geometry than the coarse one
+# costs. Both arguments point the same way for once.
+MESH_PITCH = 0.058
+MESH_WIRE_R = 0.0021                # 4 mm wire
+
+
+def grid_mesh(name, w, h, centre, material, pitch=MESH_PITCH, bar=None):
+    """Welded mesh as real ROUND wire - a textured plane never reads right."""
+    return detail.wire_mesh(name, w, h, centre, material, pitch,
+                            r=MESH_WIRE_R if bar is None else bar / 2)
 
 
 # --------------------------------------------------------------- parts --
@@ -694,6 +785,35 @@ def part_shell(m):
         out.append(box('base_trim_x%d' % sx, (0.022, BODY_Y + 0.03, 0.085),
                        (sx * (hx + 0.009), 0, wz + 0.042), m['zinc']))
 
+    # The screws. PR-003: in 26-...-hauptbild.jpg you can count every one of
+    # them down the corner posts, and in 12-Q-Raubtierschutz-Boden.jpg they
+    # are the brightest thing in the frame. They are what makes galvanised
+    # trim read as screwed-on sheet rather than a painted stripe - and this
+    # is the ONLY place they are added. The brief warns against bolts put
+    # on to raise the detail count, so there are none anywhere a photograph
+    # does not show them.
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            h = roof_u(sy * hy) - wz
+            tag = ('r' if sx > 0 else 'l') + ('b' if sy > 0 else 'f')
+            out += detail.screw_run('cs_%s_a' % tag,
+                                    (sx * (hx - 0.042), sy * (hy + 0.011), wz + 0.06),
+                                    (sx * (hx - 0.042), sy * (hy + 0.011), wz + h - 0.06),
+                                    (0, sy, 0), m['zinc'], pitch=0.33)
+            out += detail.screw_run('cs_%s_b' % tag,
+                                    (sx * (hx + 0.011), sy * (hy - 0.042), wz + 0.06),
+                                    (sx * (hx + 0.011), sy * (hy - 0.042), wz + h - 0.06),
+                                    (sx, 0, 0), m['zinc'], pitch=0.33)
+        out += detail.screw_run('bs_x%d' % sx,
+                                (sx * (hx + 0.021), -hy + 0.10, wz + 0.052),
+                                (sx * (hx + 0.021), hy - 0.10, wz + 0.052),
+                                (sx, 0, 0), m['zinc'], pitch=0.33)
+    for sy in (-1, 1):
+        out += detail.screw_run('bs_y%d' % sy,
+                                (-hx + 0.10, sy * (hy + 0.021), wz + 0.052),
+                                (hx - 0.10, sy * (hy + 0.021), wz + 0.052),
+                                (0, sy, 0), m['zinc'], pitch=0.33)
+
     return join_part('shell', out)
 
 
@@ -716,6 +836,19 @@ def part_roof(m):
     ring = [(GUTTER_R, -0.5), (GUTTER_R, 0.5), (GUTTER_R - 0.006, 0.5), (GUTTER_R - 0.006, -0.5)]
     out.append(revolve('gutter', [(r, t * 2 * rx) for r, t in ring],
                        (0, y1 + GUTTER_R, z1 - 0.01), axis='x', material=m['roof']))
+    # The rolled lip along the front of the gutter, and the brackets that
+    # carry it - PR-006. A half-round with a cut edge is a drawing of a
+    # gutter; the lip is the part that catches the light along its length.
+    out.append(detail.prism('gutter_lip', (-rx, y1 + 2 * GUTTER_R - 0.004, z1 - 0.012),
+                            (rx, y1 + 2 * GUTTER_R - 0.004, z1 - 0.012),
+                            0.0075, m['roof'], segs=8))
+    for k in (-1, 0, 1):
+        out.append(box('gutter_bkt%d' % (k + 1), (0.028, 2 * GUTTER_R + 0.014, 0.008),
+                       (k * (rx - 0.22), y1 + GUTTER_R, z1 - 0.046), m['zinc']))
+    # Screws down the front fascia, as the hero shot has them.
+    out += detail.screw_run('fascia_s', (-rx + 0.09, y0 + 0.004, z0 + 0.026),
+                            (rx - 0.09, y0 + 0.004, z0 + 0.026), (0, -1, 0),
+                            m['zinc'], pitch=0.33)
     # The downpipe stays on the BACK wall, hard by the drawbar corner, which
     # is where the gutter ends and the only place it can be. What faced the
     # wrong way was the SHOE. It is not a stub poking out of the side of the
@@ -787,26 +920,46 @@ def _door(m, name, width):
     x0, x1 = cx - width / 2, cx + width / 2
     rd = PANEL_T + LINING_T
 
-    leaf = [box('leaf', (width - 0.01, 0.045, DOOR_H - 0.01), (cx, -hy - 0.012, z), m['green'])]
+    leaf_slab = box('leaf', (width - 0.01, 0.045, DOOR_H - 0.01), (cx, -hy - 0.012, z), m['green'])
+    leaf = [leaf_slab]
     leaf += frame('dframe', width, DOOR_H, (cx, -hy - 0.012, z), 'y', m['zinc'])
     leaf.append(box('glass', (dw, 0.006, dh), (cx, -hy - 0.030, FLOOR_Z + dz), m['glass']))
     leaf += frame('dwin', dw, dh, (cx, -hy - 0.034, FLOOR_Z + dz), 'y', m['zinc'], t=0.025, d=0.020)
     # White inside, like the panel it is cut from - and now something you
     # actually see, because the leaf turns its back to you when it opens.
-    leaf.append(box('leaf_lining', (width - 0.03, 0.006, DOOR_H - 0.03),
-                    (cx, -hy + 0.013, z), m['white']))
-    # A green lever EACH side of the brass lock case, as in 17-Q40-grosse-
-    # Tuer.jpg. The inner one only ever shows on an open door.
-    for sy, dy in ((-1, -0.075), (1, 0.024)):
-        leaf.append(box('handle_%d' % sy, (0.030, 0.030, 0.26),
-                        (x0 + 0.10, -hy + dy, FLOOR_Z + 1.02), m['handle']))
-    leaf.append(box('lock', (0.055, 0.045, 0.16),
-                    (x0 + 0.10, -hy - 0.040, FLOOR_Z + 1.02), m['zinc']))
+    leaf_lin = box('leaf_lining', (width - 0.03, 0.006, DOOR_H - 0.03),
+                   (cx, -hy + 0.013, z), m['white'])
+    leaf.append(leaf_lin)
+    # CUT THE WINDOW. The pane and both its frames have been here since the
+    # door was built, and the leaf behind them never had a hole in it - so
+    # the glass was embedded in 45 mm of green steel and what a customer saw
+    # through that galvanised surround was the door. It took a material
+    # close-up aimed straight at the glazing to notice, because at any
+    # ordinary distance a green rectangle inside a frame reads as a window
+    # with something dark behind it.
+    #
+    # A cut only ever removes material, so no clearance can get worse; the
+    # audit is re-run anyway.
+    for host in (leaf_slab, leaf_lin):
+        cut(host, box('win_cut', (dw, 0.4, dh), (cx, -hy, FLOOR_Z + dz)))
+    # Lever pair, long backplate, key barrel and the brass forend down the
+    # free edge - 17-Q40-grosse-Tuer.jpg, which is a close-up of this exact
+    # fitting. What was here was the backplate on its own with no lever on
+    # it, which from three metres read as a green stripe.
+    leaf += detail.door_furniture('df', m, x0 + 0.10, x0 + 0.004,
+                                  -hy - 0.035, -hy + 0.011, FLOOR_Z + 1.02)
 
     fixed = []
+    # Butt hinges on the axis OPENINGS publishes, not near it: the barrel is
+    # the pivot. The plate that is screwed to the leaf goes with the leaf,
+    # because on a real door it swings - and a hinge that stays whole while
+    # the door leaves it behind is the kind of thing nobody can name and
+    # everybody sees.
     for k in (-1, 0, 1):
-        fixed.append(box('hinge_%d' % (k + 1), (0.05, 0.05, 0.10),
-                         (x1 + 0.01, -hy - 0.03, z + k * 0.72), m['zinc']))
+        fix, lf = detail.butt_hinge_z('hinge_%d' % (k + 1), DOOR_X1 + 0.020,
+                                      -hy - 0.040, z + k * 0.72, m)
+        fixed += fix
+        leaf += lf
     # The shell is cut to the LARGE door, and both leaves hang from the same
     # hinge at the corner, so a standard leaf leaves its slot entirely on the
     # INBOARD side - one infill, not one each side. An unfilled slot is
@@ -819,6 +972,14 @@ def _door(m, name, width):
         fixed.append(box('infill_lin', (gap, LINING_T, DOOR_H + 0.02),
                          (gx, -hy + PANEL_T + LINING_T / 2, z), m['white']))
     fixed += reveal('rev', width, DOOR_H, (cx, -hy + rd / 2, z), 'y', m['zinc'], rd)
+    # The weatherstrip. 17-Q40-grosse-Tuer.jpg shows a black seal running
+    # down the jamb and across the head, which is the dark line that reads
+    # round every closed door and was simply missing.
+    for sx in (-1, 1):
+        fixed.append(box('seal_x%d' % sx, (0.012, 0.014, DOOR_H + 0.012),
+                         (cx + sx * (width / 2 + 0.004), -hy + 0.008, z), m['dark']))
+    fixed.append(box('seal_z', (width + 0.012, 0.014, 0.012),
+                     (cx, -hy + 0.008, z + DOOR_H / 2 + 0.004), m['dark']))
     # The threshold runs a little further into the room than the rest of the
     # reveal: it is a galvanised sill you step over, not just an edge.
     fixed.append(box('sill', (width + 0.02, rd + 0.055, 0.012),
@@ -892,6 +1053,13 @@ def part_egg_hatch(m):
     face = 0.045
     fy = -hy - 0.040 - face / 2
     leaf.append(box('tray_face', (w + 0.020, face, 0.018), (HATCH_X, fy, z + h / 2 - 0.009), m['zinc']))
+    # The rolled edge. PR-012: 07-Q40-Eierklappe.jpg shows the free edge of
+    # this flange turned back on itself, as folded galvanised sheet always
+    # is - you do not leave a cut edge where a hand goes.
+    leaf.append(detail.prism('tray_roll',
+                             (HATCH_X - (w + 0.020) / 2, fy - face / 2 + 0.006, z + h / 2 - 0.018),
+                             (HATCH_X + (w + 0.020) / 2, fy - face / 2 + 0.006, z + h / 2 - 0.018),
+                             0.009, m['zinc'], segs=8))
     # D-handle on it, right of centre as 89 has it. It projects forward off
     # that face when the tray is down, which means straight up when shut -
     # that is simply where a handle on this face ends up.
@@ -933,9 +1101,12 @@ def part_egg_hatch(m):
 
     fixed = reveal('hrev', HATCH_W, HATCH_H, (HATCH_X, -hy + rd / 2, z), 'y', m['zinc'], rd)
     for sx in (-1, 1):
-        fixed.append(box('hinge_%d' % sx, (0.055, 0.045, 0.028),
-                         (HATCH_X + sx * (HATCH_W / 2 - 0.11), -hy - 0.030,
-                          z - HATCH_H / 2 - 0.030), m['zinc']))
+        # On the published axis, and the leaf plate falls with the tray.
+        fix, lf = detail.butt_hinge_x('hhinge_%d' % sx,
+                                      HATCH_X + sx * (HATCH_W / 2 - 0.11),
+                                      -hy - 0.030, z - HATCH_H / 2 - 0.030, m)
+        fixed += fix
+        leaf += lf
         fixed.append(box('stay_%d' % sx, (0.030, 0.030, 0.034),
                          (HATCH_X + sx * (HATCH_W / 2 + 0.028), -hy - 0.016,
                           z + HATCH_H / 2 + 0.030), m['zinc']))
@@ -968,17 +1139,47 @@ def part_windows(m):
                          (x + sx * 0.012, WIN_Y - WIN_W / 4, FLOOR_Z + WIN_Z), m['zinc_mesh'])
         sw = WIN_W / 2 - 0.01
         sy = WIN_Y + WIN_W / 4
-        out.append(box('win_%s_slider' % side, (0.022, sw, WIN_H - 0.02),
-                       (x + sx * 0.018, sy, FLOOR_Z + WIN_Z), m['white']))
-        # The slid-across half is a piece of the same ribbed panel, and in
-        # every exterior photograph it reads as a band of vertical stripes
-        # beside the mesh - 13-Q40-Deichsel.jpg most clearly. A flat slab
-        # was the one thing on this wall that looked drawn rather than made.
-        n = max(2, int(round(sw / RIB_PITCH)))
+        # NOT a piece of white steel panel. 15-Q-Fenster.jpg is a close-up
+        # of this sash and it is CLEAR corrugated polycarbonate - you can
+        # read the yard through it. The earlier note took it for ribbed
+        # panel from a distant shot; the close-up supersedes that. The
+        # flutes were already right, and they are finer than a wall rib, so
+        # the pitch comes down with the material.
+        out.append(box('win_%s_slider' % side, (0.020, sw, WIN_H - 0.02),
+                       (x + sx * 0.018, sy, FLOOR_Z + WIN_Z), m['poly']))
+        # Corrugated sheet, not wall panel: the flutes are SHALLOW and close
+        # together. The first pass kept the wall rib's depth and pitch and
+        # the sash went on reading as a piece of white steel.
+        n = max(2, int(round(sw / 0.021)))
         for i in range(n):
-            out.append(box('win_%s_rib%d' % (side, i), (0.006, RIB_W, WIN_H - 0.04),
-                           (x + sx * 0.031, sy - sw / 2 + sw * (i + 0.5) / n,
-                            FLOOR_Z + WIN_Z), m['white']))
+            out.append(box('win_%s_rib%d' % (side, i), (0.0035, 0.009, WIN_H - 0.04),
+                           (x + sx * 0.0285, sy - sw / 2 + sw * (i + 0.5) / n,
+                            FLOOR_Z + WIN_Z), m['poly']))
+        # The sash grip, on its leading edge where the hand in the photo is:
+        # a slim pull, not a block.
+        out.append(box('win_%s_grip' % side, (0.010, 0.014, 0.145),
+                       (x + sx * 0.035, sy - sw / 2 + 0.030, FLOOR_Z + WIN_Z), m['zinc']))
+
+        # The drip hood over the head of the frame, and the jamb straps at
+        # each end - both plainly in 15-Q-Fenster.jpg, both absent here.
+        # The hood is prominent: it throws a shadow across the glass in
+        # every exterior photograph of this wall.
+        ztop = FLOOR_Z + WIN_Z + WIN_H / 2 + 0.052
+        out += detail.window_hood('win_%s_hood' % side, sx, hx,
+                                  WIN_Y - WIN_W / 2 - 0.045, WIN_Y + WIN_W / 2 + 0.045,
+                                  ztop, m['zinc'])
+        for sj in (-1, 1):
+            jy = WIN_Y + sj * (WIN_W / 2 + 0.060)
+            out.append(box('win_%s_jamb%d' % (side, sj), (0.014, 0.044, WIN_H + 0.19),
+                           (x + sx * 0.008, jy, FLOOR_Z + WIN_Z), m['zinc']))
+            out += detail.screw_run('win_%s_js%d' % (side, sj),
+                                    (x + sx * 0.015, jy, FLOOR_Z + WIN_Z - WIN_H / 2 - 0.08),
+                                    (x + sx * 0.015, jy, FLOOR_Z + WIN_Z + WIN_H / 2 + 0.08),
+                                    (sx, 0, 0), m['zinc'], pitch=0.22)
+        out += detail.screw_run('win_%s_hs' % side,
+                                (x + sx * 0.020, WIN_Y - WIN_W / 2, ztop + 0.012),
+                                (x + sx * 0.020, WIN_Y + WIN_W / 2, ztop + 0.012),
+                                (sx, 0, 0), m['zinc'], pitch=0.30)
     return join_part('windows', out)
 
 
@@ -1132,6 +1333,21 @@ def part_chassis(m):
     for k in (-1, 0, 1):
         out.append(box('cross_%d' % (k + 1), (STEEL_T, FRAME_Y, FRAME_H * 0.75),
                        (k * FRAME_X / 4, 0, fz), m['zinc']))
+    # Corner gussets and the bolts through them. PR-018: a welded frame has
+    # a plate in every corner, and 13-Q40-Deichsel.jpg shows them at the
+    # bottom corners of this one. Clean mitres read as a drawing.
+    g = 0.16
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            c = (sx * (FRAME_X / 2 - STEEL_T), sy * (FRAME_Y / 2 - STEEL_T),
+                 fz + FRAME_H / 2 - 0.006)
+            out.append(detail.gusset('gus_%d%d' % (sx, sy), c,
+                                     (-sx * g, 0, 0), (0, -sy * g, 0), 0.006,
+                                     m['zinc']))
+            out.append(detail.hex_head('cbolt_%d%d' % (sx, sy),
+                                       (sx * (FRAME_X / 2 - STEEL_T / 2 - 0.004),
+                                        sy * (FRAME_Y / 2 - 0.085), fz),
+                                       (sx, 0, 0), m['zinc']))
     return join_part('chassis', out)
 
 
@@ -1165,6 +1381,16 @@ def part_skids(m):
         o = mesh_obj('skid_y%d' % sy, verts, faces, m['zinc'])
         recalc(o)
         out.append(o)
+        # The brackets that hold the runner to the frame, and the bolts
+        # through them - bright at the bottom corners in 13 and 35.
+        for sx in (-1, 1):
+            bx = sx * (flat - 0.26)
+            out.append(box('skid_bkt_%d%d' % (sy, sx), (0.14, w + 0.026, 0.075),
+                           (bx, y, h + 0.030), m['zinc']))
+            for k in (-1, 1):
+                out.append(detail.hex_head('skid_bolt_%d%d%d' % (sy, sx, k),
+                                           (bx + k * 0.045, y - sy * (w / 2 + 0.013), h + 0.030),
+                                           (0, -sy, 0), m['zinc'], r=0.009, h=0.007))
     return join_part('skids', out)
 
 
@@ -1176,9 +1402,18 @@ def part_wheels(m):
     """
     out = []
     zc = WHEEL_R - LIFT
-    tyre = [(0.170, -WHEEL_W / 2), (0.265, -WHEEL_W / 2), (WHEEL_R, -WHEEL_W / 2 + 0.02),
-            (WHEEL_R, WHEEL_W / 2 - 0.02), (0.265, WHEEL_W / 2), (0.170, WHEEL_W / 2)]
-    rim = [(0.060, -0.055), (0.170, -0.040), (0.170, 0.040), (0.060, 0.055)]
+    # A shoulder and a bead, not a barrel with two cut ends. The sidewall
+    # of a loaded tyre bulges a little below the shoulder and tucks in hard
+    # at the rim flange, and those two curves are most of what says rubber.
+    w2 = WHEEL_W / 2
+    tyre = [(0.170, -w2 + 0.004), (0.205, -w2), (0.248, -w2 + 0.002),
+            (0.268, -w2 + 0.012), (WHEEL_R, -w2 + 0.034),
+            (WHEEL_R, w2 - 0.034), (0.268, w2 - 0.012), (0.248, w2 - 0.002),
+            (0.205, w2), (0.170, w2 - 0.004)]
+    # A dished steel rim: well, flange, then the face the bolts sit on.
+    rim = [(0.058, -0.056), (0.082, -0.066), (0.116, -0.052), (0.158, -0.046),
+           (0.176, -0.040), (0.176, 0.040), (0.158, 0.046), (0.116, 0.052),
+           (0.082, 0.066), (0.058, 0.056)]
     for sy in (-1, 1):
         # OUTBOARD of the frame, as on any trailer. They used to straddle it
         # - tyre 1.25..1.44, frame edge 1.365 - so the chassis rail, the
@@ -1191,14 +1426,12 @@ def part_wheels(m):
                            segs=28, material=m['rubber']))
         out.append(revolve('rim_y%d' % sy, rim, (AXLE_X, y, zc), axis='y',
                            segs=24, material=m['zinc_rim']))
-        # Shallow lugs: a smooth tyre at this size reads as a toy.
-        for k in range(14):
-            a = 2 * math.pi * k / 14
-            c, s = math.cos(a), math.sin(a)
-            out.append(bar_between('lug_%d_%d' % (sy, k),
-                                   (AXLE_X + c * WHEEL_R, y - WHEEL_W / 2 + 0.02, zc + s * WHEEL_R),
-                                   (AXLE_X + c * WHEEL_R, y + WHEEL_W / 2 - 0.02, zc + s * WHEEL_R),
-                                   0.050, 0.016, m['rubber']))
+        # Tread, in two staggered rows. Fourteen slabs in one ring round the
+        # crown was a toy tyre: the stagger is what breaks the ring of
+        # highlights into something that turns.
+        out += detail.tread('tread_%d' % sy, AXLE_X, y, zc, WHEEL_R,
+                            WHEEL_W / 2 - 0.034, m['rubber'])
+        out += detail.rim_detail('rim_d%d' % sy, AXLE_X, y, zc, m, sy=sy)
         # Bridges hub to frame and stops there. Running it all the way in
         # to the axle would put it through the predator skirt and then
         # through the wall's foot, which continues below the floor into the
@@ -1236,6 +1469,12 @@ def part_drawbar_stowed(m):
     out.append(box('hitch', (0.075, 0.075, 0.16), (hx + off + 0.02, 0, FLOOR_Z + 1.63), m['zinc']))
     out.append(revolve('eye', [(0.055, -0.022), (0.055, 0.022), (0.030, 0.022), (0.030, -0.022)],
                        (hx + off + 0.03, 0, FLOOR_Z + 1.72), axis='x', material=m['zinc']))
+    # The coupling itself. PR-019: both 13 and 35 show a cast ball coupling
+    # with its release lever standing up off the apex, and this had a bare
+    # ring. Stowed, the head points UP, so the lever leans back over the
+    # wall - which is exactly what the photographs show.
+    out += detail.coupling('cpl', (hx + off + 0.03, 0, FLOOR_Z + 1.745),
+                           (0, 0, 1), m)
     return join_part('drawbar_stowed', out)
 
 
@@ -1279,6 +1518,13 @@ def part_drawbar(m):
                    (hitch[0] - 0.07, 0, hitch[2]), m['zinc']))
     out.append(revolve('eye', [(0.058, -0.024), (0.058, 0.024), (0.032, 0.024), (0.032, -0.024)],
                        (hitch[0] + 0.05, 0, hitch[2]), axis='x', material=m['zinc']))
+    out += detail.coupling('cpl', (hitch[0] + 0.062, 0, hitch[2]), (1, 0, 0), m)
+    # The plate the eye is forged onto, with its weld bead - PR-019.
+    out.append(box('eye_plate', (0.012, 0.085, 0.105), (hitch[0] - 0.004, 0, hitch[2]), m['zinc']))
+    # Gussets where the legs meet the hitch, as a fabricated A-frame has.
+    for sy in (-1, 1):
+        out.append(detail.gusset('hgus_%d' % sy, (hitch[0] - 0.09, sy * 0.030, hitch[2] - 0.040),
+                                 (-0.19, sy * 0.085, 0), (0, 0, 0.075), 0.005, m['zinc']))
     return join_part('drawbar', out)
 
 
@@ -1291,11 +1537,15 @@ def part_skirt(m):
     for sx in (-1, 1):
         out.append(box('skirt_x%d' % sx, (0.008, FRAME_Y, 0.19), (sx * FRAME_X / 2, 0, 0.035),
                        m['zinc_sheet']))
+    # Wing knobs, not cubes. 12-Q-Raubtierschutz-Boden.jpg has a hand on
+    # one of them: a moulded hub with three lobes, which is how you undo it
+    # in a field without a spanner.
     for sy in (-1, 1):
         for k in range(5):
             x = -FRAME_X / 2 + FRAME_X * (k + 0.5) / 5
-            out.append(box('nut_%d_%d' % (sy, k), (0.030, 0.030, 0.030),
-                           (x, sy * (FRAME_Y / 2 + 0.014), 0.10), m['dark']))
+            out += detail.wing_knob('nut_%d_%d' % (sy, k),
+                                    (x, sy * (FRAME_Y / 2 + 0.006), 0.10),
+                                    (0, sy, 0), m)
     return join_part('skirt', out)
 
 
@@ -1369,6 +1619,21 @@ def part_light(m):
     for i in range(3):
         out.append(box('pir_rib%d' % i, (pw - 0.014, 0.004, 0.0025),
                        (px, py - pd / 2 - 0.008, pz - 0.014 + i * 0.014), m['lamp']))
+
+    # THE INTERIOR LAMP. PR-022. Phase 07 recorded it as unmodelled and
+    # declined to invent one, which was right then: the spec listed it and
+    # nothing showed it. 21-q40--wasser.jpg shows it - a sealed IP65 batten
+    # on the ceiling, channel base, clear tubular diffuser, clipped caps -
+    # so it is built from a photograph rather than from the word "Lampe".
+    #
+    # It rides on the SAME part as the exterior lamp, so it arrives and
+    # leaves with it and the manifest's part list does not change.
+    #
+    # The fitting is high confidence; where it runs is MEDIUM. One oblique
+    # photograph puts it on the ceiling parallel to a wall, and that is as
+    # much as the photograph says.
+    by = 0.30
+    out += detail.batten('batten', (0.0, by, roof_u(by) - 0.009), 1.10, m)
     return join_part('light', out)
 
 
@@ -1512,7 +1777,13 @@ PERCH_N = 5
 PERCH_X0, PERCH_X1 = -1.10, 0.22
 PERCH_Y0, PERCH_Y1 = -0.22, 0.90
 PERCH_Z0, PERCH_Z1 = 0.60, 1.04
-PERCH_R = 0.023
+# RECTANGULAR battens, not round poles. 31-...-artgerecht.jpg is a clear
+# shot straight down the ladder and every rung is a planed softwood batten
+# laid flat, wide face up, with the arrises eased. The CAD cutaway draws
+# them as round and it draws a lot of things as round; four photographs do
+# not. The centre lines do not move - only the section.
+PERCH_R = 0.023                     # kept: the nest's landing rails use it
+PERCH_W, PERCH_T = 0.085, 0.038
 
 TANK = (0.80, 0.42, 0.32)               # 107 L: the stated 100 plus freeboard
 TANK_C = (0.70, 0.80)
@@ -1522,7 +1793,12 @@ TANK_STAND = 0.55
 def pole(name, x0, x1, y, z, r, material):
     """A round perch. Capped, or the ends read as holes from inside."""
     xc, L = (x0 + x1) / 2, x1 - x0
-    prof = [(0.002, -L / 2), (r, -L / 2), (r, L / 2), (0.002, L / 2)]
+    # Eased ends. PR-028: a sawn pole has a square arris on it for about a
+    # day; these are planed and rounded off, and a flat cut end is the one
+    # thing in the interior shots that still says "cylinder primitive".
+    e = min(0.006, r * 0.45)
+    prof = [(0.002, -L / 2), (r - e, -L / 2), (r, -L / 2 + e),
+            (r, L / 2 - e), (r - e, L / 2), (0.002, L / 2)]
     return revolve(name, prof, (xc, y, z), axis='x', segs=12, material=material)
 
 
@@ -1550,11 +1826,14 @@ def part_nest(m):
     out.append(box('back_board', (w, 0.018, 0.230), (xc, yw + 0.009, F + 1.175), m['ply']))
     out.append(box('trough_lip', (w, 0.018, 0.050), (xc, yw + 0.160, F + 0.975), m['white']))
 
+    # Dark film-faced PLYWOOD cheeks, not white steel. 30-...-nestaustrieb
+    # is a close-up of this box: the sides are the same brown phenolic board
+    # as the back panel behind the egg hatch, bolted at the corners, and the
+    # ply edge shows light tan at every cut.
     for sx, x in ((-1, NEST_X0), (1, NEST_X1)):
         out.append(box('end_x%d' % sx, (0.020, yr - yw, 0.58),
-                       (x - sx * 0.010, (yw + yr) / 2, F + 1.31), m['white']))
-    # The room side carries a green band in the drawing; the rest is white.
-    out.append(box('front', (w, 0.022, 0.160), (xc, yr, F + 1.08), m['green']))
+                       (x - sx * 0.010, (yw + yr) / 2, F + 1.31), m['ply']))
+    out.append(box('front', (w, 0.022, 0.160), (xc, yr, F + 1.08), m['nest_board']))
     # A slitted green PVC curtain over the entrance, so the nest is dark
     # enough that a hen will use it. Hangs on the ROOM side: in the photo
     # the eggs roll away from it, towards the trough on the wall side.
@@ -1565,6 +1844,18 @@ def part_nest(m):
                        (NEST_X0 + w * (i + 0.5) / ns, yr - 0.014, (cz0 + cz1) / 2),
                        m['curtain']))
     out.append(box('curtain_rail', (w, 0.022, 0.018), (xc, yr - 0.014, cz1 + 0.009), m['zinc']))
+    # AND, in front of the fringe, the two RED shutters. This is the
+    # "manueller Nestaustrieb" the product page names: rigid flaps you drop
+    # at dusk so the hens cannot sleep in the nest. They hang from under the
+    # lid's lower edge, two of them with a finger gap between, and they are
+    # the only strong colour in the whole interior - 30-...-nestaustrieb.
+    #
+    # They are ADDED, not swapped for the fringe. The two are different
+    # things doing different jobs and 30 shows the green mesh of the nest
+    # floor through the gap between the red flaps.
+    for sx in (-1, 1):
+        out.append(box('shutter_%d' % sx, ((w - 0.030) / 2, 0.006, 0.300),
+                       (xc + sx * (w + 0.030) / 4, yr + 0.008, F + 1.195), m['red']))
 
     # "Nest roof half-opens inside for cleaning": two leaves on a centre
     # hinge, not one slab - and the door-side one is a part of its own, so
@@ -1572,24 +1863,30 @@ def part_nest(m):
     leaf = (w - 0.014) / 2
     out.append(bar_between('lid_x-1', (xc - (leaf + 0.014) / 2, yw + 0.012, F + NEST_LID_W),
                            (xc - (leaf + 0.014) / 2, yr + 0.060, F + NEST_LID_R),
-                           leaf, 0.022, m['white']))
+                           leaf, 0.022, m['nest_board']))
     out.append(bar_between('hinge', (xc, yw + 0.012, F + NEST_LID_W + 0.014),
                            (xc, yr + 0.060, F + NEST_LID_R + 0.014), 0.030, 0.016, m['zinc']))
 
+    # Round galvanised TUBE legs, as 30 shows - four of them, not posts.
     for sx in (-1, 1):
         for sy, y in ((-1, yw + 0.10), (1, yr - 0.08)):
-            out.append(box('leg_%d%d' % (sx, sy), (0.045, 0.045, NEST_TRAY_W),
-                           (xc + sx * (w / 2 - 0.08), y, F + NEST_TRAY_W / 2), m['zinc']))
+            lx = xc + sx * (w / 2 - 0.08)
+            out.append(detail.prism('leg_%d%d' % (sx, sy), (lx, y, F),
+                                    (lx, y, F + NEST_TRAY_W), 0.021, m['zinc'], segs=8))
     out.append(box('rail', (w - 0.10, 0.040, 0.040), (xc, (yw + yr) / 2, F + 0.94), m['zinc']))
-    # Something to land on: the tray is a metre up. TWO slats - the spec
-    # says so, and one slat is a perch, not a landing area.
+    # Something to land on: the tray is a metre up. TWO battens - the spec
+    # says so, and one is a perch, not a landing area. Rectangular, like the
+    # ladder's rungs and for the same reason.
     for i, dy in enumerate((0.08, 0.20)):
-        out.append(pole('approach_%d' % i, NEST_X0 + 0.06, NEST_X1 - 0.06,
-                        yr + dy, F + 0.90, PERCH_R, m['wood']))
+        out.append(box('approach_%d' % i, (NEST_X1 - NEST_X0 - 0.12, 0.070, 0.034),
+                       (xc, yr + dy, F + 0.90), m['wood']))
+        for sx in (-1, 1):
+            out.append(box('appbkt_%d%d' % (i, sx), (0.040, 0.030, 0.090),
+                           (xc + sx * (w / 2 - 0.10), yr + dy, F + 0.86), m['zinc']))
 
     lx = xc + (leaf + 0.014) / 2
     lid = [bar_between('lid_x1', (lx, yw + 0.012, F + NEST_LID_W),
-                       (lx, yr + 0.060, F + NEST_LID_R), leaf, 0.022, m['white']),
+                       (lx, yr + 0.060, F + NEST_LID_R), leaf, 0.022, m['nest_board']),
            box('lid_grip', (0.11, 0.022, 0.030), (lx + leaf / 2 - 0.09, yr + 0.040,
                                                   F + NEST_LID_R + 0.024), m['zinc'])]
     return {'nest': join_part('nest', out),
@@ -1639,16 +1936,27 @@ def part_perches(m):
     out = []
     for i in range(PERCH_N):
         t = i / (PERCH_N - 1)
-        out.append(pole('perch_%d' % i, PERCH_X0, PERCH_X1,
-                        PERCH_Y0 + t * (PERCH_Y1 - PERCH_Y0),
-                        F + PERCH_Z0 + t * (PERCH_Z1 - PERCH_Z0), PERCH_R, m['wood']))
+        y = PERCH_Y0 + t * (PERCH_Y1 - PERCH_Y0)
+        z = F + PERCH_Z0 + t * (PERCH_Z1 - PERCH_Z0)
+        out.append(box('perch_%d' % i, (PERCH_X1 - PERCH_X0, PERCH_W, PERCH_T),
+                       ((PERCH_X0 + PERCH_X1) / 2, y, z), m['wood']))
+    # White painted steel, not galvanising - 21, 28, 31 and 32 all show it.
     for sx, x in ((-1, PERCH_X0 + 0.08), (1, PERCH_X1 - 0.08)):
         out.append(bar_between('stringer_x%d' % sx,
                                (x, PERCH_Y0, F + PERCH_Z0), (x, PERCH_Y1, F + PERCH_Z1),
-                               0.045, 0.045, m['zinc']))
+                               0.045, 0.045, m['steel_white']))
         for tag, y, zt in (('f', PERCH_Y0, PERCH_Z0), ('b', PERCH_Y1, PERCH_Z1)):
             out.append(box('foot_%s%d' % (tag, sx), (0.040, 0.040, zt - GRID_H),
-                           (x, y, F + (GRID_H + zt) / 2), m['zinc']))
+                           (x, y, F + (GRID_H + zt) / 2), m['steel_white']))
+        # The angle bracket under every rung, which is how the battens are
+        # actually carried - visible on each stringer in 31.
+        for i in range(PERCH_N):
+            t = i / (PERCH_N - 1)
+            out.append(box('bkt_%d%d' % (sx, i), (0.030, 0.055, 0.045),
+                           (x - sx * 0.030,
+                            PERCH_Y0 + t * (PERCH_Y1 - PERCH_Y0),
+                            F + PERCH_Z0 + t * (PERCH_Z1 - PERCH_Z0) - 0.040),
+                           m['steel_white']))
     return join_part('perches', out)
 
 
@@ -1682,9 +1990,41 @@ def part_water_tank(m):
     out.append(revolve('bell', [(0.004, 0.095), (0.165, 0.095), (0.150, 0.150),
                                 (0.082, 0.230), (0.082, 0.430), (0.004, 0.430)],
                        (bx, by, F), axis='z', segs=20, material=m['red']))
-    out.append(box('bell_cord', (0.008, 0.008, 0.075), (bx, by, F + 0.465), m['zinc']))
-    out.append(bar_between('hose', (cx - 0.28, cy - d / 2 - 0.08, z0 + 0.06),
-                           (bx, by, F + 0.50), 0.018, 0.018, m['zinc']))
+    # IT HANGS. 31-...-artgerecht.jpg and the sixth panel of
+    # 28-...-lieferumfang.jpg both show the bell suspended from the ceiling
+    # on a green cord through a yellow adjuster, with the pan resting just
+    # on the litter - which is how you set a drinker's height. The model had
+    # it standing on an 80 mm stub, which is why the whole fitting read as
+    # an ornament somebody had put down rather than as plumbing.
+    #
+    # The pan does not move. What is added is everything above it.
+    cz = roof_u(by) - 0.012
+    out.append(revolve('bell_top', [(0.004, 0.430), (0.052, 0.430), (0.046, 0.500),
+                                    (0.026, 0.520), (0.004, 0.520)],
+                       (bx, by, F), axis='z', segs=12, material=m['yellow']))
+    out.append(detail.prism('bell_cord', (bx, by, F + 0.520), (bx, by, cz),
+                            0.0035, m['curtain'], segs=5))
+    # The supply hose: translucent, and it runs with the cord rather than
+    # cutting a straight line across the room the way the old one did.
+    out.append(detail.prism('hose_drop', (bx + 0.030, by, F + 0.470),
+                            (bx + 0.030, by, cz - 0.060), 0.006, m['diffuser'], segs=6))
+    # Two axis-aligned legs, not one diagonal. A hose strung straight across
+    # the middle of the ceiling went through the interior batten - the audit
+    # found it, 16 faces - and it was wrong anyway: every photograph runs
+    # the hose along the wall and the ring beam, because that is where the
+    # clips are. Hugging the wall both fixes the clash and matches 32.
+    hy_ = cy - d / 2 - 0.05
+    out.append(detail.prism('hose_run', (bx + 0.030, by, cz - 0.060),
+                            (bx + 0.030, hy_, cz - 0.060), 0.006, m['diffuser'], segs=6))
+    out.append(detail.prism('hose_cross', (bx + 0.030, hy_, cz - 0.060),
+                            (cx - 0.28, hy_, cz - 0.060), 0.006, m['diffuser'], segs=6))
+    out.append(detail.prism('hose_feed', (cx - 0.28, hy_, cz - 0.060),
+                            (cx - 0.28, hy_, z0 + 0.06),
+                            0.006, m['diffuser'], segs=6))
+    # The yellow valve on the ceiling, which is the first thing you see in
+    # 32-...-trinksystem.jpg.
+    out.append(revolve('valve', [(0.004, 0.0), (0.020, 0.0), (0.020, -0.055), (0.004, -0.055)],
+                       (bx + 0.030, by, cz), axis='z', segs=10, material=m['yellow']))
     return join_part('water_tank', out)
 
 
@@ -1708,7 +2048,10 @@ def part_nest_lever(m):
     out = [box('pivot', (0.060, 0.070, 0.070), (x, yr - 0.14, F + 1.22), m['zinc'])]
     out.append(bar_between('lever', (x, yr - 0.14, F + 1.22), (x, yr - 0.02, F + 1.50),
                            0.030, 0.030, m['zinc']))
-    out.append(box('grip', (0.036, 0.036, 0.090), (x, yr - 0.015, F + 1.55), m['handle']))
+    # BLACK rubber, not green - 30-...-nestaustrieb has a hand's-length
+    # close-up of it.
+    out.append(detail.prism('grip', (x, yr - 0.015, F + 1.50),
+                            (x, yr - 0.015, F + 1.59), 0.019, m['dark'], segs=10))
     out.append(bar_between('rod', (x, yr - 0.16, F + 1.19), (x, yw + 0.30, F + 1.11),
                            0.020, 0.020, m['zinc']))
     return join_part('nest_lever', out)
@@ -1752,6 +2095,13 @@ def part_feeder(m):
                        (cx, cy, F + legs_h), axis='z', segs=20, material=m['zinc_sheet']))
     out.append(revolve('lid', [(0.004, 0.435), (0.192, 0.425), (0.192, 0.445), (0.004, 0.520)],
                        (cx, cy, F + legs_h), axis='z', segs=20, material=m['zinc_sheet']))
+    # The lid handle - PR-026. You lift this to fill it, so there is one.
+    lz = F + legs_h + 0.520
+    out.append(detail.prism('lid_grip', (cx - 0.075, cy, lz + 0.030),
+                            (cx + 0.075, cy, lz + 0.030), 0.010, m['zinc'], segs=8))
+    for sx in (-1, 1):
+        out.append(box('lid_post_%d' % sx, (0.014, 0.014, 0.034),
+                       (cx + sx * 0.072, cy, lz + 0.014), m['zinc']))
     for k in range(6):
         a = 2 * math.pi * k / 6
         out.append(bar_between('div_%d' % k,

@@ -28,12 +28,21 @@ HY = parts.BODY_Y / 2
 HX = parts.BODY_X / 2
 
 # name: (camera, target, lens, extras, hide)
+#
+# `extras` is not optional decoration: parts.stage() shows BASE plus the
+# skirt plus whatever is listed here, and `light`, `power` and `solar` are
+# none of those. Two shots in this table named a fitting and passed nothing,
+# so d02-exterior-lamp and d05-power-inlet have been rendering BARE WALL
+# since the table was written. Found in photorealism Phase 01 while adding
+# d17, which had the same fault for the same reason.
 DETAILS = {
     'd01-door-furniture': ((-1.15, -2.30, 1.55), (0.42, -HY, F + 1.05), 85, (), ()),
-    'd02-exterior-lamp': ((-0.55, -1.95, 2.60), (-0.32, -HY, F + 1.93), 85, (), ()),
+    'd02-exterior-lamp': ((-0.55, -1.95, 2.60), (-0.32, -HY, F + 1.93), 85,
+                          ('light',), ()),
     'd03-egg-hatch': ((-1.10, -2.25, 1.90), (-0.52, -HY, F + 1.15), 70, (), ()),
     'd04-window-mesh': ((2.90, -0.65, 2.05), (HX, -0.15, F + 1.32), 70, (), ()),
-    'd05-power-inlet': ((2.55, 1.35, 2.35), (HX, 1.00, F + 1.56), 85, (), ()),
+    'd05-power-inlet': ((2.55, 1.35, 2.35), (HX, 1.00, F + 1.56), 85,
+                        ('power',), ()),
     'd06-pop-hole': ((1.25, 2.55, 1.15), (0.65, HY, F + 0.25), 70, (), ()),
     'd07-driven-pop-hole': ((2.30, 1.05, 1.15), (HX, 0.37, F + 0.18), 80,
                             ('pop_hole_auto', 'pop_hole_auto_leaf'), ('auto_blank',)),
@@ -46,9 +55,14 @@ DETAILS = {
     'd14-feeder': ((0.05, 0.55, 1.35), (0.80, -0.30, F + 0.45), 35, (), ()),
     'd15-tank-and-drinker': ((-0.35, 0.05, 1.40), (0.66, 0.55, F + 0.45), 30, (), ()),
     'd16-perches-and-grid': ((0.90, 0.85, 1.55), (-0.15, 0.10, F + 0.55), 24, (), ()),
+    # PR-022: the interior batten, which until this phase was not modelled.
+    # Looking up and back along the ceiling from just inside the door.
+    'd17-interior-lamp': ((0.62, -0.62, 1.18), (-0.10, 0.34, F + 1.80), 26,
+                          ('light',), ()),
 }
 
-INSIDE = {'d13-nest-and-curtain', 'd14-feeder', 'd15-tank-and-drinker', 'd16-perches-and-grid'}
+INSIDE = {'d13-nest-and-curtain', 'd14-feeder', 'd15-tank-and-drinker',
+          'd16-perches-and-grid', 'd17-interior-lamp'}
 
 
 def run(out_dir, samples=64, res=(1280, 960), only=None):
