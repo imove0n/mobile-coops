@@ -956,3 +956,247 @@ audit that quietly deletes its own mistakes is worth no more than the claims
 it was brought in to check — and in this case the mistake is load-bearing,
 because it is why §4's conclusion is "three causes ruled out" rather than
 "cause found".
+
+---
+
+## D-086 · The marker's position carries no CSS transition, ever
+
+**2026-12-13 · Hotspot phase**
+Tailwind's bare `transition` includes `transform`, at 150 ms. On an element
+whose transform is rewritten every frame from a projection, that is not an
+animation, it is a lag: the marker was drawn up to **264.5 px** from where it
+had been computed, measured as the gap between `element.style.transform` and
+`getComputedStyle(element).transform`.
+**The rule:** the element that carries a projected position gets no
+transition, and no class that could add one. Appearance lives on a child.
+**How a breach shows:** `qa/shot_hotspots.mjs` asserts the chase at 0.6 px.
+
+## D-087 · Per-frame overlay work runs inside the render loop
+
+**2026-12-13 · Hotspot phase**
+The overlay had its own `requestAnimationFrame`. Two rAF loops have no
+ordering guarantee, and drei's `OrbitControls` damps at priority -1 with the
+render after priority 0, so an overlay scheduled first reads the camera a
+frame stale.
+**The rule:** anything that must agree with the rendered frame is called from
+a priority-0 `useFrame` and refreshes `matrixWorld`/`matrixWorldInverse`
+itself. `anchorStore.onFrame` is the seam.
+
+## D-088 · "Stopped" is a threshold; damping decays towards one
+
+**2026-12-13 · Hotspot phase**
+Overlap was resolved when the camera settled, and a pair resolved at 36 px was
+later found 31 px apart. The first two explanations offered were wrong — a
+settling tail had been assumed away. Measured over eight settled orbits: the
+markers kept moving by up to **5.8 px after the resolution had already run**.
+**The rule:** the overlay re-resolves three times across the half second after
+a settle, and the desktop separation is 40 px rather than 36 to cover the
+remainder. Both numbers come from that measurement.
+**Why it is written down:** the wrong first instinct was the interesting part.
+Re-aiming the measurement was a real fix to a real measurement bug and changed
+the number by nothing at all, which is exactly when it is tempting to stop.
+
+## D-089 · A component is offered where you could reach it, both ways round
+
+**2026-12-13 · Hotspot phase**
+Interior fittings were appearing in the exterior view — correctly, by the
+occlusion rules, because the glazing has been real glass since photorealism
+Phase 02 and a ray to the perch ladder passes straight through a window.
+**The rule:** `outside` components are not offered in the interior view, and
+`interior` components are not offered outside it. Openings belong to both; a
+pop hole is a hole from either side. A selection the view stops offering has
+its panel closed, the same way Phase 06 handles one an option swaps away.
+
+## D-090 · No grouped markers, for the reason the bell drinker has no hotspot
+
+**2026-12-13 · Hotspot phase**
+The brief allows merging close components into one contextual marker. A
+grouped marker has to be named, and the only honest name for "the wheel and
+the skid together" is one this product does not have.
+**The rule:** close markers are suppressed by priority, not merged. Same rule
+as D-033: the model may say less than the product, never more.
+
+---
+
+## D-091 · Where a customer stands is measured, and there is one of them
+
+**2026-12-13 · Interior tour**
+`blender/viewpoints.py` projects every triangle of every solid thing inside
+the coop into a 20 mm plan grid — counting only the triangles whose height
+range overlaps the column a standing body sweeps — and distance-transforms
+what is left. At a 0.25 m body radius the answer is **one island of 0.07 m²**
+at (0.458, 0.752), and it is the same island at every radius from 0.18 to
+0.30 m.
+**The rule:** the camera position and the four headings are generated into
+`scene/viewpoints.ts` by that script and never edited by hand.
+**Why it is written down:** the brief asked for two or three viewpoints and
+the geometry permits one. Reporting one, with the sweep that proves it, is
+the answer; inventing a second would have been the easy thing.
+
+## D-092 · A sparse test of a column is not a test of a column
+
+**2026-12-13 · Interior tour**
+The first clearance map cast horizontal rays at four heights and reported the
+best standing position in the coop to be on top of the droppings grid, inside
+the perch ladder. The lowest sample grazed the grid's top surface; the rays at
+head height passed between the rungs.
+**Why it is written down:** the wrong answer was specific, confident and
+plausible — 0.59 m of clearance, better than the right answer's 0.35 — and
+the only thing that exposed it was knowing where the furniture is.
+
+## D-093 · No walking inside
+
+**2026-12-13 · Interior tour**
+The floor a body fits on is 0.07 m² in one patch by the door. A walking
+system over that is a collision system nobody can test.
+**The rule:** the camera stands at the measured point and turns. It cannot
+escape, cannot clip a wall and cannot end up inside the feeder — not because
+something stops it, but because there is nothing to stop. Zoom changes the
+field of view, which also moves nothing.
+**How a breach shows:** `qa/shot_walkthrough.mjs` drags 32,000 px in eight
+directions, runs the zoom to both stops, and reads the eye back.
+
+## D-094 · One Escape, innermost first
+
+**2026-12-13 · Interior tour**
+Three separate listeners, one per thing that can take over the screen, all
+firing together. Harmless until the tour arrived, when Escape to close a
+fitting's panel also put the customer back outside.
+**The rule:** one handler, ordered — selection, then the tour, then
+presentation.
+
+## D-095 · One reading of "indoors"
+
+**2026-12-13 · Interior tour**
+The markers asked `inside || walk`; the rule that clears a selection the view
+no longer offers asked `inside` alone. Clicking the feeder from inside
+selected it and immediately deselected it.
+**The rule:** the predicate that decides what is reachable lives in one place
+and both call it.
+
+## D-096 · Measure the render, not the interface
+
+**2026-12-13 · Interior tour**
+The first interior brightness reading said a quarter of the frame was blown.
+The canvas is full-screen with the header, the configuration rail, the tour
+panel and the open-controls painted over it, and most of those are white.
+Masked, the real figure was 1 %.
+**The rule:** any pixel measurement of the scene masks the interface first,
+and names the mask.
+**Why it is written down:** the lights had already been cut on the strength
+of the bad number. The cut was right for another reason — the screenshot was
+blown too — but the number that justified it was worth nothing, and that is
+exactly the kind of coincidence that hides a broken instrument.
+
+---
+
+## D-097 · The camera flies in only where the rays say it can
+
+**2026-12-13 · View transitions**
+`scene/path.ts` casts five rays per leg — a centre line and four offset by a
+shoulder — along the route from wherever the camera is, through a gate a
+stride outside the door and a threshold just inside, to the standing place.
+Every leg clear means a glide; anything solid means a cross-fade.
+**The rule:** the camera is never animated through geometry, and the branch
+taken is published on the curtain as `data-why` so it can be checked rather
+than believed. The harness measures the camera's distance from the tested
+polyline: 0.001 m over 162 samples.
+**What falls out of it:** you can only walk in through a door somebody has
+opened. That was not coded; it is what the test says.
+
+## D-098 · Anything that must agree with the first frame is a layout effect
+
+**2026-12-13 · View transitions**
+`useEffect` is passive. React may run it after the browser has painted, and
+R3F's loop is a `requestAnimationFrame` — so a frame was drawn with the tour
+already on and the effect not yet run, that frame moved the camera to the
+standing place, and the effect then recorded the camera's position as the
+place it had come from. Every exit afterwards tested a path from the seat to
+the seat, found it clear, and offered to glide a distance of zero.
+**The rule:** state that must be captured before the renderer can act on a
+prop is captured in `useLayoutEffect`.
+
+## D-099 · Lights are mounted all the time, at zero intensity
+
+**2026-12-13 · View transitions**
+Adding or removing a light changes every material's program and three
+recompiles the lot. Doing that when the customer asks to step inside cost a
+**500 ms stall**; the glide's first frame then carried half a second of delta
+and swallowed three quarters of the move.
+**The rule:** the interior rig is always in the scene and ramped by
+`anchorStore.inside01`, which also cross-fades the two rigs over the glide
+instead of swapping them at its end. First camera movement is now 32 ms after
+the click.
+**What it costs:** about 4 % of the exterior frame rate at a 6× CPU throttle,
+because every light that exists is evaluated in every fragment shader. Half
+of that came back by folding the interior's ambient into its hemisphere
+light. Measured both ways; the stall was the worse of the two.
+
+## D-100 · A mode change cuts the markers; motion fades them
+
+**2026-12-13 · View transitions**
+The 100 ms fade is right for ordinary camera motion, where the markers belong
+to the view still on screen. A change of mode replaces the scene, so those
+hundred milliseconds are the old view's furniture lying over the new one.
+Measured: two markers, every time.
+**The rule:** `frozen` hides with no transition at all.
+
+## D-101 · A generated file is still code, and can still be shadowed
+
+**2026-12-13 · View transitions**
+`viewpoints.py` already used `cx` for the standing position; the new
+entry-point code reused the name for the door's centre line, and `WALK.x`
+silently became 0.760 instead of 0.458 — the viewpoint moved into the
+doorway. Nothing looked wrong: the generated file was still well-formed and
+the camera still ended up somewhere inside the coop.
+**The rule:** the generator names its locals for what they are, and the
+browser harness asserts the published eye against the generated constants
+rather than against a remembered number.
+
+---
+
+## D-102 · The per-frame edge test needs hysteresis
+
+**2026-12-13 · Independent QA**
+Whether a marker is inside the area the interface leaves free is tested every
+frame, because a marker must disappear the moment it leaves the screen. But
+OrbitControls' damping keeps the camera drifting by fractions of a pixel for
+seconds after a drag, and a marker on the margin flipped in and out with it:
+**six visibility changes over 495 frames of a scene nobody was touching**.
+**The rule:** a marker has to come 8 px further inside than it went out
+before it is offered again.
+**Why it needed an audit to find:** every earlier harness sampled the markers
+once per settle and asked what was visible. None of them watched a still
+scene for two and a half seconds and asked whether the answer kept changing.
+
+## D-103 · QA runs against the production build
+
+**2026-12-13 · Independent QA**
+This project has already shipped one defect that existed only there: drei's
+`<Html>` threw a `removeChild` NotFoundError under React 19 in the production
+build and only warned in development.
+**The rule:** the interaction QA targets `vite preview` over `dist/`, and the
+target is named at the top of its report.
+
+## D-104 · A check that cannot fail is not a check
+
+**2026-12-13 · Independent QA**
+The overlap test reported *"no two markers ever overlap: Infinity px apart,
+markers 0 px wide"* and scored it a pass. There had never been two markers on
+screen at once in any of its fourteen stops.
+**The rule:** a comparative check asserts first that it had something to
+compare — here, that at least eight of eighteen stops showed a pair — and the
+count goes in the report beside the result.
+**Four of this audit's five instrument faults** would have been filed as
+defects against the application. They are written up in §5 of the report for
+that reason.
+
+## D-105 · Deployment is not something this session can do
+
+**2026-12-13 · Independent QA**
+`vercel whoami` exits 1 with *Logged out*; `vercel login` is an interactive
+browser flow. `vercel deploy --temporary` would work without a login, and
+would publish BioGreen's work in progress to a URL public to anyone holding
+it.
+**The rule:** no deployment without the user saying so in as many words, and
+the enhancement is not marked complete while BL-R28 and BL-R29 are unmet.

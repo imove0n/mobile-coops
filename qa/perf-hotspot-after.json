@@ -1,0 +1,38 @@
+{
+  "tag": "hotspot-after",
+  "at": "2026-12-13T12:25:16.418Z",
+  "results": [
+    {
+      "label": "desktop 1440x900",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "msToPanel": 312,
+      "msToKit": 227,
+      "iso": 200.3,
+      "drawCallsPerFrame": 287,
+      "isoThrottled6x": 137.6,
+      "inside": 200.1,
+      "insideDrawCalls": 304,
+      "insideThrottled6x": 64.2,
+      "everythingOpen": 200.2
+    },
+    {
+      "label": "phone 390x844",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "msToPanel": 276,
+      "msToKit": 206,
+      "iso": 200.2,
+      "drawCallsPerFrame": 287,
+      "isoThrottled6x": 135.7,
+      "inside": 199.1,
+      "insideDrawCalls": 304,
+      "insideThrottled6x": 65.6,
+      "everythingOpen": 200.1
+    }
+  ]
+}

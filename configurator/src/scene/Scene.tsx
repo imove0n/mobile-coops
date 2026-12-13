@@ -28,6 +28,8 @@ import {
   MathUtils,
   PMREMGenerator,
   Vector3,
+  type DirectionalLight,
+  type HemisphereLight,
   type PerspectiveCamera,
 } from 'three'
 import { anchorStore } from './anchors'
@@ -66,6 +68,7 @@ const STUDIO_FILL = 0.5
 const STUDIO_RIM = 1.0
 const STUDIO_AMBIENT = 0.26
 import { useKit } from './useKit'
+import { Walk, type Heading } from './Walk'
 import type { Hinges } from '../logic/openings'
 import { useConfigStore, type ViewPreset } from '../store/useConfigStore'
 
@@ -163,6 +166,8 @@ interface RigProps {
   presenting: boolean
   /** Bumped by "reset view": re-frame where we stand. */
   reframe: number
+  /** True while the first-person view owns the camera. */
+  walk: boolean
   controls: React.RefObject<OrbitControlsImpl | null>
 }
 
@@ -174,7 +179,7 @@ interface RigProps {
  * know that the drawbar is folded out or that a phone has covered the bottom
  * half of the canvas.
  */
-function CameraRig({ view, signature, focus, presenting, reframe, controls }: RigProps) {
+function CameraRig({ view, signature, focus, presenting, reframe, walk, controls }: RigProps) {
   const { camera, scene, size } = useThree()
   const panel = useInsets()
   // In presentation mode the interface has stepped back, so the coop gets the
@@ -195,11 +200,18 @@ function CameraRig({ view, signature, focus, presenting, reframe, controls }: Ri
   } | null>(null)
   const settled = useRef(false)
 
+  // The markers need the same free area the camera is framing into.
+  useEffect(() => {
+    anchorStore.insets = insets
+    anchorStore.dirty = true
+  }, [insets])
+
   useEffect(() => {
     pending.current = true
   }, [
     view,
     signature,
+    walk,
     presenting,
     reframe,
     size.width,
@@ -228,6 +240,12 @@ function CameraRig({ view, signature, focus, presenting, reframe, controls }: Ri
   }, [controls])
 
   useFrame((_, dt) => {
+    // Inside, the camera belongs to Walk. Framing it to the bounds of a
+    // coop you are standing in would throw you out of it.
+    if (walk) {
+      move.current = null
+      return
+    }
     // The glide, if one is running.
     const m = move.current
     if (m) {
@@ -424,9 +442,39 @@ function AdaptiveQuality({
   return null
 }
 
-/** Hand the camera and the canvas to the DOM overlay. See scene/anchors.ts. */
-function PublishCamera() {
+/**
+ * How still the camera has to be before the markers are allowed back.
+ *
+ * Measured in pixels of apparent movement per frame, not in metres or
+ * radians: a tenth of a degree is nothing when the coop fills the screen and
+ * a lot when it is a thumbnail, and what the customer sees move is pixels.
+ * 0.3 px/frame is about 18 px a second - slower than the eye reads as motion,
+ * and comfortably below the drift that damping leaves behind.
+ */
+const STILL_PX = 0.3
+/** How long it has to stay that still. The brief suggested 150-250 ms. */
+const SETTLE_MS = 180
+
+/**
+ * Hands the camera and the canvas to the DOM overlay, drives its per-frame
+ * work, and decides whether the camera is moving. See scene/anchors.ts.
+ *
+ * Everything here happens in ONE priority-0 useFrame, which is the point:
+ * drei's OrbitControls applies damping at priority -1 and three renders after
+ * priority 0, so this sits exactly between them. The matrices are refreshed
+ * first, because `project()` reads `matrixWorldInverse` and the renderer has
+ * not written it yet this frame.
+ *
+ * Motion is read from the camera itself rather than from the controls'
+ * `end` event, which fires when the pointer lifts and not when the camera
+ * stops - with damping on, as drei has it by default, those are a third of a
+ * second apart. Reading the camera also catches the cases no event covers:
+ * the wheel, a pinch, a preset glide, "reset view", and the move into the
+ * interior.
+ */
+function Projector({ controls }: { controls: React.RefObject<OrbitControlsImpl | null> }) {
   const { camera, gl } = useThree()
+
   useEffect(() => {
     anchorStore.camera = camera as PerspectiveCamera
     anchorStore.canvas = gl.domElement
@@ -435,6 +483,101 @@ function PublishCamera() {
       anchorStore.canvas = null
     }
   }, [camera, gl])
+
+  // A pointer on the canvas means moving, now, before the camera has had a
+  // chance to shift a single pixel. Waiting for the movement itself leaves
+  // the markers up through the first frames of a drag, which is exactly when
+  // they are most in the way.
+  const dragging = useRef(false)
+  useEffect(() => {
+    const c = controls.current
+    if (!c) return
+    const down = () => {
+      dragging.current = true
+    }
+    const up = () => {
+      dragging.current = false
+    }
+    c.addEventListener('start', down)
+    c.addEventListener('end', up)
+    return () => {
+      c.removeEventListener('start', down)
+      c.removeEventListener('end', up)
+    }
+  }, [controls])
+
+  const probe = useRef({
+    ax: 0, ay: 0, bx: 0, by: 0, has: false, lastMotion: 0,
+    seat: new Vector3(), reseat: true,
+  })
+  const a = useRef(new Vector3())
+  const b = useRef(new Vector3())
+
+  useFrame(() => {
+    const cam = camera as PerspectiveCamera
+    // The renderer writes these after every priority-0 callback. We need them
+    // now, or every marker is a frame behind its component.
+    cam.updateMatrixWorld()
+    cam.matrixWorldInverse.copy(cam.matrixWorld).invert()
+
+    // Two points fixed in the world, projected into the screen. Whatever
+    // the camera did, if neither of them moved, nothing the customer can
+    // see moved either.
+    //
+    // They used to be the orbit target and a metre above it, which has no
+    // meaning inside: there the camera turns on the spot and the orbit
+    // target never moves at all, so a view swinging right round would
+    // register as perfectly still and the markers would never get out of
+    // the way. The probe now seats itself two metres in front of wherever
+    // the camera is looking and re-seats when it leaves the frame, so it is
+    // a fixed world point in both modes without knowing which one it is in.
+    const p = probe.current
+    if (p.reseat) {
+      p.reseat = false
+      cam.getWorldDirection(a.current)
+      a.current.multiplyScalar(2).add(cam.position)
+      p.seat.copy(a.current)
+    }
+    a.current.copy(p.seat)
+    b.current.copy(a.current)
+    b.current.y += 1
+    a.current.project(cam)
+    b.current.project(cam)
+    const { width, height } = gl.domElement
+    const ax = a.current.x * width
+    const ay = a.current.y * height
+    const bx = b.current.x * width
+    const by = b.current.y * height
+    const shift = p.has
+      ? Math.max(Math.hypot(ax - p.ax, ay - p.ay), Math.hypot(bx - p.bx, by - p.by))
+      : 0
+    // Gone off the edge, or round behind: pick a new point next frame and
+    // treat this one as no reading rather than as a jump.
+    if (a.current.z > 1 || Math.abs(a.current.x) > 1.4 || Math.abs(a.current.y) > 1.4) {
+      p.reseat = true
+    }
+    p.ax = ax
+    p.ay = ay
+    p.bx = bx
+    p.by = by
+
+    const now = performance.now()
+    if (!p.has) {
+      p.has = true
+      p.lastMotion = now
+    } else if (dragging.current || shift > STILL_PX) {
+      p.lastMotion = now
+      anchorStore.moving = true
+    } else if (anchorStore.moving && now - p.lastMotion > SETTLE_MS) {
+      anchorStore.moving = false
+      // Everything the overlay knows about what is in front of what was
+      // worked out from a camera that has since moved. Ask again.
+      anchorStore.dirty = true
+    }
+
+    anchorStore.onFrame?.()
+  })
+
   return null
 }
 
@@ -447,7 +590,7 @@ function Sky() {
     scene.environment = target.texture
     // The materials carry their own envMapIntensity now (scene/materials.ts),
     // so this stays at 1 and each surface decides how much it mirrors.
-    scene.environmentIntensity = 1
+    // The intensity itself belongs to <Blend>, which ramps it.
     const backdrop = studioBackdrop()
     scene.background = backdrop
     return () => {
@@ -459,6 +602,50 @@ function Sky() {
       backdrop.dispose()
     }
   }, [gl, scene])
+
+  return null
+}
+
+/**
+ * Cross-fade the exterior rig into the interior one.
+ *
+ * Two things make this necessary rather than nice.
+ *
+ * The fill and the rim do not cast shadows, so inside a closed box they
+ * shine straight through 40 mm of sandwich panel. And an environment map
+ * cannot know there are walls at all: image-based lighting answers "what
+ * sky is above this surface", and nothing in that question involves the
+ * panel between the surface and the sky. Outside, that is what makes the
+ * galvanising read; inside it floods a closed box with daylight that never
+ * got in, and the room loses any sense of being a room.
+ *
+ * So inside, both come down - less light arriving through solid walls, not
+ * more - and the environment is reduced rather than removed, because the
+ * only other source of fill would be a lamp the configuration may not have.
+ *
+ * It is a RAMP because of the glide. Flipping the two rigs while the camera
+ * is halfway through the doorway drops the coop into gloom for the rest of
+ * the move and then snaps it back. `anchorStore.inside01` is written by
+ * Walk every frame, so the change happens over exactly the move the
+ * customer can see.
+ */
+function Blend({
+  fill,
+  rim,
+  hemi,
+}: {
+  fill: React.RefObject<DirectionalLight | null>
+  rim: React.RefObject<DirectionalLight | null>
+  hemi: React.RefObject<HemisphereLight | null>
+}) {
+  const { scene } = useThree()
+  useFrame(() => {
+    const b = anchorStore.inside01
+    if (fill.current) fill.current.intensity = STUDIO_FILL * (1 - b)
+    if (rim.current) rim.current.intensity = STUDIO_RIM * (1 - b)
+    if (hemi.current) hemi.current.intensity = STUDIO_AMBIENT * (1 - b)
+    scene.environmentIntensity = 1 - 0.8 * b
+  })
   return null
 }
 
@@ -519,11 +706,42 @@ type Props = CoopProps & {
   focus: Focus | null
   presenting: boolean
   reframe: number
+  /** The first-person interior: a third way of looking. See scene/Walk.tsx. */
+  walk: boolean
+  /** Asked to leave: the camera glides out first where it can. */
+  leaving: boolean
+  /** Whether the way in and the way out are a move or a cut. */
+  intro: 'glide' | 'snap'
+  exit: 'glide' | 'snap'
+  /** A heading the customer asked for while inside. */
+  heading: Heading | null
+  /** Bumped by "reset view" while inside. */
+  walkReset: number
+  onArrived: () => void
+  onLeft: () => void
   onReady: () => void
 }
 
-export function Scene({ view, focus, presenting, reframe, onReady, ...coop }: Props) {
+export function Scene({
+  view,
+  focus,
+  presenting,
+  reframe,
+  walk,
+  leaving,
+  intro,
+  exit,
+  heading,
+  walkReset,
+  onArrived,
+  onLeft,
+  onReady,
+  ...coop
+}: Props) {
   const controls = useRef<OrbitControlsImpl | null>(null)
+  const fill = useRef<DirectionalLight | null>(null)
+  const rim = useRef<DirectionalLight | null>(null)
+  const hemi = useRef<HemisphereLight | null>(null)
   // What is on the coop, and how high it stands. Both change the bounds the
   // camera has to frame.
   const signature = useMemo(
@@ -599,17 +817,23 @@ export function Scene({ view, focus, presenting, reframe, onReady, ...coop }: Pr
       {/* Lit ceiling over an unlit floor - the studio equivalent of sky
           over pasture. The environment map does most of the ambient work;
           this keeps the underside of the chassis from going to black. */}
-      <hemisphereLight args={['#eef0f2', '#8d8e90', STUDIO_AMBIENT]} />
+      <hemisphereLight ref={hemi} args={['#eef0f2', '#8d8e90', STUDIO_AMBIENT]} />
       {/* FILL, from studio.py's (7.4, -4.2, 3.0). A SIXTH of the key, not a
           quarter: a quarter erased the shadow the key had just made, and the
           measured contrast fell to 2.57 against the photograph's 3.85. */}
-      <directionalLight position={[7.4, 3.0, 4.2]} intensity={STUDIO_FILL} color="#f2f4f7" />
+      <directionalLight
+        ref={fill}
+        position={[7.4, 3.0, 4.2]}
+        intensity={STUDIO_FILL}
+        color="#f2f4f7"
+      />
       {/* RIM, from studio.py's (2.0, 6.0, 4.6) - behind and high, to lift
           the far corner post off the sweep. */}
-      <directionalLight position={[2.0, 4.6, -6.0]} intensity={STUDIO_RIM} color="#ffffff" />
+      <directionalLight ref={rim} position={[2.0, 4.6, -6.0]} intensity={STUDIO_RIM} color="#ffffff" />
 
       <Sky />
-      <PublishCamera />
+      <Blend fill={fill} rim={rim} hemi={hemi} />
+      <Projector controls={controls} />
       <Ground />
 
       <Suspense fallback={null}>
@@ -622,16 +846,31 @@ export function Scene({ view, focus, presenting, reframe, onReady, ...coop }: Pr
         focus={focus}
         presenting={presenting}
         reframe={reframe}
+        walk={walk}
         controls={controls}
+      />
+      <Walk
+        on={walk}
+        leaving={leaving}
+        intro={intro}
+        exit={exit}
+        lift={coop.lift}
+        lamp={coop.parts.includes('light')}
+        heading={heading}
+        reset={walkReset}
+        controls={controls}
+        onArrived={onArrived}
+        onLeft={onLeft}
       />
       <AdaptiveQuality controls={controls} />
       <OrbitControls
         ref={controls}
+        enabled={!walk}
         enablePan={false}
         // Presentation mode: the coop turns slowly and the interface gets out
         // of the way. A way of LOOKING, like the interior view - it changes
         // nothing that was ordered and never reaches the share link.
-        autoRotate={presenting}
+        autoRotate={presenting && !walk}
         autoRotateSpeed={0.45}
         // Starting values only; CameraRig narrows them to the object once it
         // knows how big it is.

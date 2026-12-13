@@ -363,3 +363,151 @@ Report: `enhancement-notes/block-c-explains-itself.md`.
 | BH-R01 | Exploded view, presentation-only | E-22 | `[x]` — delivered in Phase 07, labelled illustrative, restore proved byte-identical |
 | BH-R02 | Outdoor showroom environment — blocked until BE-R01 lands | E-23 | `[ ]` |
 | BH-R03 | Any further presentation effects, each separately approved | — | `[ ]` |
+
+## BLOCK I — premium hotspot system and camera synchronisation
+
+Added by the hotspot brief, after the photorealism programme. Branch
+`experience/hotspot-system`, from `b32782b`. Evidence: `qa/hotspots/`,
+report `enhancement-notes/hotspot-system.md`.
+
+| ID | Requirement | Status |
+| --- | --- | --- |
+| BI-R01 | Root cause of the lag documented from the shipped build, not guessed | `[x]` — CSS `transform` transition at 150 ms, read out of `dist/`; second rAF loop; damping on by default |
+| BI-R02 | World-space anchors separate from screen-space UI | `[x]` — anchors in kit space, buttons are DOM |
+| BI-R03 | Buttons face the camera, keep screen-space size, never stretch or go elliptical | `[x]` — DOM, so by construction; 26 px measured at every angle |
+| BI-R04 | Projection in the same render frame as the scene, matrices current | `[x]` — `Projector`, priority-0 `useFrame`; matrices refreshed before projecting |
+| BI-R05 | No CSS transition on the projected position | `[x]` — chase 0.0 px over every sample, against 264.5 px before |
+| BI-R06 | Pointer interactions disabled the instant a drag begins | `[x]` — 16 clickable markers mid-drag before, 0 after |
+| BI-R07 | Markers fade out on camera movement; labels go with them | `[x]` — 100 ms fade; cleared in 59–65 ms |
+| BI-R08 | Still hidden while damping runs on; not reliant on the `end` event | `[x]` — 7 markers up at 60 ms before, 0 after |
+| BI-R09 | Stillness from actual camera movement thresholds | `[x]` — 0.3 px/frame of apparent movement, held 180 ms |
+| BI-R10 | Covers drag, fast rotation, wheel, pinch, programmatic moves, reset, mode change | `[x]` — wheel and touch never cleared before; both now do |
+| BI-R11 | No flicker when the camera is almost stationary | `[x]` — single threshold with a settle delay; 8 orbits sampled at five times each |
+| BI-R12 | Occlusion: walls, roof, other solids, frustum, behind camera, absent equipment | `[x]` — unchanged rules, now run on settle only |
+| BI-R13 | A component's own mesh never occludes its marker | `[x]` — 0.03 m stand-off, own-descendant test, 0.25 m tolerance |
+| BI-R14 | Mode-specific rules: no exterior clutter inside, and none the other way | `[x]` — `outside` and `interior` flags, applied symmetrically |
+| BI-R15 | Screen-space overlap resolved by deterministic priority | `[x]` — `logic/markers.ts`, 13 tests; closest pair 19 px before, 102 px after |
+| BI-R16 | Stable IDs; no frame-to-frame priority switching | `[x]` — rank, then depth, then catalogue index; depth sampled on settle |
+| BI-R17 | Minimum separation tuned in the 32–48 px range, adjusted for mobile | `[x]` — 40 desktop, 48 phone; 78 px measured on a phone |
+| BI-R18 | Restrained marker design, 22–28 px, no pulsing, no large floating labels | `[x]` — 26 px disc, thin border, plus; 44 px touch target |
+| BI-R19 | Label only on hover, keyboard focus or selection | `[x]` — measured at 60+ px wide on hover, collapsed otherwise |
+| BI-R20 | `Bauteile anzeigen` / `Show components` toggle, both languages | `[x]` — asserted in a German and an English context |
+| BI-R21 | Off means no markers, no labels, no invisible pointer targets | `[x]` — 0 elements; rotation still works |
+| BI-R22 | Preference survives a change of view | `[x]` — store state, not reset by `setView` |
+| BI-R23 | Configuration-aware; invalid selections removed | `[x]` — skids build asserted; selection cleared on option change and on mode change |
+| BI-R24 | No React state per projected position per frame; objects reused | `[x]` — React renders only when the marker set changes |
+| BI-R25 | No occlusion or overlap work while hidden | `[x]` — gated on `!moving` |
+| BI-R26 | No significant performance cost | `[x]` — draw calls 287/304 unchanged; 64.2 fps inside at 6× both sides; bundle +0.32 % |
+| BI-R27 | Sequential browser evidence during motion and after settling | `[x]` — 15 before/after pairs in `qa/hotspots/compare/` |
+| BI-R28 | Existing tests pass; new ones added | `[x]` — 89, up from 76; all eight existing harnesses clean |
+| BI-R29 | Contextual grouping of close components | `[ ]` — deliberately not built; a grouped marker would have to name something the product does not have |
+
+## BLOCK J — immersive first-person interior
+
+Branch `experience/hotspot-system`. Evidence: `qa/walkthrough/`, report
+`enhancement-notes/interior-tour.md`, measurement `blender/viewpoints.py`.
+
+| ID | Requirement | Status |
+| --- | --- | --- |
+| BJ-R01 | Existing camera architecture audited before adding to it | `[x]` — presets, OrbitControls, damping, cutaway, manifest, floor and ceiling heights, equipment positions |
+| BJ-R02 | Three separate modes: exterior, cutaway, first person | `[x]` — `view` presets, `view === 'inside' && !walk`, `walk` |
+| BJ-R03 | Existing cutaway preserved | `[x]` — `cutaway()` and its tests untouched; cutaway frame identical after a round trip |
+| BJ-R04 | Camera position measured from the geometry, not chosen | `[x]` — plan occupancy map, 20 mm grid; one island, 0.07 m² at (0.458, 0.752) |
+| BJ-R05 | Eye height realistic and inside the clear height | `[x]` — 1.60 m under 2.03 m of headroom; follows the roof, never raises it |
+| BJ-R06 | Position relative to the floor, accounting for the lift | `[x]` — `lift + WALK.floor + WALK.eye`; published eye Y 2.020 on wheels |
+| BJ-R07 | Clear of walls, doors, nest, feeder, tank, perches | `[x]` — 0.35 m clearance at the viewpoint, body radius 0.25 m |
+| BJ-R08 | Exterior orbit controls disabled inside | `[x]` — `enabled={!walk}`; the two schemes can never both be live |
+| BJ-R09 | Dedicated look controls, drag on desktop and touch | `[x]` — pointer events; a full-width drag turns the view 97° |
+| BJ-R10 | No pointer lock required | `[x]` — not used at all |
+| BJ-R11 | Field of view 65–75°, no fisheye, sensible near plane | `[x]` — 70°, zoom 48–78°, near left at 0.1 m (nearest fitting 0.29 m) |
+| BJ-R12 | Camera cannot leave the interior | `[x]` — 32,000 px of drag in eight directions and a full zoom sweep: eye unchanged to the millimetre |
+| BJ-R13 | Camera cannot zoom through surfaces | `[x]` — zoom changes the field of view only |
+| BJ-R14 | Vertical look limited, no flip | `[x]` — ±72° measured at both stops |
+| BJ-R15 | Roof, ceiling and solid walls restored inside | `[x]` — cutaway stands down; 59 % of the frame differs from the cutaway at the same point |
+| BJ-R16 | No light leaking through solid walls | `[x]` — fill and rim hidden, hemisphere dropped, environment 1.0 → 0.20 |
+| BJ-R17 | Interior readable, not dark and not washed out | `[x]` — walls 0.72–0.77, floor 0.47, 1 % clipped |
+| BJ-R18 | The interior lamp behaves as configured equipment | `[x]` — light only when the `light` part is present; Starter ceiling 0.442 against Pro 0.733 |
+| BJ-R19 | No invented lighting equipment | `[x]` — the two presentation sources are ambient and a point at the eye, both documented |
+| BJ-R20 | Interior equipment reflects the configuration | `[x]` — no nest slider marker without the option; Starter names the missing lamp |
+| BJ-R21 | Interior-specific hotspots, no exterior clutter | `[x]` — seven exterior components asserted absent |
+| BJ-R22 | Markers hidden while looking, back when settled | `[x]` — 0 while dragging, back afterwards |
+| BJ-R23 | Selecting a fitting describes it and offers its mechanism | `[x]` — panel opens; nest lid opened and shut, interior restored to 0 % changed |
+| BJ-R24 | Camera never moved through walls to focus a component | `[x]` — `CameraRig` returns early while walking; the camera is fixed |
+| BJ-R25 | Verified viewpoints only | `[x]` — one position, four measured headings; the sweep in §1 of the report is the argument |
+| BJ-R26 | Persistent, clearly visible exit | `[x]` — panel button, view-bar toggle, any camera preset, and Escape |
+| BJ-R27 | Exit restores the previous camera state without a reload | `[x]` — 0 % of the frame changed across one round trip and across three |
+| BJ-R28 | Configuration changes while inside keep a valid camera | `[x]` — eye unchanged; the measurement includes every interior part of every option, and the mutually exclusive ones together |
+| BJ-R29 | German and English complete | `[x]` — asserted in a German context: *Schnitt*, *Innenrundgang verlassen* |
+| BJ-R30 | Desktop and mobile both work | `[x]` — 1440×900 and 390×844; touch drag turns the view and moves nothing |
+| BJ-R31 | No state leaks between modes | `[x]` — three round trips, 0 % changed; the test hook is removed on exit |
+| BJ-R32 | Existing tests and harnesses pass | `[x]` — 89 tests, 192 configurations, nine harnesses, 0 console errors |
+| BJ-R33 | Demonstration recording | `[x]` — `qa/walkthrough/tour.webm` |
+
+## BLOCK K — cinematic view transitions and viewer polish
+
+Branch `experience/hotspot-system`. Evidence: `qa/transitions/`, report
+`enhancement-notes/view-transitions.md`.
+
+| ID | Requirement | Status |
+| --- | --- | --- |
+| BK-R01 | One selector, three modes, named as the brief names them | `[x]` — Außenansicht / Schnittansicht / Innenrundgang, asserted in both languages |
+| BK-R02 | Simple recognisable icons, restrained | `[x]` — a closed coop, a coop with its roof lifted, a doorway with somebody in it |
+| BK-R03 | Reachable on desktop and mobile | `[x]` — 1440×900 and 390×844; each row scrolls rather than spilling |
+| BK-R04 | Entering hides hotspots and disables camera interaction | `[x]` — `anchorStore.frozen`; modes `disabled` while a move runs; 0 markers through every transition |
+| BK-R05 | The previous camera position, orientation and target are saved | `[x]` — in a layout effect, before the first frame can move the camera |
+| BK-R06 | A short cinematic transition | `[x]` — glide 828 ms measured; curtain 710 ms; both inside 600–1,000 |
+| BK-R07 | Move toward the entrance only if the path is physically valid | `[x]` — five rays per leg, through the opening's own centre line |
+| BK-R08 | Never animate the camera through solid geometry | `[x]` — the tested polyline, and the camera measured 0.001 m from it over 162 samples |
+| BK-R09 | A fade where a continuous move would not be valid | `[x]` — `fade-in:door_leaf_3` with the door shut, `fade-in:cutaway-shell` from the cutaway |
+| BK-R10 | Solid walls and roof restored on the way in | `[x]` — the cutaway stands down; lighting rigs cross-fade over the move |
+| BK-R11 | The configuration is never changed by a mode change | `[x]` — share link and the whole price rail character-identical after a full tour |
+| BK-R12 | Exiting restores the previous exterior or cutaway view | `[x]` — returns to the mode it was entered from; 0 % of the frame changed |
+| BK-R13 | Hotspots revealed only once the camera settles | `[x]` — frozen for the whole move, then the existing 180 ms settle |
+| BK-R14 | The discreet instruction, in both languages | `[x]` — "Drag to look around." / "Ziehen, um sich umzusehen." |
+| BK-R15 | A reset-view control inside | `[x]` — heading and field of view both restored |
+| BK-R16 | A viewpoint selector where there are several | `[x]` — there is one viewpoint (BJ-R25); the four measured headings stand in its place |
+| BK-R17 | No intrusive tutorial overlay | `[x]` — one line in the tour panel, no modal, nothing to dismiss |
+| BK-R18 | Hotspots hidden through transitions, animations, look, orbit, zoom, reset | `[x]` — the first five measured here, orbit and zoom in BI-R07/R10 |
+| BK-R19 | Reduced motion respected | `[x]` — `fade-in:reduced-motion`, no glide, 90 ms against 240 |
+| BK-R20 | Controls keyboard accessible with visible focus | `[x]` — focused, operated with Enter, brand-coloured focus ring on every control in the bar |
+| BK-R21 | No camera control conflicts | `[x]` — OrbitControls `enabled={!walk}`; the look handlers refuse input while a glide runs |
+| BK-R22 | No visual state leakage between modes | `[x]` — three round trips, 0 % changed; test hooks removed on exit |
+| BK-R23 | Existing tests and harnesses pass | `[x]` — 89 tests, 192 configurations, eleven harnesses, 0 console errors |
+
+## BLOCK L — independent interaction QA and deployment
+
+Run against the **production build** (`vite preview`), not the dev server.
+Evidence: `qa/stress/`, report `qa/stress/FINAL_QA.md`.
+
+| ID | Requirement | Status |
+| --- | --- | --- |
+| BL-R01 | Rapid, repeated, abruptly reversed rotation | `[x]` — 36 reversals; chase 0.0 px |
+| BL-R02 | No marker lag or chasing | `[x]` — 0.0 px, drawn against computed |
+| BL-R03 | No markers during rapid movement | `[x]` — clear in 63 ms, 0 thereafter; a mid-rotation screenshot has none |
+| BL-R04 | No markers while damping runs after the pointer lifts | `[x]` — 0 |
+| BL-R05 | Wheel zoom and touch pinch | `[x]` — cleared in 58 ms; a pinch leaves them settled, not stuck away |
+| BL-R06 | No overlapping markers | `[x]` — 54 px closest over 18 stops, markers 26 px; 18 of 18 stops had a pair to measure |
+| BL-R07 | No flicker | `[x]` — **defect found and fixed**: 6 changes in 495 settled frames, now 0 |
+| BL-R08 | No incorrect marker rotation | `[x]` — the position element's matrix is a pure translation |
+| BL-R09 | No markers behind opaque surfaces | `[x]` — no interior fitting reachable from outside |
+| BL-R10 | No invisible click targets | `[x]` — 0 hidden-but-clickable |
+| BL-R11 | Correct restoration after settling | `[x]` — identical set through reset view; 1,055–1,072 ms after a brisk drag |
+| BL-R12 | Look in every direction | `[x]` — six extreme sweeps; pitch held at ±72°, no roll |
+| BL-R13 | Zoom toward walls | `[x]` — eight sweeps; field of view inside 48–78, eye unmoved |
+| BL-R14 | Look at floor and ceiling | `[x]` — both solid; 0.4 % and 7.7 % against 31.7 % through the open door |
+| BL-R15 | Exit through an open door | `[x]` — `glide-out` |
+| BL-R16 | Change equipment while inside | `[x]` — camera unmoved, tour running, markers updated |
+| BL-R17 | Switch running gear while inside | `[x]` — the eye follows the floor by exactly 0.170 m |
+| BL-R18 | Switch modes repeatedly | `[x]` — twenty changes; still inside, still in the measured place |
+| BL-R19 | Camera remains inside valid interior space | `[x]` — every probe returns `0.458, 2.020, 0.752` |
+| BL-R20 | Roof and walls remain solid | `[x]` — BL-R14, and the cutaway stands down |
+| BL-R21 | Windows and doors behave naturally | `[x]` — the open door reads 31.7 % outdoor; the glide only goes through one |
+| BL-R22 | The nine named screenshots | `[x]` — `qa/stress/01`–`12` |
+| BL-R23 | Existing test suite passes, unweakened | `[x]` — 89; no test deleted or relaxed |
+| BL-R24 | Packs, running gear, options, animations, manifest, pricing, DE/EN, share links | `[x]` — 11 harnesses, all clean |
+| BL-R25 | Configuration coverage preserved | `[x]` — 192 / 128, unchanged since Phase 00 |
+| BL-R26 | Geometry audit where geometry changed | `[x]` — geometry byte-identical since `b32782b`; run anyway: 456 pairs, 0 unexpected |
+| BL-R27 | Production build | `[x]` — clean; and the QA itself ran against it |
+| BL-R28 | Deploy to a Vercel preview | `[ ]` — **blocked**: `vercel whoami` reports *Logged out*, `vercel login` is interactive, and no deployment has been approved |
+| BL-R29 | Verify the deployed URL in a browser | `[ ]` — blocked by BL-R28 |
+| BL-R30 | Mark the enhancement complete | `[ ]` — **not marked**: BL-R28 and BL-R29 are unmet |

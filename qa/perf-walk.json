@@ -1,0 +1,14 @@
+[
+  {
+    "label": "desktop 1440x900",
+    "draws": 277,
+    "still": 154.7,
+    "turning": 112.9
+  },
+  {
+    "label": "phone 390x844",
+    "draws": 267,
+    "still": 159.6,
+    "turning": 111.2
+  }
+]

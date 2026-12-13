@@ -1,15 +1,16 @@
 # CURRENT STATE
 
-**Updated:** 2026-12-13 (end of Phase 10)
+**Updated:** 2026-12-13 (end of the independent interaction QA)
 
 | | |
 | --- | --- |
 | Baseline commit | `47c374b40ab35d89c39f53452febaceed8839f86` (on `main`) |
-| Working branch | `enhancement/premium-3d-experience` |
-| `main` | untouched, not pushed to |
-| Current phase | **Phase 10 — independent quality and regression audit** |
-| Phase status | Work complete; **awaiting deployment approval** |
-| Approval status | Phases 00–10, Blocks B and C, and the bevels: approved and delivered. **No deployment approved.** |
+| Working branch | `experience/hotspot-system`, from `b32782b` |
+| `main` | **`d3df7d1`** — the user merged PR #1 (`enhancement/premium-3d-experience`) themselves. Never pushed to or merged by this work. |
+| Pushed | `enhancement/premium-3d-experience` → `097c8f6`; `photorealism/product-accuracy` → `b32782b`. The hotspot branch is local. |
+| Current phase | **Independent interaction QA** — deployment blocked |
+| Phase status | Work complete; **awaiting approval** |
+| Approval status | Enhancement Phases 00–10, Blocks B and C, the bevels, and photorealism Phases 00–06: approved and delivered. **No deployment approved.** |
 | First change to the geometry pipeline | Phase 03, materials only |
 | First change to the application | Block B, renderer only: `scene/` |
 
@@ -301,3 +302,99 @@ state), **D** (the commercial surface and the enquiry route), **E** (the skirt
 geometry fix, then the ground), **F** (payload and accessibility) and **G**
 (regression and the Vercel preview, which needs its own approval because the
 URL is public). **Nothing proceeds until approved.**
+
+## Completed in the hotspot phase
+
+- Root cause established from the shipped build: Tailwind's `transition`
+  animates `transform` at 150 ms; the overlay ran its own rAF; drei's
+  `OrbitControls` damps by default, so its `end` event fires early.
+- Projection moved into the render loop (`Projector`, priority-0 `useFrame`).
+  Chase measured at **0.0 px**, against up to **264.5 px** before.
+- Motion-aware visibility from a pixel threshold on the camera, covering the
+  wheel and touch — neither of which cleared the markers at all before.
+- Occlusion and overlap resolved on settle only, re-resolved through the
+  damping tail; closest pair over a full turn 19 px before, 102 px after.
+- Mode rules both ways; a selection the view drops closes its panel.
+- `Bauteile anzeigen` / `Show components` in the view bar, both languages.
+- Markers redesigned: 26 px disc, thin border, plus; 44 px touch target.
+- 35 browser checks, 0 failures. 89 tests (up from 76). 192 configurations.
+  All eight existing harnesses clean. Draw calls unchanged at 287/304.
+
+## Completed in the interior-tour phase
+
+- Where a customer can stand is **measured**: a 20 mm plan occupancy map over
+  the column a standing body sweeps. One island, 0.07 m², at kit
+  (0.458, 0.752), the same at every body radius from 0.18 to 0.30 m.
+- Three modes, separate: exterior presets, cutaway (*Schnitt*), and the
+  first-person tour (*Innenrundgang*). The cutaway's own logic is untouched.
+- The camera stands and turns; it does not travel. 32,000 px of drag in eight
+  directions and a full zoom sweep leave the eye unchanged to the millimetre.
+- Interior lighting: the two leaking lights hidden, the environment down from
+  1.0 to 0.20, and the modelled batten lit only when the configuration carries
+  it — Starter ceiling 0.442 against Pro 0.733.
+- 48 browser checks, 0 failures. 89 tests, 192 configurations, nine harnesses,
+  0 console errors. Draw calls inside 277, against 287 outside and 304 in the
+  cutaway.
+- `qa/walkthrough/tour.webm` records the tour end to end.
+
+## Completed in the view-transitions phase
+
+- One selector, three modes: *Außenansicht* / *Schnittansicht* /
+  *Innenrundgang*, with icons, keyboard operation and visible focus.
+- The way in is tested against the geometry rather than assumed. Five rays
+  per leg along a route through the door's own centre line; a glide when
+  every leg is clear, a cross-fade when it is not. **You can only walk in
+  through a door somebody has opened.**
+- Measured: the glide runs 828 ms and the camera stays **0.001 m** from the
+  polyline that was tested, over 162 sampled positions.
+- The curtain covers the 3D view only, 710 ms, shortened to 180 under
+  reduced motion — which also gets no glide at all.
+- Markers frozen for the whole of every move, and cut rather than faded.
+- "Drag to look around." and a reset-view control inside.
+- A full tour of the three modes leaves the share link byte-identical and
+  the price rail character-identical.
+- 37 new browser checks, 0 failures; 89 tests, 192 configurations, eleven
+  harnesses, 0 console errors.
+
+## Completed in the independent QA
+
+- Ran against the **production build** served by `vite preview`, not the dev
+  server. **41 checks, 0 failures.**
+- Hotspots: 36 abrupt reversals at 0.0 px of chase; cleared in 63 ms and
+  staying clear; 54 px closest pair over 18 stops that all had a pair to
+  measure; 0 hidden-but-clickable; pure-translation transforms.
+- **One defect found and fixed:** markers flickered — six visibility changes
+  over 495 frames of a still scene — because the per-frame edge test had no
+  hysteresis against the damping tail. 0 afterwards.
+- First person: the eye never moved through six extreme sweeps, eight zoom
+  sweeps, a pack change and twenty mode changes; and it moved by exactly
+  0.170 m when the running gear changed, which is the floor moving under it.
+- Solidity measured against a control: ceiling 0.4 %, wall 1.7 %, floor
+  7.7 %, open door 31.7 %.
+- Regression: 89 tests, 192 configurations / 128 part sets, 456 co-visible
+  pairs with 0 unexpected intersections, 11 harnesses clean, clean build,
+  geometry byte-identical since `b32782b`.
+- Five faults in the QA's own instruments are written up in §5 of
+  `qa/stress/FINAL_QA.md`; four would have been filed against the
+  application.
+
+## Blockers and open decisions
+
+- **Deployment is blocked.** `vercel whoami` reports *Logged out* and
+  `vercel login` is an interactive browser flow. No deployment has been
+  approved either. BL-R28, BL-R29 and BL-R30 are open and the enhancement is
+  **not** marked complete.
+
+- **PR-024 — the water tank.** Four photographs (one of them `21-q40--wasser`,
+  three of them official spec cards) against one untitled CAD illustration.
+  The model still follows the drawing. BioGreen's call.
+- **BE-R01 — the predator skirt** sits 60 mm below ground on skids in 48
+  configurations. Pre-existing. Gates the outdoor showroom (BH-R02).
+- **PR-048 — the roof** reads at 1.58 of the lit wall in the browser where
+  Blender has 0.50. Cause not isolated; three ruled out.
+- **Deployment.** Nothing is deployed. A Vercel preview is public to anyone
+  holding the link and stays blocked pending an explicit instruction.
+
+## Next action
+
+Present the hotspot before/after and wait for approval.
