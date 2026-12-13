@@ -115,6 +115,8 @@ export function SceneOverlay({ show, selected, interior, changed, onSelect }: Pr
     const ray = new Raycaster()
     /** Markers the geometry hides, or the screen has no room for. */
     const hidden = new Set<string>()
+    /** Markers currently off the free area. Kept for the hysteresis below. */
+    const offNow = new Set<string>()
     /** Where each marker landed this frame, in CSS pixels. */
     const screen = new Map<string, { x: number; y: number; depth: number; off: boolean }>()
     /** Last value written per element, so an unchanged style is not rewritten. */
@@ -264,18 +266,25 @@ export function SceneOverlay({ show, selected, interior, changed, onSelect }: Pr
         // Half a marker of margin, so one is never sliced by the panel's
         // edge or by the side of the viewer: either it is wholly in the free
         // area or it is not offered at all.
+        //
+        // With HYSTERESIS, because this test runs every frame and the camera
+        // does not stop dead. Damping leaves it drifting by fractions of a
+        // pixel for seconds, and a marker sitting on the margin flipped in
+        // and out with it: six visibility changes in 489 frames of a scene
+        // nobody was touching. It has to come 8 px further in than it went
+        // out before it is offered again.
         const m = 16
-        screen.set(a.id, {
-          x,
-          y,
-          depth,
-          off:
-            v.z > 1 ||
-            x < m ||
-            y < insets.top + m ||
-            x > w - insets.right - m ||
-            y > h - insets.bottom - m,
-        })
+        const was = offNow.has(a.id)
+        const edge = was ? m + 8 : m
+        const gone =
+          v.z > 1 ||
+          x < edge ||
+          y < insets.top + edge ||
+          x > w - insets.right - edge ||
+          y > h - insets.bottom - edge
+        if (gone) offNow.add(a.id)
+        else offNow.delete(a.id)
+        screen.set(a.id, { x, y, depth, off: gone })
         const el = nodes.current.get(a.id)
         if (el) el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`
       }

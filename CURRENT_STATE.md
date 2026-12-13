@@ -1,6 +1,6 @@
 # CURRENT STATE
 
-**Updated:** 2026-12-13 (end of the view-transitions phase)
+**Updated:** 2026-12-13 (end of the independent interaction QA)
 
 | | |
 | --- | --- |
@@ -8,7 +8,7 @@
 | Working branch | `experience/hotspot-system`, from `b32782b` |
 | `main` | **`d3df7d1`** — the user merged PR #1 (`enhancement/premium-3d-experience`) themselves. Never pushed to or merged by this work. |
 | Pushed | `enhancement/premium-3d-experience` → `097c8f6`; `photorealism/product-accuracy` → `b32782b`. The hotspot branch is local. |
-| Current phase | **Cinematic view transitions and viewer polish** |
+| Current phase | **Independent interaction QA** — deployment blocked |
 | Phase status | Work complete; **awaiting approval** |
 | Approval status | Enhancement Phases 00–10, Blocks B and C, the bevels, and photorealism Phases 00–06: approved and delivered. **No deployment approved.** |
 | First change to the geometry pipeline | Phase 03, materials only |
@@ -356,7 +356,34 @@ URL is public). **Nothing proceeds until approved.**
 - 37 new browser checks, 0 failures; 89 tests, 192 configurations, eleven
   harnesses, 0 console errors.
 
+## Completed in the independent QA
+
+- Ran against the **production build** served by `vite preview`, not the dev
+  server. **41 checks, 0 failures.**
+- Hotspots: 36 abrupt reversals at 0.0 px of chase; cleared in 63 ms and
+  staying clear; 54 px closest pair over 18 stops that all had a pair to
+  measure; 0 hidden-but-clickable; pure-translation transforms.
+- **One defect found and fixed:** markers flickered — six visibility changes
+  over 495 frames of a still scene — because the per-frame edge test had no
+  hysteresis against the damping tail. 0 afterwards.
+- First person: the eye never moved through six extreme sweeps, eight zoom
+  sweeps, a pack change and twenty mode changes; and it moved by exactly
+  0.170 m when the running gear changed, which is the floor moving under it.
+- Solidity measured against a control: ceiling 0.4 %, wall 1.7 %, floor
+  7.7 %, open door 31.7 %.
+- Regression: 89 tests, 192 configurations / 128 part sets, 456 co-visible
+  pairs with 0 unexpected intersections, 11 harnesses clean, clean build,
+  geometry byte-identical since `b32782b`.
+- Five faults in the QA's own instruments are written up in §5 of
+  `qa/stress/FINAL_QA.md`; four would have been filed against the
+  application.
+
 ## Blockers and open decisions
+
+- **Deployment is blocked.** `vercel whoami` reports *Logged out* and
+  `vercel login` is an interactive browser flow. No deployment has been
+  approved either. BL-R28, BL-R29 and BL-R30 are open and the enhancement is
+  **not** marked complete.
 
 - **PR-024 — the water tank.** Four photographs (one of them `21-q40--wasser`,
   three of them official spec cards) against one untitled CAD illustration.

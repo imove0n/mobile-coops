@@ -473,3 +473,41 @@ Branch `experience/hotspot-system`. Evidence: `qa/transitions/`, report
 | BK-R21 | No camera control conflicts | `[x]` — OrbitControls `enabled={!walk}`; the look handlers refuse input while a glide runs |
 | BK-R22 | No visual state leakage between modes | `[x]` — three round trips, 0 % changed; test hooks removed on exit |
 | BK-R23 | Existing tests and harnesses pass | `[x]` — 89 tests, 192 configurations, eleven harnesses, 0 console errors |
+
+## BLOCK L — independent interaction QA and deployment
+
+Run against the **production build** (`vite preview`), not the dev server.
+Evidence: `qa/stress/`, report `qa/stress/FINAL_QA.md`.
+
+| ID | Requirement | Status |
+| --- | --- | --- |
+| BL-R01 | Rapid, repeated, abruptly reversed rotation | `[x]` — 36 reversals; chase 0.0 px |
+| BL-R02 | No marker lag or chasing | `[x]` — 0.0 px, drawn against computed |
+| BL-R03 | No markers during rapid movement | `[x]` — clear in 63 ms, 0 thereafter; a mid-rotation screenshot has none |
+| BL-R04 | No markers while damping runs after the pointer lifts | `[x]` — 0 |
+| BL-R05 | Wheel zoom and touch pinch | `[x]` — cleared in 58 ms; a pinch leaves them settled, not stuck away |
+| BL-R06 | No overlapping markers | `[x]` — 54 px closest over 18 stops, markers 26 px; 18 of 18 stops had a pair to measure |
+| BL-R07 | No flicker | `[x]` — **defect found and fixed**: 6 changes in 495 settled frames, now 0 |
+| BL-R08 | No incorrect marker rotation | `[x]` — the position element's matrix is a pure translation |
+| BL-R09 | No markers behind opaque surfaces | `[x]` — no interior fitting reachable from outside |
+| BL-R10 | No invisible click targets | `[x]` — 0 hidden-but-clickable |
+| BL-R11 | Correct restoration after settling | `[x]` — identical set through reset view; 1,055–1,072 ms after a brisk drag |
+| BL-R12 | Look in every direction | `[x]` — six extreme sweeps; pitch held at ±72°, no roll |
+| BL-R13 | Zoom toward walls | `[x]` — eight sweeps; field of view inside 48–78, eye unmoved |
+| BL-R14 | Look at floor and ceiling | `[x]` — both solid; 0.4 % and 7.7 % against 31.7 % through the open door |
+| BL-R15 | Exit through an open door | `[x]` — `glide-out` |
+| BL-R16 | Change equipment while inside | `[x]` — camera unmoved, tour running, markers updated |
+| BL-R17 | Switch running gear while inside | `[x]` — the eye follows the floor by exactly 0.170 m |
+| BL-R18 | Switch modes repeatedly | `[x]` — twenty changes; still inside, still in the measured place |
+| BL-R19 | Camera remains inside valid interior space | `[x]` — every probe returns `0.458, 2.020, 0.752` |
+| BL-R20 | Roof and walls remain solid | `[x]` — BL-R14, and the cutaway stands down |
+| BL-R21 | Windows and doors behave naturally | `[x]` — the open door reads 31.7 % outdoor; the glide only goes through one |
+| BL-R22 | The nine named screenshots | `[x]` — `qa/stress/01`–`12` |
+| BL-R23 | Existing test suite passes, unweakened | `[x]` — 89; no test deleted or relaxed |
+| BL-R24 | Packs, running gear, options, animations, manifest, pricing, DE/EN, share links | `[x]` — 11 harnesses, all clean |
+| BL-R25 | Configuration coverage preserved | `[x]` — 192 / 128, unchanged since Phase 00 |
+| BL-R26 | Geometry audit where geometry changed | `[x]` — geometry byte-identical since `b32782b`; run anyway: 456 pairs, 0 unexpected |
+| BL-R27 | Production build | `[x]` — clean; and the QA itself ran against it |
+| BL-R28 | Deploy to a Vercel preview | `[ ]` — **blocked**: `vercel whoami` reports *Logged out*, `vercel login` is interactive, and no deployment has been approved |
+| BL-R29 | Verify the deployed URL in a browser | `[ ]` — blocked by BL-R28 |
+| BL-R30 | Mark the enhancement complete | `[ ]` — **not marked**: BL-R28 and BL-R29 are unmet |

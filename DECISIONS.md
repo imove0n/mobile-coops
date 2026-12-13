@@ -1152,3 +1152,51 @@ the camera still ended up somewhere inside the coop.
 **The rule:** the generator names its locals for what they are, and the
 browser harness asserts the published eye against the generated constants
 rather than against a remembered number.
+
+---
+
+## D-102 · The per-frame edge test needs hysteresis
+
+**2026-12-13 · Independent QA**
+Whether a marker is inside the area the interface leaves free is tested every
+frame, because a marker must disappear the moment it leaves the screen. But
+OrbitControls' damping keeps the camera drifting by fractions of a pixel for
+seconds after a drag, and a marker on the margin flipped in and out with it:
+**six visibility changes over 495 frames of a scene nobody was touching**.
+**The rule:** a marker has to come 8 px further inside than it went out
+before it is offered again.
+**Why it needed an audit to find:** every earlier harness sampled the markers
+once per settle and asked what was visible. None of them watched a still
+scene for two and a half seconds and asked whether the answer kept changing.
+
+## D-103 · QA runs against the production build
+
+**2026-12-13 · Independent QA**
+This project has already shipped one defect that existed only there: drei's
+`<Html>` threw a `removeChild` NotFoundError under React 19 in the production
+build and only warned in development.
+**The rule:** the interaction QA targets `vite preview` over `dist/`, and the
+target is named at the top of its report.
+
+## D-104 · A check that cannot fail is not a check
+
+**2026-12-13 · Independent QA**
+The overlap test reported *"no two markers ever overlap: Infinity px apart,
+markers 0 px wide"* and scored it a pass. There had never been two markers on
+screen at once in any of its fourteen stops.
+**The rule:** a comparative check asserts first that it had something to
+compare — here, that at least eight of eighteen stops showed a pair — and the
+count goes in the report beside the result.
+**Four of this audit's five instrument faults** would have been filed as
+defects against the application. They are written up in §5 of the report for
+that reason.
+
+## D-105 · Deployment is not something this session can do
+
+**2026-12-13 · Independent QA**
+`vercel whoami` exits 1 with *Logged out*; `vercel login` is an interactive
+browser flow. `vercel deploy --temporary` would work without a login, and
+would publish BioGreen's work in progress to a URL public to anyone holding
+it.
+**The rule:** no deployment without the user saying so in as many words, and
+the enhancement is not marked complete while BL-R28 and BL-R29 are unmet.
