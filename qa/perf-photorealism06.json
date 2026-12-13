@@ -1,0 +1,38 @@
+{
+  "tag": "photorealism06",
+  "at": "2026-12-13T08:16:44.500Z",
+  "results": [
+    {
+      "label": "desktop 1440x900",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "msToPanel": 292,
+      "msToKit": 206,
+      "iso": 200,
+      "drawCallsPerFrame": 287,
+      "isoThrottled6x": 126.4,
+      "inside": 198.5,
+      "insideDrawCalls": 304,
+      "insideThrottled6x": 59.8,
+      "everythingOpen": 200.2
+    },
+    {
+      "label": "phone 390x844",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "msToPanel": 271,
+      "msToKit": 196,
+      "iso": 200.3,
+      "drawCallsPerFrame": 287,
+      "isoThrottled6x": 137.7,
+      "inside": 197.2,
+      "insideDrawCalls": 304,
+      "insideThrottled6x": 67.7,
+      "everythingOpen": 200.2
+    }
+  ]
+}

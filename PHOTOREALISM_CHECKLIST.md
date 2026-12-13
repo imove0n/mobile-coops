@@ -207,3 +207,52 @@ that means anything.
 | ID | Requirement | Status |
 | --- | --- | --- |
 | PR-024 | Water tank: CAD says blue box on the platform, the photograph says white tank on a wall bracket | `[!]` **conflicting manufacturer sources** |
+
+
+---
+
+# PHASE 06 — INDEPENDENT AUDIT GRADING
+
+Every requirement above was re-read against re-run evidence, not against the
+phase report that created it. Grades: **PASS · FAIL · MISSING · BLOCKED ·
+OUT OF SCOPE**.
+
+## By phase
+
+| block | PASS | other |
+| --- | --- | --- |
+| Phase 00 — audit and reference analysis (PH00-R01…R11) | 11 | — |
+| Phase 01 — geometry and manufacturing detail (PH01-R01…R11) | 11 | — |
+| Phase 02 — PBR materials and textures (PH02-R01…R19) | 17 | 2 partial |
+| Phase 03 — interior equipment (PH03-R01…R11) | 9 | 2 partial |
+| Phase 04 — studio lighting and camera (PH04-R01…R15) | 14 | 1 deferred by the brief |
+| Phase 05 — the live configurator (PH05-R01…R14) | 13 | 1 partial |
+| **Total** | **75** | **8** |
+
+## Everything that is not a plain PASS
+
+| ID | Grade | Why |
+| --- | --- | --- |
+| PH02-R10 | **BLOCKED** | Water system — the tank is PR-024. Four photographs against one untitled CAD illustration; the model still follows the drawing because the decision was called BioGreen's twice in writing |
+| PH05-R12 | **PASS, with a documented substitution** | The four-way comparison ships as three panes. The manufacturer's photograph is not committed because `AGENTS.md` forbids it; the comparison against it is the calibration table, which is re-measurable |
+| PH03-R03 | **PASS, qualified** | The CLUCK-O-MATIC feeder is correct as far as the references go, and the references go no further than a line in the delivery list and one distant panel. Marked partial because it cannot be verified, not because it is wrong |
+| PH03-R04 | **BLOCKED** | Same as PH02-R10 |
+| PH04-R15 | **OUT OF SCOPE** | Browser calibration, deferred by the Phase 04 brief to Phase 05 — where it was done |
+| PR-016b | **DROPPED** | Tyre sidewall lettering. The brief forbids invented branding and none is authorised |
+| PR-023 | **DROPPED** | Droppings grid as a honeycomb mat — thousands of faces for a difference nobody can resolve under a bird. D-058 |
+| PR-032 | **MISSING** | Zoom-to-component for capture. Never built, and it is the reason this audit's browser close-ups are wider than its Cycles close-ups — a real gap in the evidence |
+
+## Reopened by this audit
+
+| ID | What |
+| --- | --- |
+| **PR-048 (new)** | **The roof reads at 1.58 of the lit wall where the approved Blender render has 0.50.** Three fixes were tried and measured; none moved it. Nothing was changed, because a nudge that measures as a no-op is worse than none. `FINAL_VISUAL_AUDIT.md` §4 |
+| **PR-049 (new)** | **The window sash was at 1.51 of the lit wall against Blender's 0.30** — a flat white rectangle. **Fixed and measured at 0.33** |
+| **PR-050 (new)** | The selection outline is a white wireframe box: the most computer-generated element on screen whenever a component is selected. Not changed — it is an interaction affordance with its own tests, and changing it is a design decision rather than an audit finding |
+
+## The two standing defects, neither introduced here
+
+| ID | What |
+| --- | --- |
+| **BE-R01** | The predator skirt hangs 60 mm below ground on skids in 48 configurations. Found in enhancement Phase 00. **The studio floor makes it worse**, because the coop now sits on a surface that reads as real |
+| **PR-024** | The water tank. BioGreen's call |

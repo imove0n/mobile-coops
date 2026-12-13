@@ -904,3 +904,55 @@ and a composite is a copy. The comparison against the photograph is still
 made — it is the calibration table above, which is a stronger claim than a
 visual pairing because it is a number anyone can re-measure with
 `qa/photorealism/calibrate_browser.mjs`.
+
+### D-083 — A `tint` nudge on the browser material profiles
+**2026-12-13 · Photorealism Phase 06**
+`Profile` gains an optional `tint`, a multiplier on the base colour, applied
+in `dressPart`.
+**Why:** the window sash measured at **1.51 of the lit wall where the
+approved Blender render has 0.30** — five times too bright, a flat white
+rectangle where Blender shows corrugation. `env` and `roughness` alone could
+not close it.
+**What it is and is not:** it compensates the RENDERER, not the product. The
+kit's albedo is untouched, so the Blender renders, the exported GLB and the
+sampled values all stay true; only what three draws is nudged. That is
+exactly what this table was built for — the type's own comment has said
+"nudges, in the rare case the browser needs a different answer to Cycles"
+since Block B.
+**Measured after:** sash at **0.33** against Blender's 0.30.
+
+### D-084 — The roof is left alone, and the finding is shipped instead
+**2026-12-13 · Photorealism Phase 06 · OPEN**
+The roof measures **1.58 of the lit wall where the approved Blender render
+has 0.50** — three times too bright, on the largest surface in a
+three-quarter view.
+
+| tried | effect |
+| --- | --- |
+| `envMapIntensity` 0.5 → 0.22 | none |
+| `envMapIntensity` → 0.0 | −13% |
+| hemisphere 0.26 → 0.0 | none |
+| key height 6.6 → 3.0 | −7%, and it broke the wall calibration |
+| tint scaling the albedo 5× | −11% |
+
+**Whatever lights that surface is not its reflection, its ambient or its base
+colour.** No change was made: a nudge that measures as a no-op is worse than
+no nudge, because it leaves a confident comment where there is no
+understanding. `scene/materials.ts` carries the finding where the next person
+will meet it, and `FINAL_VISUAL_AUDIT.md` §4 proposes the experiment that
+would isolate it — one flat upward-facing quad in both renderers, one light,
+no environment, no texture.
+
+### D-085 — This audit records its own failed measurement
+**2026-12-13 · Photorealism Phase 06**
+The first roof patch straddled the slab's lower edge, so two thirds of it
+was wall and trim. It took blacking the roof out entirely — and still
+reading 0.23 — to expose it. Three rounds of material sweeps before that
+produced identical numbers to four decimal places, which should have been
+the tell and was not read as one.
+**Why it is written down:** the Phase 10 audit of the enhancement programme
+recorded its own false alarm on the same grounds, and the reason holds. An
+audit that quietly deletes its own mistakes is worth no more than the claims
+it was brought in to check — and in this case the mistake is load-bearing,
+because it is why §4's conclusion is "three causes ruled out" rather than
+"cause found".

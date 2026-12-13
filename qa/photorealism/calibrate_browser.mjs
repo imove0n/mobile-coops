@@ -38,6 +38,14 @@ const PATCHES = {
   // which is how the confusion surfaced.
   horizon: [0.030, 0.120, 0.090, 0.200],
   sweep: [0.030, 0.082, 0.090, 0.094],
+  // Two surfaces that the Blender renders say should be well below the lit
+  // wall, and that a prefiltered environment map can easily push above it:
+  // a satin roof seen near grazing, and a glossy polycarbonate sash.
+  // INSIDE the slab, not across its lower edge. The first placement
+  // straddled the edge and two thirds of it was wall and trim, which is why
+  // blacking the roof out entirely still left the patch reading 0.23.
+  roof: [0.230, 0.333, 0.330, 0.343],
+  sash: [0.395, 0.455, 0.435, 0.525],
 }
 
 const b = await chromium.launch({ executablePath: CHROME })
@@ -92,6 +100,12 @@ show('lit', out.lit, TARGET_LIT)
 show('shade', out.shade, TARGET_SHADE)
 show('horizon', out.horizon)
 show('sweep', out.sweep)
+show('roof', out.roof)
+show('sash', out.sash)
+console.log(
+  `ratios    roof/lit ${(out.roof[1] / out.lit[1]).toFixed(2)} (blender 0.50)` +
+    `   sash/lit ${(out.sash[1] / out.lit[1]).toFixed(2)} (blender 0.30)`,
+)
 console.log(
   `contrast  got ${(out.lit[1] / out.shade[1]).toFixed(2)}   want ${(TARGET_LIT[1] / TARGET_SHADE[1]).toFixed(2)}`,
 )
