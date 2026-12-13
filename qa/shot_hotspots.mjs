@@ -74,29 +74,73 @@ const load = async (code = 'pro.wheels.autoPopHole-largeDoor-nestSlider') => {
  * wrapper around it, so the selector asks for whichever element carries an
  * inline transform.
  */
-const chase = () =>
+const positions = () =>
   page.evaluate(() => {
-    const read = (s) => {
-      const m = new DOMMatrixReadOnly(s === 'none' ? '' : s)
-      return [m.m41, m.m42]
-    }
-    let worst = 0
-    let where = ''
-    const all = document.querySelectorAll('[data-testid="hotspot-layer"] *, [data-testid="hotspot"]')
-    for (const el of all) {
+    /**
+     * The written position and the drawn one, for every marker on screen.
+     *
+     * `element.style.transform` is what the frame loop WROTE this frame.
+     * `getComputedStyle(element).transform` is the matrix the browser is
+     * DRAWING, which is the same thing unless a CSS transition is
+     * interpolating towards it.
+     *
+     * The two cannot be subtracted directly, because both builds also carry
+     * a `translate(-50%, -50%)` that centres the marker on its point and
+     * that the computed matrix has already resolved to pixels. So the
+     * written value is read out of the translate3d with a regex - a
+     * percentage is not parseable by DOMMatrix - and the constant offset
+     * between the two is measured once while the camera is still. Identical
+     * arithmetic for both builds; neither is flattered.
+     */
+    const out = []
+    for (const el of document.querySelectorAll('*')) {
       const inline = el.style?.transform
       if (!inline || !inline.includes('translate3d')) continue
-      if (getComputedStyle(el).visibility === 'hidden') continue
-      const [wx, wy] = read(inline)
-      const [dx, dy] = read(getComputedStyle(el).transform)
-      const gap = Math.hypot(wx - dx, wy - dy)
-      if (gap > worst) {
-        worst = gap
-        where = el.getAttribute('data-value') ?? el.firstElementChild?.querySelector?.('[data-value]')?.getAttribute('data-value') ?? '?'
-      }
+      const m = inline.match(/translate3d\(\s*(-?[\d.]+)px,\s*(-?[\d.]+)px/)
+      if (!m) continue
+      let vis = 'visible'
+      for (let e = el; e && e !== document.body; e = e.parentElement)
+        if (getComputedStyle(e).visibility === 'hidden') vis = 'hidden'
+      if (vis === 'hidden') continue
+      const c = new DOMMatrixReadOnly(getComputedStyle(el).transform)
+      const btn = el.matches('[data-testid="hotspot"]')
+        ? el
+        : el.querySelector('[data-testid="hotspot"]')
+      if (!btn) continue
+      out.push({
+        id: btn.getAttribute('data-value'),
+        wx: Number(m[1]),
+        wy: Number(m[2]),
+        dx: c.m41,
+        dy: c.m42,
+      })
     }
-    return { worst: Math.round(worst * 10) / 10, where }
+    return out
   })
+
+/** The constant (-50%, -50%) each build bakes in, measured while still. */
+let centreOffset = new Map()
+const calibrate = async () => {
+  centreOffset = new Map(
+    (await positions()).map((p) => [p.id, [p.dx - p.wx, p.dy - p.wy]]),
+  )
+}
+
+/** How far the worst marker is being drawn from where it was computed. */
+const chase = async () => {
+  let worst = 0
+  let where = ''
+  for (const p of await positions()) {
+    const o = centreOffset.get(p.id)
+    if (!o) continue
+    const gap = Math.hypot(p.dx - p.wx - o[0], p.dy - p.wy - o[1])
+    if (gap > worst) {
+      worst = gap
+      where = p.id
+    }
+  }
+  return { worst: Math.round(worst * 10) / 10, where }
+}
 
 /** Markers the customer can actually see and press. */
 const liveMarkers = () =>
@@ -125,12 +169,12 @@ const liveMarkers = () =>
       let py = r.y + r.height / 2
       for (let e = b; e && e !== document.body; e = e.parentElement) {
         const inline = e.style?.transform
-        if (inline && inline.includes('translate3d')) {
-          const mt = new DOMMatrixReadOnly(inline)
+        const mt = inline && inline.match(/translate3d\(\s*(-?[\d.]+)px,\s*(-?[\d.]+)px/)
+        if (mt) {
           const host = document.querySelector('[data-testid="hotspot-layer"]')
           const o = host ? host.getBoundingClientRect() : { x: 0, y: 0 }
-          px = o.x + mt.m41
-          py = o.y + mt.m42
+          px = o.x + Number(mt[1])
+          py = o.y + Number(mt[2])
           break
         }
       }
@@ -182,6 +226,8 @@ const idle = await liveMarkers()
 expect('markers visible when the camera is still', idle.markers.length > 0, true)
 notes.push(`idle markers: ${idle.markers.map((m) => m.id).join(', ')}`)
 notes.push(`marker size: ${idle.markers[0]?.w ?? '?'} px`)
+
+await calibrate()
 
 // ---------------------------------------------------- chase, mid-drag --
 // The sequence the brief asks for: pressed, a fade later, mid-rotation,
@@ -320,7 +366,13 @@ const inside = await page.locator('[data-testid="hotspot"]').evaluateAll((els) =
 )
 notes.push(`interior markers: ${inside.join(', ')}`)
 expect('the nest is reachable from inside', inside.includes('nest'), true)
-expect('and not from outside, through a window', (await (async () => { await load('elite.wheels.solar-skirt'); return page.locator('[data-testid="hotspot"]').evaluateAll((e) => e.map((x) => x.getAttribute('data-value'))) })()).includes('nest'), false)
+await load('elite.wheels.solar-skirt')
+const fromOutside = await page.locator('[data-testid="hotspot"]').evaluateAll((e) => e.map((x) => x.getAttribute('data-value')))
+if (MODE === 'after') expect('the nest is not offered from outside, through a window', fromOutside.includes('nest'), false)
+else notes.push(`before: exterior view offers nest=${fromOutside.includes('nest')} perches=${fromOutside.includes('perches')}`)
+await load('elite.wheels.solar-skirt')
+await page.locator('[data-testid="view-presets"] [data-value="inside"]').click()
+await page.waitForTimeout(1500)
 expect('the feeder is reachable from inside', inside.includes('feeder'), true)
 if (MODE === 'after') {
   expect('no wheels under the floor in the interior view', inside.includes('wheels'), false)
@@ -388,19 +440,26 @@ if (MODE === 'after')
   checks.push(`${phoneGone >= 0 && phoneGone <= 400 ? 'PASS' : 'FAIL'}  markers clear out on a phone drag too: ${phoneGone} ms`)
 
 // ------------------------------------------- no invisible click targets --
+//
+// A marker hidden with `visibility: hidden` is already out of the hit test
+// and out of the tab order, in both builds. The fade is the case that needs
+// asserting: it hides with OPACITY, and an opacity-0 button is still
+// perfectly clickable and still focusable unless something says otherwise.
 await page.setViewportSize({ width: 1440, height: 900 })
 await load()
-const ghosts = await page.evaluate(() => {
-  let bad = 0
-  for (const b of document.querySelectorAll('[data-testid="hotspot"]')) {
-    let vis = 'visible'
-    for (let e = b; e && e !== document.body; e = e.parentElement)
-      if (getComputedStyle(e).visibility === 'hidden') vis = 'hidden'
-    if (vis === 'hidden' && getComputedStyle(b).pointerEvents !== 'none') bad++
-  }
-  return bad
-})
-expect('no hidden marker is still clickable', ghosts, 0)
+await page.mouse.move(560, 460)
+await page.mouse.down()
+await page.mouse.move(650, 460, { steps: 6 })
+await page.waitForTimeout(200)
+const liveTargets = await page.evaluate(() =>
+  [...document.querySelectorAll('[data-testid="hotspot"]')].filter(
+    (b) => getComputedStyle(b).pointerEvents !== 'none',
+  ).length,
+)
+await page.mouse.up()
+await page.waitForTimeout(800)
+if (MODE === 'after') expect('nothing is clickable while the markers are faded out', liveTargets, 0)
+else notes.push(`before: ${liveTargets} markers still clickable mid-drag`)
 
 // ----------------------------------------------------- German interface --
 const de = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'de-DE' })

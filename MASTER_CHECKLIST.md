@@ -363,3 +363,41 @@ Report: `enhancement-notes/block-c-explains-itself.md`.
 | BH-R01 | Exploded view, presentation-only | E-22 | `[x]` — delivered in Phase 07, labelled illustrative, restore proved byte-identical |
 | BH-R02 | Outdoor showroom environment — blocked until BE-R01 lands | E-23 | `[ ]` |
 | BH-R03 | Any further presentation effects, each separately approved | — | `[ ]` |
+
+## BLOCK I — premium hotspot system and camera synchronisation
+
+Added by the hotspot brief, after the photorealism programme. Branch
+`experience/hotspot-system`, from `b32782b`. Evidence: `qa/hotspots/`,
+report `enhancement-notes/hotspot-system.md`.
+
+| ID | Requirement | Status |
+| --- | --- | --- |
+| BI-R01 | Root cause of the lag documented from the shipped build, not guessed | `[x]` — CSS `transform` transition at 150 ms, read out of `dist/`; second rAF loop; damping on by default |
+| BI-R02 | World-space anchors separate from screen-space UI | `[x]` — anchors in kit space, buttons are DOM |
+| BI-R03 | Buttons face the camera, keep screen-space size, never stretch or go elliptical | `[x]` — DOM, so by construction; 26 px measured at every angle |
+| BI-R04 | Projection in the same render frame as the scene, matrices current | `[x]` — `Projector`, priority-0 `useFrame`; matrices refreshed before projecting |
+| BI-R05 | No CSS transition on the projected position | `[x]` — chase 0.0 px over every sample, against 264.5 px before |
+| BI-R06 | Pointer interactions disabled the instant a drag begins | `[x]` — 16 clickable markers mid-drag before, 0 after |
+| BI-R07 | Markers fade out on camera movement; labels go with them | `[x]` — 100 ms fade; cleared in 59–65 ms |
+| BI-R08 | Still hidden while damping runs on; not reliant on the `end` event | `[x]` — 7 markers up at 60 ms before, 0 after |
+| BI-R09 | Stillness from actual camera movement thresholds | `[x]` — 0.3 px/frame of apparent movement, held 180 ms |
+| BI-R10 | Covers drag, fast rotation, wheel, pinch, programmatic moves, reset, mode change | `[x]` — wheel and touch never cleared before; both now do |
+| BI-R11 | No flicker when the camera is almost stationary | `[x]` — single threshold with a settle delay; 8 orbits sampled at five times each |
+| BI-R12 | Occlusion: walls, roof, other solids, frustum, behind camera, absent equipment | `[x]` — unchanged rules, now run on settle only |
+| BI-R13 | A component's own mesh never occludes its marker | `[x]` — 0.03 m stand-off, own-descendant test, 0.25 m tolerance |
+| BI-R14 | Mode-specific rules: no exterior clutter inside, and none the other way | `[x]` — `outside` and `interior` flags, applied symmetrically |
+| BI-R15 | Screen-space overlap resolved by deterministic priority | `[x]` — `logic/markers.ts`, 13 tests; closest pair 19 px before, 102 px after |
+| BI-R16 | Stable IDs; no frame-to-frame priority switching | `[x]` — rank, then depth, then catalogue index; depth sampled on settle |
+| BI-R17 | Minimum separation tuned in the 32–48 px range, adjusted for mobile | `[x]` — 40 desktop, 48 phone; 78 px measured on a phone |
+| BI-R18 | Restrained marker design, 22–28 px, no pulsing, no large floating labels | `[x]` — 26 px disc, thin border, plus; 44 px touch target |
+| BI-R19 | Label only on hover, keyboard focus or selection | `[x]` — measured at 60+ px wide on hover, collapsed otherwise |
+| BI-R20 | `Bauteile anzeigen` / `Show components` toggle, both languages | `[x]` — asserted in a German and an English context |
+| BI-R21 | Off means no markers, no labels, no invisible pointer targets | `[x]` — 0 elements; rotation still works |
+| BI-R22 | Preference survives a change of view | `[x]` — store state, not reset by `setView` |
+| BI-R23 | Configuration-aware; invalid selections removed | `[x]` — skids build asserted; selection cleared on option change and on mode change |
+| BI-R24 | No React state per projected position per frame; objects reused | `[x]` — React renders only when the marker set changes |
+| BI-R25 | No occlusion or overlap work while hidden | `[x]` — gated on `!moving` |
+| BI-R26 | No significant performance cost | `[x]` — draw calls 287/304 unchanged; 64.2 fps inside at 6× both sides; bundle +0.32 % |
+| BI-R27 | Sequential browser evidence during motion and after settling | `[x]` — 15 before/after pairs in `qa/hotspots/compare/` |
+| BI-R28 | Existing tests pass; new ones added | `[x]` — 89, up from 76; all eight existing harnesses clean |
+| BI-R29 | Contextual grouping of close components | `[ ]` — deliberately not built; a grouped marker would have to name something the product does not have |

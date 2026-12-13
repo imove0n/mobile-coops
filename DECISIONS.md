@@ -956,3 +956,62 @@ audit that quietly deletes its own mistakes is worth no more than the claims
 it was brought in to check — and in this case the mistake is load-bearing,
 because it is why §4's conclusion is "three causes ruled out" rather than
 "cause found".
+
+---
+
+## D-086 · The marker's position carries no CSS transition, ever
+
+**2026-12-13 · Hotspot phase**
+Tailwind's bare `transition` includes `transform`, at 150 ms. On an element
+whose transform is rewritten every frame from a projection, that is not an
+animation, it is a lag: the marker was drawn up to **264.5 px** from where it
+had been computed, measured as the gap between `element.style.transform` and
+`getComputedStyle(element).transform`.
+**The rule:** the element that carries a projected position gets no
+transition, and no class that could add one. Appearance lives on a child.
+**How a breach shows:** `qa/shot_hotspots.mjs` asserts the chase at 0.6 px.
+
+## D-087 · Per-frame overlay work runs inside the render loop
+
+**2026-12-13 · Hotspot phase**
+The overlay had its own `requestAnimationFrame`. Two rAF loops have no
+ordering guarantee, and drei's `OrbitControls` damps at priority -1 with the
+render after priority 0, so an overlay scheduled first reads the camera a
+frame stale.
+**The rule:** anything that must agree with the rendered frame is called from
+a priority-0 `useFrame` and refreshes `matrixWorld`/`matrixWorldInverse`
+itself. `anchorStore.onFrame` is the seam.
+
+## D-088 · "Stopped" is a threshold; damping decays towards one
+
+**2026-12-13 · Hotspot phase**
+Overlap was resolved when the camera settled, and a pair resolved at 36 px was
+later found 31 px apart. The first two explanations offered were wrong — a
+settling tail had been assumed away. Measured over eight settled orbits: the
+markers kept moving by up to **5.8 px after the resolution had already run**.
+**The rule:** the overlay re-resolves three times across the half second after
+a settle, and the desktop separation is 40 px rather than 36 to cover the
+remainder. Both numbers come from that measurement.
+**Why it is written down:** the wrong first instinct was the interesting part.
+Re-aiming the measurement was a real fix to a real measurement bug and changed
+the number by nothing at all, which is exactly when it is tempting to stop.
+
+## D-089 · A component is offered where you could reach it, both ways round
+
+**2026-12-13 · Hotspot phase**
+Interior fittings were appearing in the exterior view — correctly, by the
+occlusion rules, because the glazing has been real glass since photorealism
+Phase 02 and a ray to the perch ladder passes straight through a window.
+**The rule:** `outside` components are not offered in the interior view, and
+`interior` components are not offered outside it. Openings belong to both; a
+pop hole is a hole from either side. A selection the view stops offering has
+its panel closed, the same way Phase 06 handles one an option swaps away.
+
+## D-090 · No grouped markers, for the reason the bell drinker has no hotspot
+
+**2026-12-13 · Hotspot phase**
+The brief allows merging close components into one contextual marker. A
+grouped marker has to be named, and the only honest name for "the wheel and
+the skid together" is one this product does not have.
+**The rule:** close markers are suppressed by priority, not merged. Same rule
+as D-033: the model may say less than the product, never more.

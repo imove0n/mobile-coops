@@ -1,15 +1,16 @@
 # CURRENT STATE
 
-**Updated:** 2026-12-13 (end of Phase 10)
+**Updated:** 2026-12-13 (end of the hotspot phase)
 
 | | |
 | --- | --- |
 | Baseline commit | `47c374b40ab35d89c39f53452febaceed8839f86` (on `main`) |
-| Working branch | `enhancement/premium-3d-experience` |
-| `main` | untouched, not pushed to |
-| Current phase | **Phase 10 — independent quality and regression audit** |
-| Phase status | Work complete; **awaiting deployment approval** |
-| Approval status | Phases 00–10, Blocks B and C, and the bevels: approved and delivered. **No deployment approved.** |
+| Working branch | `experience/hotspot-system`, from `b32782b` |
+| `main` | **`d3df7d1`** — the user merged PR #1 (`enhancement/premium-3d-experience`) themselves. Never pushed to or merged by this work. |
+| Pushed | `enhancement/premium-3d-experience` → `097c8f6`; `photorealism/product-accuracy` → `b32782b`. The hotspot branch is local. |
+| Current phase | **Hotspot system and camera synchronisation** |
+| Phase status | Work complete; **awaiting approval** |
+| Approval status | Enhancement Phases 00–10, Blocks B and C, the bevels, and photorealism Phases 00–06: approved and delivered. **No deployment approved.** |
 | First change to the geometry pipeline | Phase 03, materials only |
 | First change to the application | Block B, renderer only: `scene/` |
 
@@ -301,3 +302,36 @@ state), **D** (the commercial surface and the enquiry route), **E** (the skirt
 geometry fix, then the ground), **F** (payload and accessibility) and **G**
 (regression and the Vercel preview, which needs its own approval because the
 URL is public). **Nothing proceeds until approved.**
+
+## Completed in the hotspot phase
+
+- Root cause established from the shipped build: Tailwind's `transition`
+  animates `transform` at 150 ms; the overlay ran its own rAF; drei's
+  `OrbitControls` damps by default, so its `end` event fires early.
+- Projection moved into the render loop (`Projector`, priority-0 `useFrame`).
+  Chase measured at **0.0 px**, against up to **264.5 px** before.
+- Motion-aware visibility from a pixel threshold on the camera, covering the
+  wheel and touch — neither of which cleared the markers at all before.
+- Occlusion and overlap resolved on settle only, re-resolved through the
+  damping tail; closest pair over a full turn 19 px before, 102 px after.
+- Mode rules both ways; a selection the view drops closes its panel.
+- `Bauteile anzeigen` / `Show components` in the view bar, both languages.
+- Markers redesigned: 26 px disc, thin border, plus; 44 px touch target.
+- 35 browser checks, 0 failures. 89 tests (up from 76). 192 configurations.
+  All eight existing harnesses clean. Draw calls unchanged at 287/304.
+
+## Blockers and open decisions
+
+- **PR-024 — the water tank.** Four photographs (one of them `21-q40--wasser`,
+  three of them official spec cards) against one untitled CAD illustration.
+  The model still follows the drawing. BioGreen's call.
+- **BE-R01 — the predator skirt** sits 60 mm below ground on skids in 48
+  configurations. Pre-existing. Gates the outdoor showroom (BH-R02).
+- **PR-048 — the roof** reads at 1.58 of the lit wall in the browser where
+  Blender has 0.50. Cause not isolated; three ruled out.
+- **Deployment.** Nothing is deployed. A Vercel preview is public to anyone
+  holding the link and stays blocked pending an explicit instruction.
+
+## Next action
+
+Present the hotspot before/after and wait for approval.
