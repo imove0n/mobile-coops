@@ -442,3 +442,34 @@ Branch `experience/hotspot-system`. Evidence: `qa/walkthrough/`, report
 | BJ-R31 | No state leaks between modes | `[x]` — three round trips, 0 % changed; the test hook is removed on exit |
 | BJ-R32 | Existing tests and harnesses pass | `[x]` — 89 tests, 192 configurations, nine harnesses, 0 console errors |
 | BJ-R33 | Demonstration recording | `[x]` — `qa/walkthrough/tour.webm` |
+
+## BLOCK K — cinematic view transitions and viewer polish
+
+Branch `experience/hotspot-system`. Evidence: `qa/transitions/`, report
+`enhancement-notes/view-transitions.md`.
+
+| ID | Requirement | Status |
+| --- | --- | --- |
+| BK-R01 | One selector, three modes, named as the brief names them | `[x]` — Außenansicht / Schnittansicht / Innenrundgang, asserted in both languages |
+| BK-R02 | Simple recognisable icons, restrained | `[x]` — a closed coop, a coop with its roof lifted, a doorway with somebody in it |
+| BK-R03 | Reachable on desktop and mobile | `[x]` — 1440×900 and 390×844; each row scrolls rather than spilling |
+| BK-R04 | Entering hides hotspots and disables camera interaction | `[x]` — `anchorStore.frozen`; modes `disabled` while a move runs; 0 markers through every transition |
+| BK-R05 | The previous camera position, orientation and target are saved | `[x]` — in a layout effect, before the first frame can move the camera |
+| BK-R06 | A short cinematic transition | `[x]` — glide 828 ms measured; curtain 710 ms; both inside 600–1,000 |
+| BK-R07 | Move toward the entrance only if the path is physically valid | `[x]` — five rays per leg, through the opening's own centre line |
+| BK-R08 | Never animate the camera through solid geometry | `[x]` — the tested polyline, and the camera measured 0.001 m from it over 162 samples |
+| BK-R09 | A fade where a continuous move would not be valid | `[x]` — `fade-in:door_leaf_3` with the door shut, `fade-in:cutaway-shell` from the cutaway |
+| BK-R10 | Solid walls and roof restored on the way in | `[x]` — the cutaway stands down; lighting rigs cross-fade over the move |
+| BK-R11 | The configuration is never changed by a mode change | `[x]` — share link and the whole price rail character-identical after a full tour |
+| BK-R12 | Exiting restores the previous exterior or cutaway view | `[x]` — returns to the mode it was entered from; 0 % of the frame changed |
+| BK-R13 | Hotspots revealed only once the camera settles | `[x]` — frozen for the whole move, then the existing 180 ms settle |
+| BK-R14 | The discreet instruction, in both languages | `[x]` — "Drag to look around." / "Ziehen, um sich umzusehen." |
+| BK-R15 | A reset-view control inside | `[x]` — heading and field of view both restored |
+| BK-R16 | A viewpoint selector where there are several | `[x]` — there is one viewpoint (BJ-R25); the four measured headings stand in its place |
+| BK-R17 | No intrusive tutorial overlay | `[x]` — one line in the tour panel, no modal, nothing to dismiss |
+| BK-R18 | Hotspots hidden through transitions, animations, look, orbit, zoom, reset | `[x]` — the first five measured here, orbit and zoom in BI-R07/R10 |
+| BK-R19 | Reduced motion respected | `[x]` — `fade-in:reduced-motion`, no glide, 90 ms against 240 |
+| BK-R20 | Controls keyboard accessible with visible focus | `[x]` — focused, operated with Enter, brand-coloured focus ring on every control in the bar |
+| BK-R21 | No camera control conflicts | `[x]` — OrbitControls `enabled={!walk}`; the look handlers refuse input while a glide runs |
+| BK-R22 | No visual state leakage between modes | `[x]` — three round trips, 0 % changed; test hooks removed on exit |
+| BK-R23 | Existing tests and harnesses pass | `[x]` — 89 tests, 192 configurations, eleven harnesses, 0 console errors |

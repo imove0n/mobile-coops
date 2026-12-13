@@ -293,12 +293,17 @@ const STRINGS = {
   presentation: { de: 'Präsentation', en: 'Presentation' },
   // The words are the brief's own. "Bauteile" is the trade word a German
   // customer meets on a parts list, and it is what the markers point at.
+  // The three ways of looking, in the brief's own words.
+  modeExterior: { de: 'Außenansicht', en: 'Exterior' },
+  modeCutaway: { de: 'Schnittansicht', en: 'Cutaway' },
+  modeWalk: { de: 'Innenrundgang', en: 'Step inside' },
+  walkResetView: { de: 'Blick zurücksetzen', en: 'Reset view' },
   walkEnter: { de: 'Innenrundgang', en: 'Step inside' },
   walkExit: { de: 'Innenrundgang verlassen', en: 'Exit interior' },
   walkTitle: { de: 'Innenrundgang', en: 'Interior tour' },
   walkHint: {
-    de: 'Ziehen Sie, um sich umzusehen. Scrollen zoomt den Bildausschnitt.',
-    en: 'Drag to look around. Scrolling changes the field of view.',
+    de: 'Ziehen, um sich umzusehen.',
+    en: 'Drag to look around.',
   },
   walkWhere: {
     de: 'Augenhöhe {eye} m über dem Boden · {head} m lichte Höhe',

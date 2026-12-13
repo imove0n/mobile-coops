@@ -65,6 +65,16 @@ interface AnchorStore {
   insets: { top: number; right: number; bottom: number }
   /** Set when the marker set changes, so occlusion is re-tested once. */
   dirty: boolean
+  /**
+   * True while a view-mode transition is running.
+   *
+   * Motion alone is not enough to keep the markers away through one. A
+   * cross-fade changes the camera in a single frame behind a curtain, which
+   * reads as one jump and then stillness - so the markers would come back
+   * 180 ms later, which is while the curtain is still lifting. This says
+   * plainly: not now.
+   */
+  frozen: boolean
   anchors: Anchor[]
   /**
    * True from the instant a pointer goes down on the canvas until the camera
@@ -72,6 +82,24 @@ interface AnchorStore {
    * damping keeps it drifting. See Projector in Scene.tsx.
    */
   moving: boolean
+  /**
+   * Where the camera was before the tour started.
+   *
+   * Published so the way OUT can be tested against the geometry the same
+   * way the way in is: if the customer walked in through the door, they can
+   * walk back out of it, and if they did not, the view cross-fades.
+   */
+  walkReturn: Vector3 | null
+  /**
+   * How far inside the coop the camera is, 0 to 1.
+   *
+   * Not a position - a lighting blend. The exterior rig and the interior
+   * rig are different scenes, and flipping between them while the camera is
+   * halfway through the doorway makes the coop go dark for the rest of the
+   * glide and then snap. Written by Walk every frame and read by the lights,
+   * so the two rigs cross-fade over exactly the move the customer can see.
+   */
+  inside01: number
   /** The overlay's per-frame work, called from inside the render loop. */
   onFrame: (() => void) | null
   subscribe: (fn: () => void) => () => void
@@ -87,8 +115,11 @@ export const anchorStore: AnchorStore = {
   lift: 0,
   insets: { top: 0, right: 0, bottom: 0 },
   dirty: true,
+  frozen: false,
   anchors: [],
   moving: false,
+  walkReturn: null,
+  inside01: 0,
   onFrame: null,
   subscribe(fn) {
     listeners.add(fn)

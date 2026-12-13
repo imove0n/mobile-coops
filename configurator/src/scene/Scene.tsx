@@ -28,6 +28,8 @@ import {
   MathUtils,
   PMREMGenerator,
   Vector3,
+  type DirectionalLight,
+  type HemisphereLight,
   type PerspectiveCamera,
 } from 'three'
 import { anchorStore } from './anchors'
@@ -579,7 +581,7 @@ function Projector({ controls }: { controls: React.RefObject<OrbitControlsImpl |
   return null
 }
 
-function Sky({ walk }: { walk: boolean }) {
+function Sky() {
   const { gl, scene } = useThree()
   useEffect(() => {
     const sky = studioTexture(STUDIO)
@@ -588,8 +590,7 @@ function Sky({ walk }: { walk: boolean }) {
     scene.environment = target.texture
     // The materials carry their own envMapIntensity now (scene/materials.ts),
     // so this stays at 1 and each surface decides how much it mirrors.
-    scene.environmentIntensity = 1
-    // Set again below for the interior; this is the exterior value.
+    // The intensity itself belongs to <Blend>, which ramps it.
     const backdrop = studioBackdrop()
     scene.background = backdrop
     return () => {
@@ -602,22 +603,49 @@ function Sky({ walk }: { walk: boolean }) {
     }
   }, [gl, scene])
 
-  /**
-   * An environment map cannot know there are walls.
-   *
-   * Image-based lighting answers "what sky is above this surface" by
-   * sampling a cube, and nothing in that question involves the 40 mm panel
-   * between the surface and the sky. Outside that is what makes the
-   * galvanising read; inside it floods a closed box with daylight that
-   * never got in, and the room loses any sense of being a room.
-   *
-   * Turning it down is the honest direction: less light arriving through
-   * solid walls. It is not turned off, because the only alternative source
-   * of fill would be a lamp this configuration may not have.
-   */
-  useEffect(() => {
-    scene.environmentIntensity = walk ? 0.20 : 1
-  }, [scene, walk])
+  return null
+}
+
+/**
+ * Cross-fade the exterior rig into the interior one.
+ *
+ * Two things make this necessary rather than nice.
+ *
+ * The fill and the rim do not cast shadows, so inside a closed box they
+ * shine straight through 40 mm of sandwich panel. And an environment map
+ * cannot know there are walls at all: image-based lighting answers "what
+ * sky is above this surface", and nothing in that question involves the
+ * panel between the surface and the sky. Outside, that is what makes the
+ * galvanising read; inside it floods a closed box with daylight that never
+ * got in, and the room loses any sense of being a room.
+ *
+ * So inside, both come down - less light arriving through solid walls, not
+ * more - and the environment is reduced rather than removed, because the
+ * only other source of fill would be a lamp the configuration may not have.
+ *
+ * It is a RAMP because of the glide. Flipping the two rigs while the camera
+ * is halfway through the doorway drops the coop into gloom for the rest of
+ * the move and then snaps it back. `anchorStore.inside01` is written by
+ * Walk every frame, so the change happens over exactly the move the
+ * customer can see.
+ */
+function Blend({
+  fill,
+  rim,
+  hemi,
+}: {
+  fill: React.RefObject<DirectionalLight | null>
+  rim: React.RefObject<DirectionalLight | null>
+  hemi: React.RefObject<HemisphereLight | null>
+}) {
+  const { scene } = useThree()
+  useFrame(() => {
+    const b = anchorStore.inside01
+    if (fill.current) fill.current.intensity = STUDIO_FILL * (1 - b)
+    if (rim.current) rim.current.intensity = STUDIO_RIM * (1 - b)
+    if (hemi.current) hemi.current.intensity = STUDIO_AMBIENT * (1 - b)
+    scene.environmentIntensity = 1 - 0.8 * b
+  })
   return null
 }
 
@@ -680,8 +708,17 @@ type Props = CoopProps & {
   reframe: number
   /** The first-person interior: a third way of looking. See scene/Walk.tsx. */
   walk: boolean
+  /** Asked to leave: the camera glides out first where it can. */
+  leaving: boolean
+  /** Whether the way in and the way out are a move or a cut. */
+  intro: 'glide' | 'snap'
+  exit: 'glide' | 'snap'
   /** A heading the customer asked for while inside. */
   heading: Heading | null
+  /** Bumped by "reset view" while inside. */
+  walkReset: number
+  onArrived: () => void
+  onLeft: () => void
   onReady: () => void
 }
 
@@ -691,11 +728,20 @@ export function Scene({
   presenting,
   reframe,
   walk,
+  leaving,
+  intro,
+  exit,
   heading,
+  walkReset,
+  onArrived,
+  onLeft,
   onReady,
   ...coop
 }: Props) {
   const controls = useRef<OrbitControlsImpl | null>(null)
+  const fill = useRef<DirectionalLight | null>(null)
+  const rim = useRef<DirectionalLight | null>(null)
+  const hemi = useRef<HemisphereLight | null>(null)
   // What is on the coop, and how high it stands. Both change the bounds the
   // camera has to frame.
   const signature = useMemo(
@@ -771,20 +817,22 @@ export function Scene({
       {/* Lit ceiling over an unlit floor - the studio equivalent of sky
           over pasture. The environment map does most of the ambient work;
           this keeps the underside of the chassis from going to black. */}
-      {!walk && <hemisphereLight args={['#eef0f2', '#8d8e90', STUDIO_AMBIENT]} />}
+      <hemisphereLight ref={hemi} args={['#eef0f2', '#8d8e90', STUDIO_AMBIENT]} />
       {/* FILL, from studio.py's (7.4, -4.2, 3.0). A SIXTH of the key, not a
           quarter: a quarter erased the shadow the key had just made, and the
           measured contrast fell to 2.57 against the photograph's 3.85. */}
-      {!walk && (
-        <directionalLight position={[7.4, 3.0, 4.2]} intensity={STUDIO_FILL} color="#f2f4f7" />
-      )}
+      <directionalLight
+        ref={fill}
+        position={[7.4, 3.0, 4.2]}
+        intensity={STUDIO_FILL}
+        color="#f2f4f7"
+      />
       {/* RIM, from studio.py's (2.0, 6.0, 4.6) - behind and high, to lift
           the far corner post off the sweep. */}
-      {!walk && (
-        <directionalLight position={[2.0, 4.6, -6.0]} intensity={STUDIO_RIM} color="#ffffff" />
-      )}
+      <directionalLight ref={rim} position={[2.0, 4.6, -6.0]} intensity={STUDIO_RIM} color="#ffffff" />
 
-      <Sky walk={walk} />
+      <Sky />
+      <Blend fill={fill} rim={rim} hemi={hemi} />
       <Projector controls={controls} />
       <Ground />
 
@@ -803,10 +851,16 @@ export function Scene({
       />
       <Walk
         on={walk}
+        leaving={leaving}
+        intro={intro}
+        exit={exit}
         lift={coop.lift}
         lamp={coop.parts.includes('light')}
         heading={heading}
+        reset={walkReset}
         controls={controls}
+        onArrived={onArrived}
+        onLeft={onLeft}
       />
       <AdaptiveQuality controls={controls} />
       <OrbitControls

@@ -2,11 +2,11 @@
 
 PASS  the tour panel is up: true
 PASS  the camera is standing inside: true
-PASS  the view is not the exterior any more (% of frame changed): 63 (wanted 60..100)
-PASS  the interior is not dark: 0.718 (wanted 0.25..0.95)
-PASS  the floor is not crushed either: 0.474 (wanted 0.12..0.85)
+PASS  the view is not the exterior any more (% of frame changed): 64 (wanted 60..100)
+PASS  the interior is not dark: 0.725 (wanted 0.25..0.95)
+PASS  the floor is not crushed either: 0.484 (wanted 0.12..0.85)
 PASS  and it is not washed out: 1 (wanted 0..3)
-PASS  the lining is shaded rather than flat-lit: 0.771 against 0.718
+PASS  the lining is shaded rather than flat-lit: 0.776 against 0.725
 PASS  the eye has not moved after 32,000 px of drag and a full zoom sweep: 0.458,2.020,0.752
 PASS  the field of view stayed inside its limits: 70 (wanted 48..78)
 PASS  looking down stops short of straight down: 72 (wanted 60..76)
@@ -37,25 +37,25 @@ PASS  the shell is whole again inside (% different from the cutaway): 59 (wanted
 PASS  and the cutaway comes back unchanged (% changed): 0 (wanted 0..3)
 PASS  three round trips change nothing (% changed): 0 (wanted 0..3)
 PASS  a Starter coop says it has no interior lamp: 1
-PASS  and is visibly dimmer for it: ceiling 0.442 against 0.733
-PASS  but still readable: 0.457 (wanted 0.2..0.95)
+PASS  and is visibly dimmer for it: ceiling 0.478 against 0.741
+PASS  but still readable: 0.491 (wanted 0.2..0.95)
 PASS  and no nest slider marker without the option: false
 PASS  an Elite coop does not: 0
 PASS  changing equipment from inside leaves the camera where it was: 0.458,2.020,0.752
-PASS  the cutaway is called Schnitt in German: Schnitt
+PASS  the cutaway is called Schnittansicht in German: Schnittansicht
 PASS  the way out is named in German: Innenrundgang verlassen
 PASS  the tour works on a phone: true
-PASS  a touch drag turns the view (% changed): 44 (wanted 15..100)
+PASS  a touch drag turns the view (% changed): 38 (wanted 15..100)
 PASS  and does not move the camera: 0.458,2.020,0.752
 PASS  no console errors: 0
 
 ## Notes
 - eye published at 0.458,2.020,0.752
-- Pro, with the lamp: ceiling 0.733, walls 0.771/0.718, floor 0.474, clipped 1%
+- Pro, with the lamp: ceiling 0.741, walls 0.776/0.725, floor 0.484, clipped 1%
 - field of view after the zoom sweep: 70 deg
 - pitch limits reached: -72 looking down, 72 looking up
 - a full-width drag turned the view by 97 deg
 - markers inside: kotrost, feeder, water_tank
-- Starter, no lamp: ceiling 0.442, walls 0.573/0.457, floor 0.282, clipped 0%
+- Starter, no lamp: ceiling 0.478, walls 0.598/0.491, floor 0.306, clipped 0.4%
 - starter markers inside: perches, water_tank
 

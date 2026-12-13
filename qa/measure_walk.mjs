@@ -58,7 +58,7 @@ for (const [label, vp] of [
   await page.waitForSelector('[data-testid="options-panel"]')
   await page.waitForTimeout(2800)
 
-  await page.click('[data-testid="walk-toggle"]')
+  await page.click('[data-testid="mode-walk"]')
   await page.waitForTimeout(1800)
   await page.evaluate(() => window.__drawReset())
   await page.waitForTimeout(1200)

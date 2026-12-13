@@ -283,6 +283,46 @@ def main():
             print('  LAMP batten at kit (%.3f, %.3f, %.3f), %.2f m long'
                   % (lamp['x'], lamp['y'], lamp['z'], lamp['len']))
 
+    # Where you stand before you go in.
+    #
+    # The camera does not teleport into the coop; it walks up to the door
+    # and through it, and both legs are tested against the geometry before
+    # either is used. This is the staging point: on the door's own centre
+    # line, at eye height, a stride outside the wall. Measured off the door
+    # part rather than typed in, so the large-door option cannot move the
+    # opening out from under it.
+    #
+    # The x is the centre of the OPENING, not of the door part: the part's
+    # bounding box includes the surround, and a line down its middle sits
+    # 10 cm off centre in a hole 0.80 m wide. With a shoulder's clearance
+    # tested either side of that line, the jamb blocked every approach and
+    # the glide never once fired.
+    #
+    # And there are two of them, so the camera crosses the wall square: a
+    # gate a stride outside, and a threshold just inside. The step sideways
+    # to where a body actually fits happens in the room, not in the doorway.
+    entry = None
+    d = bpy.data.objects.get('door')
+    if d:
+        co = [d.matrix_world @ p.co for p in d.data.vertices]
+        # NOT `cx`: that name already holds the standing position's x a few
+        # lines above, and reusing it here moved the whole viewpoint into
+        # the doorway - silently, because the generated file still looked
+        # perfectly plausible.
+        opening_x = parts.door_cx(parts.DOOR_W)
+        face = min(c.y for c in co)          # the outside face of the wall
+        entry = {
+            'x': round(opening_x, 3),
+            'y': round(v['eye'], 3),          # metres above the floor
+            'z': round(-face + 1.10, 3),      # kit frame, a stride clear
+            'inZ': round(-v['y'], 3),         # just inside, at the seat's depth
+            'width': parts.DOOR_W,
+            'height': parts.DOOR_H,
+        }
+        print('  ENTRY gate kit (%.3f, floor+%.3f, %.3f) -> threshold z %.3f'
+              % (entry['x'], entry['y'], entry['z'], entry['inZ']))
+        print('  opening %.2f x %.2f m' % (parts.DOOR_W, parts.DOOR_H))
+
     out = {
         'floor': round(floor, 4),
         'bodyRadius': BODY_R,
@@ -295,6 +335,7 @@ def main():
         'kit': {'x': round(cx, 3), 'z': round(cz, 3), 'eye': round(v['eye'], 3)},
         'looks': looks,
         'lamp': lamp,
+        'entry': entry,
     }
     if os.environ.get('SWEEP'):
         return
@@ -324,6 +365,17 @@ def main():
         f.write('} as const\n\n')
         f.write('export interface Look {\n  key: string\n  yaw: number\n'
                 '  pitch: number\n}\n\n')
+        if entry:
+            f.write('/**\n * Where you stand before you go in.\n *\n'
+                    ' * On the door\'s own centre line, at eye height, a stride\n'
+                    ' * outside the wall. The way in is two legs - up to here, then\n'
+                    ' * through the doorway - and both are tested against the\n'
+                    ' * geometry before either is used. `y` is metres above the\n'
+                    ' * floor, like WALK.eye; `z` is the gate and `inZ` the\n'
+                    ' * threshold just inside. The opening itself is\n'
+                    ' * %(w).2f x %(h).2f m.\n */\n' % {'w': entry['width'], 'h': entry['height']})
+            f.write('export const ENTRY = { x: %.3f, y: %.3f, z: %.3f, inZ: %.3f } as const\n\n'
+                    % (entry['x'], entry['y'], entry['z'], entry['inZ']))
         if lamp:
             f.write('/**\n * The interior batten, measured off the `light` part.\n *\n'
                     ' * A light goes here ONLY when that part is in the configuration,\n'

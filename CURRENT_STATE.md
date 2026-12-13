@@ -1,6 +1,6 @@
 # CURRENT STATE
 
-**Updated:** 2026-12-13 (end of the interior-tour phase)
+**Updated:** 2026-12-13 (end of the view-transitions phase)
 
 | | |
 | --- | --- |
@@ -8,7 +8,7 @@
 | Working branch | `experience/hotspot-system`, from `b32782b` |
 | `main` | **`d3df7d1`** — the user merged PR #1 (`enhancement/premium-3d-experience`) themselves. Never pushed to or merged by this work. |
 | Pushed | `enhancement/premium-3d-experience` → `097c8f6`; `photorealism/product-accuracy` → `b32782b`. The hotspot branch is local. |
-| Current phase | **Immersive first-person interior** |
+| Current phase | **Cinematic view transitions and viewer polish** |
 | Phase status | Work complete; **awaiting approval** |
 | Approval status | Enhancement Phases 00–10, Blocks B and C, the bevels, and photorealism Phases 00–06: approved and delivered. **No deployment approved.** |
 | First change to the geometry pipeline | Phase 03, materials only |
@@ -336,6 +336,25 @@ URL is public). **Nothing proceeds until approved.**
   0 console errors. Draw calls inside 277, against 287 outside and 304 in the
   cutaway.
 - `qa/walkthrough/tour.webm` records the tour end to end.
+
+## Completed in the view-transitions phase
+
+- One selector, three modes: *Außenansicht* / *Schnittansicht* /
+  *Innenrundgang*, with icons, keyboard operation and visible focus.
+- The way in is tested against the geometry rather than assumed. Five rays
+  per leg along a route through the door's own centre line; a glide when
+  every leg is clear, a cross-fade when it is not. **You can only walk in
+  through a door somebody has opened.**
+- Measured: the glide runs 828 ms and the camera stays **0.001 m** from the
+  polyline that was tested, over 162 sampled positions.
+- The curtain covers the 3D view only, 710 ms, shortened to 180 under
+  reduced motion — which also gets no glide at all.
+- Markers frozen for the whole of every move, and cut rather than faded.
+- "Drag to look around." and a reset-view control inside.
+- A full tour of the three modes leaves the share link byte-identical and
+  the price rail character-identical.
+- 37 new browser checks, 0 failures; 89 tests, 192 configurations, eleven
+  harnesses, 0 console errors.
 
 ## Blockers and open decisions
 

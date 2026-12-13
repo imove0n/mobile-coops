@@ -15,9 +15,12 @@ import { configFromLocation, encodeConfig, loadLocal, saveLocal } from './logic/
 import { DEFAULT_CONFIG, type Config } from './logic/types'
 import { Scene, type Focus } from './scene/Scene'
 import type { Heading } from './scene/Walk'
-import { LOOKS, WALK, type Look } from './scene/viewpoints'
+import { anchorStore } from './scene/anchors'
+import { pathClear } from './scene/path'
+import { Vector3 } from 'three'
+import { ENTRY, LOOKS, WALK, type Look } from './scene/viewpoints'
 import { useManifest } from './scene/useKit'
-import { useConfigStore } from './store/useConfigStore'
+import { useConfigStore, type ViewPreset } from './store/useConfigStore'
 import { useLocale, useT, type StringKey } from './i18n'
 import { componentOf } from './scene/components'
 import { ComponentDetail } from './ui/ComponentDetail'
@@ -29,6 +32,30 @@ import { PriceRail } from './ui/PriceRail'
 import { SceneOverlay } from './ui/SceneOverlay'
 import { Summary } from './ui/Summary'
 import { ViewButtons } from './ui/ViewButtons'
+
+/**
+ * Does this customer want less movement?
+ *
+ * Asked once and watched, because the answer is a system preference that can
+ * change while the page is open. A cross-fade is not motion and stays, in a
+ * shortened form; the camera glide is motion and does not.
+ */
+function useReducedMotion() {
+  const [reduced, setReduced] = useState(
+    () => typeof window !== 'undefined'
+      && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true,
+  )
+  useEffect(() => {
+    const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)')
+    if (!mq) return
+    const read = () => setReduced(mq.matches)
+    mq.addEventListener('change', read)
+    return () => mq.removeEventListener('change', read)
+  }, [])
+  return reduced
+}
+
+export type ViewMode = 'exterior' | 'cutaway' | 'walk'
 
 function usePersistence() {
   const hydrated = useRef(false)
@@ -185,6 +212,182 @@ export default function App() {
   useEffect(() => {
     if (!walk) setHeading(null)
   }, [walk])
+  const [walkReset, setWalkReset] = useState(0)
+
+  /* ------------------------------------------------------------------ *
+   * Moving between the three ways of looking.
+   *
+   * Two kinds of move, and the geometry picks which.
+   *
+   * A GLIDE is the camera travelling - in through the doorway or back out
+   * of it - and it is offered only when a bundle of rays from where the
+   * camera is to where it is going reaches the far end without hitting
+   * anything solid. In practice that means standing in front of an open
+   * door, which is the only time walking in is what would really happen.
+   * See scene/path.ts.
+   *
+   * A CROSS-FADE is everything else: a wall in the way, or a change of
+   * mode that has to put the roof back on, which no continuous camera path
+   * can do without the roof appearing in shot. The camera changes behind
+   * the curtain, so nothing is ever animated through solid geometry.
+   *
+   * Reduced motion gets the cross-fade, shortened, and never the glide.
+   * ------------------------------------------------------------------ */
+  const reduced = useReducedMotion()
+  const [busy, setBusy] = useState(false)
+  const [curtain, setCurtain] = useState(false)
+  /**
+   * Which kind of move the last mode change was, and what decided it.
+   *
+   * The second and last test hook in the application. "No camera movement
+   * through solid geometry" is an acceptance item, and the only way to check
+   * it from outside is to be told which branch was taken and what the rays
+   * hit. It is also the quickest way to answer "why did it fade?" when
+   * somebody expects to walk in and does not.
+   */
+  const [why, setWhy] = useState('')
+  const [leaving, setLeaving] = useState(false)
+  const [intro, setIntro] = useState<'glide' | 'snap'>('snap')
+  const [exitKind, setExitKind] = useState<'glide' | 'snap'>('snap')
+  /** Where "Exterior" goes back to: the last angle that was not the cutaway. */
+  const lastAngle = useRef<ViewPreset>('iso')
+  useEffect(() => {
+    if (view !== 'inside') lastAngle.current = view
+  }, [view])
+  /** What to do once the camera has finished gliding out. */
+  const afterExit = useRef<(() => void) | null>(null)
+  /** Which mode the tour was entered from, so leaving goes back to it. */
+  const cameFrom = useRef<ViewMode>('exterior')
+
+  // The markers stay away for the whole move, not just for the part of it
+  // that moves the camera. See scene/anchors.ts.
+  useEffect(() => {
+    anchorStore.frozen = busy
+    anchorStore.dirty = true
+  }, [busy])
+
+  const FADE_OUT = reduced ? 90 : 240
+  const FADE_HOLD = reduced ? 0 : 110
+  const FADE_IN = reduced ? 90 : 360
+
+  const mode: ViewMode = walk ? 'walk' : view === 'inside' ? 'cutaway' : 'exterior'
+
+  const onArrived = useCallback(() => {
+    // Only the glide reports arrival as the end of the move; a cut is
+    // finished by the curtain sequence that raised it.
+    setBusy((b) => (intro === 'glide' ? false : b))
+  }, [intro])
+
+  const onLeft = useCallback(() => {
+    setLeaving(false)
+    setWalk(false)
+    afterExit.current?.()
+    afterExit.current = null
+    setBusy(false)
+  }, [setWalk])
+
+  const goTo = useCallback(
+    (next: ViewMode) => {
+      if (busy || next === mode) return
+      const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
+      const cam = anchorStore.camera
+      // The lift from the store rather than from this render: the same
+      // number the coop group is actually using, published by Coop.tsx.
+      const seat = new Vector3(WALK.x, anchorStore.lift + WALK.floor + WALK.eye, WALK.z)
+      // The way in is two legs: up to the staging point outside the door,
+      // then through the doorway. Both are tested. The second one is what
+      // makes the glide mean something - it is only clear when the door is
+      // actually open, so you can only walk in through a door somebody has
+      // opened, which is the whole point of offering the move at all.
+      const eyeY = anchorStore.lift + WALK.floor + ENTRY.y
+      const gate = new Vector3(ENTRY.x, eyeY, ENTRY.z)
+      const threshold = new Vector3(ENTRY.x, eyeY, ENTRY.inZ)
+      // Outward, the waypoints come in the other order: threshold first,
+      // then the gate. Using one order for both had the way out leaving the
+      // seat for a point a stride OUTSIDE the wall before coming back to
+      // the threshold, which is a path through the wall and was duly
+      // reported as one.
+      const viaDoor = (a: Vector3, b: Vector3, outward = false) => {
+        const line = outward ? [a, threshold, gate, b] : [a, gate, threshold, b]
+        for (let i = 0; i < line.length - 1; i++) {
+          const leg = pathClear(line[i], line[i + 1])
+          if (!leg.clear) return leg
+        }
+        return { clear: true, blockedBy: null }
+      }
+
+      const curtained = async (apply: () => void) => {
+        setBusy(true)
+        setCurtain(true)
+        await wait(FADE_OUT + FADE_HOLD)
+        apply()
+        // A frame or two for the new scene to be drawn before it is shown.
+        await wait(80)
+        setCurtain(false)
+        await wait(FADE_IN)
+        setBusy(false)
+      }
+
+      if (next === 'walk') {
+        cameFrom.current = mode
+        // The cutaway has to put the roof back on, so it is always a cut.
+        const test = !cam ? { clear: false, blockedBy: 'no camera' } : viaDoor(cam.position, seat)
+        const canGlide = !reduced && mode === 'exterior' && test.clear
+        setWhy(
+          canGlide
+            ? 'glide-in'
+            : reduced ? 'fade-in:reduced-motion'
+            : mode !== 'exterior' ? 'fade-in:cutaway-shell'
+            : `fade-in:${test.blockedBy ?? 'blocked'}`,
+        )
+        if (canGlide) {
+          setIntro('glide')
+          setBusy(true)
+          setWalk(true)
+        } else {
+          setIntro('snap')
+          void curtained(() => setWalk(true))
+        }
+        return
+      }
+
+      if (mode === 'walk') {
+        const back = anchorStore.walkReturn
+        const test =
+          !cam || !back ? { clear: false, blockedBy: 'no camera' } : viaDoor(cam.position, back, true)
+        const canGlide = !reduced && next === 'exterior' && test.clear
+        setWhy(
+          canGlide
+            ? 'glide-out'
+            : reduced ? 'fade-out:reduced-motion'
+            : next !== 'exterior' ? 'fade-out:cutaway-shell'
+            : `fade-out:${test.blockedBy ?? 'blocked'}`,
+        )
+        const applyTarget = () => {
+          if (next === 'cutaway') setView('inside')
+          else setView(lastAngle.current)
+        }
+        if (canGlide) {
+          setExitKind('glide')
+          setBusy(true)
+          afterExit.current = applyTarget
+          setLeaving(true)
+        } else {
+          setExitKind('snap')
+          void curtained(() => {
+            setWalk(false)
+            applyTarget()
+          })
+        }
+        return
+      }
+
+      // Exterior to cutaway and back. No curtain: the roof already lifts
+      // away rather than blinking out, and that animation is the point.
+      setView(next === 'cutaway' ? 'inside' : lastAngle.current)
+    },
+    [busy, mode, reduced, setWalk, setView, FADE_OUT, FADE_HOLD, FADE_IN],
+  )
 
   usePersistence()
 
@@ -201,12 +404,12 @@ export default function App() {
     const key = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
       if (selected) setSelected(null)
-      else if (walk) setWalk(false)
+      else if (walk) goTo(cameFrom.current)
       else if (presenting) setPresenting(false)
     }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
-  }, [selected, walk, presenting, setSelected, setWalk, setPresenting])
+  }, [selected, walk, presenting, setSelected, goTo, setPresenting])
 
   useEffect(() => {
     document.documentElement.lang = locale
@@ -317,8 +520,38 @@ export default function App() {
         presenting={presenting}
         reframe={reframe}
         walk={walk}
+        leaving={leaving}
+        intro={intro}
+        exit={exitKind}
         heading={heading}
+        walkReset={walkReset}
+        onArrived={onArrived}
+        onLeft={onLeft}
         onReady={onReady}
+      />
+
+      {/*
+        The curtain.
+
+        Used when a continuous camera move would pass through something
+        solid, or when the mode change has to put the roof back on. The
+        camera changes behind it, so nothing is ever animated through a
+        wall. Shell-coloured rather than black: a product configurator that
+        blinks to black reads as a page load.
+
+        It sits ABOVE the canvas and the markers and BELOW the interface.
+        The 3D view is what changes; the header, the configuration rail and
+        the price have not moved, and fading those would say that they had.
+      */}
+      <div
+        data-testid="curtain"
+        data-why={why}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[15] bg-shell"
+        style={{
+          opacity: curtain ? 1 : 0,
+          transition: `opacity ${curtain ? FADE_OUT : FADE_IN}ms ease-${curtain ? 'in' : 'out'}`,
+        }}
       />
 
       <SceneOverlay
@@ -449,7 +682,7 @@ export default function App() {
           <button
             type="button"
             data-testid="walk-enter"
-            onClick={() => setWalk(true)}
+            onClick={() => goTo('walk')}
             className="mt-2.5 w-full bg-ink px-3 py-1.5 text-xs font-medium text-white transition hover:opacity-90"
           >
             {t('walkEnter')}
@@ -457,7 +690,7 @@ export default function App() {
           <button
             type="button"
             data-testid="interior-exit"
-            onClick={() => setView('iso')}
+            onClick={() => goTo('exterior')}
             className="mt-1.5 w-full border border-line px-3 py-1.5 text-xs font-medium text-ink transition hover:bg-shell"
           >
             {t('interiorExit')}
@@ -498,6 +731,14 @@ export default function App() {
               </button>
             ))}
           </div>
+          <button
+            type="button"
+            data-testid="walk-reset"
+            onClick={() => setWalkReset((n) => n + 1)}
+            className="mt-2 w-full border border-line px-2 py-1 text-[11px] text-ink transition hover:bg-shell focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+          >
+            {t('walkResetView')}
+          </button>
           {!shown.includes('light') && (
             <p data-testid="walk-no-lamp" className="mt-2 text-[11px] leading-snug text-request">
               {t('walkNoLamp')}
@@ -507,7 +748,7 @@ export default function App() {
           <button
             type="button"
             data-testid="walk-exit"
-            onClick={() => setWalk(false)}
+            onClick={() => goTo(cameFrom.current)}
             className="mt-2.5 w-full border border-line px-3 py-1.5 text-xs font-medium text-ink transition hover:bg-shell"
           >
             {t('walkExit')}
@@ -526,7 +767,7 @@ export default function App() {
           <Presenter openable={leaves} onReview={() => setSummaryOpen(true)} />
         )}
         <OpenControls openable={leaves} hinges={hinges} />
-        <ViewButtons />
+        <ViewButtons mode={mode} busy={busy} onMode={goTo} />
       </div>
 
       {summaryOpen && <Summary onClose={() => setSummaryOpen(false)} />}

@@ -1087,3 +1087,68 @@ and names the mask.
 of the bad number. The cut was right for another reason — the screenshot was
 blown too — but the number that justified it was worth nothing, and that is
 exactly the kind of coincidence that hides a broken instrument.
+
+---
+
+## D-097 · The camera flies in only where the rays say it can
+
+**2026-12-13 · View transitions**
+`scene/path.ts` casts five rays per leg — a centre line and four offset by a
+shoulder — along the route from wherever the camera is, through a gate a
+stride outside the door and a threshold just inside, to the standing place.
+Every leg clear means a glide; anything solid means a cross-fade.
+**The rule:** the camera is never animated through geometry, and the branch
+taken is published on the curtain as `data-why` so it can be checked rather
+than believed. The harness measures the camera's distance from the tested
+polyline: 0.001 m over 162 samples.
+**What falls out of it:** you can only walk in through a door somebody has
+opened. That was not coded; it is what the test says.
+
+## D-098 · Anything that must agree with the first frame is a layout effect
+
+**2026-12-13 · View transitions**
+`useEffect` is passive. React may run it after the browser has painted, and
+R3F's loop is a `requestAnimationFrame` — so a frame was drawn with the tour
+already on and the effect not yet run, that frame moved the camera to the
+standing place, and the effect then recorded the camera's position as the
+place it had come from. Every exit afterwards tested a path from the seat to
+the seat, found it clear, and offered to glide a distance of zero.
+**The rule:** state that must be captured before the renderer can act on a
+prop is captured in `useLayoutEffect`.
+
+## D-099 · Lights are mounted all the time, at zero intensity
+
+**2026-12-13 · View transitions**
+Adding or removing a light changes every material's program and three
+recompiles the lot. Doing that when the customer asks to step inside cost a
+**500 ms stall**; the glide's first frame then carried half a second of delta
+and swallowed three quarters of the move.
+**The rule:** the interior rig is always in the scene and ramped by
+`anchorStore.inside01`, which also cross-fades the two rigs over the glide
+instead of swapping them at its end. First camera movement is now 32 ms after
+the click.
+**What it costs:** about 4 % of the exterior frame rate at a 6× CPU throttle,
+because every light that exists is evaluated in every fragment shader. Half
+of that came back by folding the interior's ambient into its hemisphere
+light. Measured both ways; the stall was the worse of the two.
+
+## D-100 · A mode change cuts the markers; motion fades them
+
+**2026-12-13 · View transitions**
+The 100 ms fade is right for ordinary camera motion, where the markers belong
+to the view still on screen. A change of mode replaces the scene, so those
+hundred milliseconds are the old view's furniture lying over the new one.
+Measured: two markers, every time.
+**The rule:** `frozen` hides with no transition at all.
+
+## D-101 · A generated file is still code, and can still be shadowed
+
+**2026-12-13 · View transitions**
+`viewpoints.py` already used `cx` for the standing position; the new
+entry-point code reused the name for the door's centre line, and `WALK.x`
+silently became 0.760 instead of 0.458 — the viewpoint moved into the
+doorway. Nothing looked wrong: the generated file was still well-formed and
+the camera still ended up somewhere inside the coop.
+**The rule:** the generator names its locals for what they are, and the
+browser harness asserts the published eye against the generated constants
+rather than against a remembered number.

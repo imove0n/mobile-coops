@@ -45,6 +45,19 @@ export interface Look {
 }
 
 /**
+ * Where you stand before you go in.
+ *
+ * On the door's own centre line, at eye height, a stride
+ * outside the wall. The way in is two legs - up to here, then
+ * through the doorway - and both are tested against the
+ * geometry before either is used. `y` is metres above the
+ * floor, like WALK.eye; `z` is the gate and `inZ` the
+ * threshold just inside. The opening itself is
+ * 0.80 x 1.95 m.
+ */
+export const ENTRY = { x: 0.760, y: 1.600, z: 2.301, inZ: 0.752 } as const
+
+/**
  * The interior batten, measured off the `light` part.
  *
  * A light goes here ONLY when that part is in the configuration,

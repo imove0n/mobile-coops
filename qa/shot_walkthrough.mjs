@@ -170,8 +170,8 @@ await shot('01-exterior')
 const outside = await frame()
 
 // ------------------------------------------------- enter from the bar --
-await page.click('[data-testid="walk-toggle"]')
-await page.waitForTimeout(1700)
+await page.click('[data-testid="mode-walk"]')
+await page.waitForTimeout(1900)
 await shot('02-inside', 0)
 expect('the tour panel is up', await page.locator('[data-testid="walk-panel"]').count() > 0, true)
 const at = await eye()
@@ -299,7 +299,7 @@ void lid
 
 // --------------------------------------------- back out, and no leak --
 await page.click('[data-testid="walk-exit"]')
-await page.waitForTimeout(1700)
+await page.waitForTimeout(1900)
 await shot('10-back-outside', 0)
 expect('the tour panel is gone', await page.locator('[data-testid="walk-panel"]').count(), 0)
 expect('the test hook is gone with it', await eye(), null)
@@ -310,27 +310,27 @@ expect('exterior markers are back', back.includes('wheels') || back.includes('sk
 
 // ------------------------------------------------- the three modes ----
 await page.click('[data-testid="view-presets"] [data-value="inside"]')
-await page.waitForTimeout(1700)
+await page.waitForTimeout(1900)
 await shot('11-cutaway', 0)
 const cut = await frame()
 expect('the cutaway still works', await page.locator('[data-testid="explode"]').count() > 0, true)
 await page.click('[data-testid="walk-enter"]')
-await page.waitForTimeout(1700)
+await page.waitForTimeout(1900)
 await shot('12-from-cutaway', 0)
 expect('and offers the way in', await page.locator('[data-testid="walk-panel"]').count() > 0, true)
 const roofOn = await frame()
 within('the shell is whole again inside (% different from the cutaway)', differ(cut, roofOn), 50, 100)
 await page.click('[data-testid="walk-exit"]')
-await page.waitForTimeout(1700)
+await page.waitForTimeout(1900)
 const cutAgain = await frame()
 within('and the cutaway comes back unchanged (% changed)', differ(cut, cutAgain), 0, 3)
 
 // three round trips, to catch anything that leaks a little each time
 for (let i = 0; i < 3; i++) {
-  await page.click('[data-testid="walk-toggle"]')
-  await page.waitForTimeout(1200)
-  await page.click('[data-testid="walk-toggle"]')
-  await page.waitForTimeout(1200)
+  await page.click('[data-testid="mode-walk"]')
+  await page.waitForTimeout(1900)
+  await page.click('[data-testid="mode-cutaway"]')
+  await page.waitForTimeout(1900)
 }
 const afterLoops = await frame()
 within('three round trips change nothing (% changed)', differ(cut, afterLoops), 0, 3)
@@ -339,8 +339,8 @@ await page.waitForTimeout(1500)
 
 // --------------------------------------------- configuration-aware ----
 await load('starter.skids')
-await page.click('[data-testid="walk-toggle"]')
-await page.waitForTimeout(1700)
+await page.click('[data-testid="mode-walk"]')
+await page.waitForTimeout(1900)
 await shot('13-starter-no-lamp', 0)
 expect('a Starter coop says it has no interior lamp', await page.locator('[data-testid="walk-no-lamp"]').count(), 1)
 const lightStarter = await brightness(PATCHES)
@@ -352,8 +352,8 @@ notes.push(`starter markers inside: ${starterMarks.join(', ')}`)
 expect('and no nest slider marker without the option', starterMarks.includes('nest_slider'), false)
 
 await load('elite.wheels.solar-skirt-nestSlider')
-await page.click('[data-testid="walk-toggle"]')
-await page.waitForTimeout(1700)
+await page.click('[data-testid="mode-walk"]')
+await page.waitForTimeout(1900)
 await shot('14-elite', 0)
 expect('an Elite coop does not', await page.locator('[data-testid="walk-no-lamp"]').count(), 0)
 
@@ -370,9 +370,9 @@ const dePage = await de.newPage()
 await dePage.goto('http://localhost:5175/?c=pro.wheels', { waitUntil: 'networkidle' })
 await dePage.waitForSelector('[data-testid="options-panel"]')
 await dePage.waitForTimeout(2800)
-expect('the cutaway is called Schnitt in German',
-  (await dePage.locator('[data-testid="view-presets"] [data-value="inside"]').innerText()).trim(), 'Schnitt')
-await dePage.click('[data-testid="walk-toggle"]')
+expect('the cutaway is called Schnittansicht in German',
+  (await dePage.locator('[data-testid="mode-cutaway"]').innerText()).trim(), 'Schnittansicht')
+await dePage.click('[data-testid="mode-walk"]')
 await dePage.waitForTimeout(1700)
 expect('the way out is named in German',
   (await dePage.locator('[data-testid="walk-exit"]').innerText()).trim(), 'Innenrundgang verlassen')
@@ -382,8 +382,8 @@ await de.close()
 // ---------------------------------------------------------- mobile ----
 await page.setViewportSize({ width: 390, height: 844 })
 await load('pro.wheels')
-await page.click('[data-testid="walk-toggle"]')
-await page.waitForTimeout(1700)
+await page.click('[data-testid="mode-walk"]')
+await page.waitForTimeout(1900)
 await shot('17-phone', 0)
 expect('the tour works on a phone', await page.locator('[data-testid="walk-panel"]').count() > 0, true)
 const phoneBefore = await frame()

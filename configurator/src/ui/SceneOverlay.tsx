@@ -245,7 +245,7 @@ export function SceneOverlay({ show, selected, interior, changed, onSelect }: Pr
     }
 
     anchorStore.onFrame = () => {
-      const { camera, canvas, lift, moving, insets } = anchorStore
+      const { camera, canvas, lift, moving, frozen, insets } = anchorStore
       const box = host.current
       if (!camera || !canvas || !box) return
       if (!w || !h) measure()
@@ -290,7 +290,7 @@ export function SceneOverlay({ show, selected, interior, changed, onSelect }: Pr
       // cost three raycast sweeps that nobody is waiting on, and the answer
       // the customer ends up looking at is computed from where things ended.
       const now = performance.now()
-      if (!moving && (anchorStore.dirty || now >= nextTail)) {
+      if (!moving && !frozen && (anchorStore.dirty || now >= nextTail)) {
         if (anchorStore.dirty) {
           anchorStore.dirty = false
           tailUntil = now + 560
@@ -300,17 +300,24 @@ export function SceneOverlay({ show, selected, interior, changed, onSelect }: Pr
         checkOcclusion()
         checkOverlap()
         written.clear()
-      } else if (moving) {
+      } else if (moving || frozen) {
         nextTail = Infinity
       }
 
       // --- write the states, and only when one has changed --------------
-      const hide = moving || !live.current.show
+      const hide = moving || frozen || !live.current.show
       if (faded !== hide) {
         faded = hide
-        box.style.transition = `opacity ${hide ? FADE_OUT_MS : FADE_IN_MS}ms ${
-          hide ? 'linear' : 'ease-out'
-        }`
+        // A mode change CUTS them, it does not fade them.
+        //
+        // The fade is right for ordinary camera motion, where the markers
+        // belong to the view that is still on screen. A change of mode is
+        // abrupt by nature - the scene behind is being replaced - and the
+        // markers belong to the view being left, so a hundred milliseconds
+        // of them hanging on is a hundred milliseconds of the wrong view's
+        // furniture over the new one. Measured: two of them, every time.
+        const ms = frozen ? 0 : hide ? FADE_OUT_MS : FADE_IN_MS
+        box.style.transition = `opacity ${ms}ms ${hide ? 'linear' : 'ease-out'}`
         box.style.opacity = hide ? '0' : '1'
         written.clear()
       }
