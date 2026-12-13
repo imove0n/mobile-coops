@@ -161,6 +161,37 @@ the pairs composited into `qa/photorealism/comparisons/`.
 | PH04-R14 | Settings saved | `[x]` | Constants at the head of `blender/studio.py`, with the measurements that produced them |
 | PH04-R15 | Browser calibration | `[-]` | **Deferred by the brief** to the next phase |
 
+---
+
+## Phase 05 — photorealism in the live WebGL configurator
+
+Delivered on branch `photorealism/product-accuracy`. **Evidence is browser
+screenshots**, in `qa/photorealism/enhanced-browser/` against the Phase 00
+live-site set in `qa/photorealism/baseline/`, composited into
+`qa/photorealism/comparisons-browser/`.
+
+| ID | Requirement | Status | Evidence |
+| --- | --- | --- | --- |
+| PH05-R01 | Stack preserved | `[x]` | React, Vite, R3F, three, Zustand, the GLTF pipeline, the configuration engine, the animations and the interior mode all untouched. Three files changed: `Scene.tsx`, `environment.ts`, and nothing else in `src/` |
+| PH05-R02 | Export pipeline intact | `[x]` | No change to `export.py`. Kit still 376,956 B; manifest, names, origins, hinge metadata, UVs, normals and material assignments unchanged |
+| PH05-R03 | Studio lighting in the browser | `[x]` | Key/fill/rim on the Blender directions, a generated equirect environment through PMREM, AgX |
+| PH05-R04 | Not ambient-only, not washed out | `[x]` | Measured contrast **3.91** against the photograph's 3.85. The first version was 1.54 — evenly lit and formless (D-079) |
+| PH05-R05 | Material parity | `[x]` | `check_textures.mjs`: 8×512, 2×256, 2×128 maps on the GPU, 0 console errors. Colour space handled at the source — data maps are Non-Color, only `pv_c` is sRGB |
+| PH05-R06 | Shadows ground the product | `[x]` | VSM with a 26-texel blur, plus live ContactShadows. Both re-render every frame, so neither can go stale (D-080) |
+| PH05-R07 | Shadows respond to configuration | `[x]` | `shoot_configurator.mjs` covers running-gear changes and every opening; no `frames` cap on ContactShadows |
+| PH05-R08 | Camera and interaction preserved | `[x]` | Not a line of `CameraRig`, `DIR`, `MARGIN` or the controls changed. All five presets, orbit, zoom and reset verified by `shot_viewer.mjs` |
+| PH05-R09 | Interior mode intact | `[x]` | `shot_interior.mjs` 0 failures, including **exterior restores exactly: 0 pixels moved** |
+| PH05-R10 | Share links | `[x]` | `shot_configuration.mjs` 0 failures |
+| PH05-R11 | Performance | `[x]` | **61.4 fps inside at a 6× CPU throttle**, up from 56.1. Payload 376,956 B against a 5 MB target. Hardware recorded below |
+| PH05-R12 | Four-way comparison | `[~]` | Three panes committed; the manufacturer's photograph is **not** in them, because committing it is forbidden. The comparison against it is the calibration table (D-082) |
+| PH05-R13 | Production build | `[x]` | Clean. 1,269,656 B JS — within noise of the 1,269,060 B before this phase |
+| PH05-R14 | No browser errors | `[x]` | 8 harnesses, 0 console errors |
+
+**Test hardware:** NVIDIA GeForce RTX 5070 via ANGLE/D3D11, headless Chrome,
+dpr 1. The raw frame rate saturates at the 200 fps rAF cap, so every figure
+quoted is at a **6× CPU throttle**, which is the only number on this machine
+that means anything.
+
 ### Wave 3 — category B (needed UV layers: approved and done)
 
 | ID | Requirement | Status |

@@ -194,3 +194,15 @@ them they settle most of the interior.
 | PR-031 | **Done, and not as an AO term.** The brief warns against artificial ambient occlusion and it is right: what reads as contact here is a 4 × 3 m key at a real distance and a fill at a sixth of it, path-traced. No AO node, no baked map, so no double shadows |
 | PR-005a | **Done** — the roof is out of near-black. `s07` resolves the fascia, the drip and the fixing line |
 | PR-032 | **Still open** — zoom-to-component for capture is a renderer/app feature, not a Blender one. It belongs with the browser calibration |
+
+---
+
+# ADDENDUM — photorealism Phase 05, 2026-12-13
+
+| ID | Outcome |
+| --- | --- |
+| PR-002 | **Closed in the browser too.** The albedo is still untouched; the browser's lighting is calibrated against the same photograph, and the lit green lands within 2% with the shaded green exact. D-078 |
+| PR-029 | **Done in the browser** — the studio environment replaces the overcast sky, generated in code so it ships in the bundle and works offline |
+| PR-030 | **Done in the browser** — exposure 1.75 under AgX, measured, not chosen |
+| PR-031 | **Done** — VSM shadows with a 26-texel blur plus live contact shadows. Still no AO term, baked or otherwise |
+| PR-032 | **Still open** — zoom-to-component for capture. It is a capture convenience, not a customer-facing feature, and nothing in this phase needed it |

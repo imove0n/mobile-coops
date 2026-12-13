@@ -1,64 +1,75 @@
 # PHOTOREALISM STATE
 
-**Updated:** 2026-12-13 (end of photorealism Phase 04)
+**Updated:** 2026-12-13 (end of photorealism Phase 05)
 
 | | |
 | --- | --- |
-| Baseline commit | `683fd41` (end of photorealism Phase 03) |
+| Baseline commit | `1d742c9` (end of photorealism Phase 04) |
 | Working branch | `photorealism/product-accuracy` |
 | `main` | untouched at `47c374b` |
-| Current phase | **Photorealism Phase 04 — studio lighting and camera** |
-| Phase status | Complete; evidence in `qa/photorealism/studio/` and `.../comparisons/` |
+| Current phase | **Photorealism Phase 05 — into the live configurator** |
+| Phase status | Complete; evidence is BROWSER screenshots in `qa/photorealism/enhanced-browser/` and `.../comparisons-browser/` |
 | Approval status | **Awaiting approval.** Nothing merged, nothing pushed |
 
 ## Done in this phase
 
-- `blender/studio.py` — a reusable product-photography scene: cyclorama,
-  key/fill/rim at real sizes, neutral gradient world, AgX. The evidence rig
-  in `render_views.py` is untouched, so every earlier before/after stays
-  reproducible. D-073.
-- **Exposure calibrated against the manufacturer's own studio shot** —
-  lit green within 2%, shaded green within 3%, contrast 4.03 against 3.85.
-  Closes PR-030. D-075.
-- **AgX chosen by measurement**, not preference: it lands the green exactly
-  where Filmic runs 20% hot and flattens the galvanising. D-074.
-- Thirteen reference renders and thirteen side-by-side composites.
-- A real interior cutaway: the ceiling comes off, not just the roof. D-077.
+Two files changed - `scene/Scene.tsx` and `scene/environment.ts` - and
+nothing else in `src/`.
 
-## The calibration, in one table
+- The overcast sky becomes a **studio environment**, still generated on a
+  canvas so it ships in the bundle and works offline.
+- Sun, hemisphere and two shaping lights become **key, fill and rim** on the
+  same directions as `blender/studio.py`.
+- Pasture becomes a neutral floor; the sky becomes a cyclorama wash.
+- ACES Filmic 1.5 becomes **AgX 1.75**, calibrated. D-078.
+- The key's shadow becomes a **variance shadow map** with a 26-texel blur,
+  because a softbox has a penumbra and a directional light does not. D-080.
 
-| | render | photograph | ratio |
+## The calibration
+
+| | browser | photograph | ratio |
 | --- | --- | --- | --- |
-| lit wall | 0.1714 **0.2195** 0.1500 | 0.1248 **0.2159** 0.1470 | 1.37 / **1.02** / 1.02 |
-| shaded wall | 0.0423 **0.0545** 0.0382 | 0.0331 **0.0561** 0.0409 | 1.28 / **0.97** / 0.93 |
-| lit : shade | **4.03** | **3.85** | 1.05 |
+| lit wall | 0.1845 **0.2195** 0.1845 | 0.1248 **0.2159** 0.1470 | 1.48 / **1.02** / 1.25 |
+| shaded wall | 0.0369 **0.0561** 0.0296 | 0.0331 **0.0561** 0.0409 | 1.11 / **1.00** / 0.72 |
+| lit : shade | **3.91** | **3.85** | 1.02 |
 
-Red runs 1.3x high and is reported rather than chased: the three reference
-photographs disagree with each other about R/G by more than that, and this
-render sits inside their spread.
+Five rounds of measurement. The first environment gave a contrast of 1.54 -
+evenly lit, no form - because in three a prefiltered environment map supplies
+the diffuse ambient as well as the specular. The fix is the one a real studio
+uses: dark walls, bright softboxes. D-079.
 
-## Nothing in the application changed
+## Measurements
 
-No geometry, no materials, no kit, no app source. The kit is still
-376,956 B, the audit still 456 pairs with 0 unexpected, 192 configurations,
-76 tests. This phase is Blender-side only, which is what the brief asked
-for - it defers the browser explicitly.
+| | Phase 04 | Phase 05 |
+| --- | --- | --- |
+| Kit | 376,956 B | **376,956 B** - unchanged |
+| JS bundle | 1,269,060 B | 1,269,656 B |
+| Payload against a 5 MB target | - | **0.36 MB** |
+| Draw calls, exterior / interior | 279 / 246 | **287 / 304** |
+| inside @6x throttle | 56.1 fps | **61.4 fps** |
+| Tests | 76 | **76** |
+| Harnesses | 8, 0 failures | **8, 0 failures, 0 console errors** |
+
+**Test hardware:** RTX 5070 via ANGLE/D3D11, headless Chrome, dpr 1. The raw
+frame rate saturates at the 200 fps rAF cap, so every figure is at a 6x CPU
+throttle.
 
 ## Blockers
 
-1. **PR-024 — the water tank.** Four photographs, three of them official
-   spec cards, against one untitled CAD illustration. The model still
-   follows the drawing. BioGreen's call; the recommendation is to build what
-   the photographs show.
-2. **Blender MCP**, if you want work done in your open session rather than
-   headless.
+1. **PR-024 - the water tank.** Four photographs, three of them official spec
+   cards, against one untitled CAD illustration. The model still follows the
+   drawing. BioGreen's call; the recommendation is to build what the
+   photographs show.
+2. **BE-R01 - the predator skirt** 60 mm below ground on skids in 48
+   configurations. The studio floor makes it worse, because the coop now
+   sits on a surface that reads as a real one.
+3. **Blender MCP**, if you want work done in your open session.
 
 ## Next action
 
-Owner reviews `qa/photorealism/comparisons/` - thirteen composites, the same
-camera under the old rig and the new studio - and approves or redirects.
+Owner reviews `qa/photorealism/comparisons-browser/` - twenty
+original-versus-enhanced pairs from the live site against this build, plus
+two three-pane strips with the Blender render in the middle - and approves
+or redirects.
 
-Next after that is the **browser**: three.js will not reproduce these numbers
-from the same settings, because it rasterises against an environment map
-where Cycles path-traces. That is the calibration the brief defers, and
-PR-032 (zoom-to-component for capture) belongs with it.
+The matrix is now clear apart from PR-024, PR-032 and the two open defects.

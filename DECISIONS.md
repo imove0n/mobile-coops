@@ -831,3 +831,76 @@ So the ceiling faces are deleted directly, in the render scene only, with
 attempt had only 5 mm and took the lining off the top of every wall, so the
 cutaway looked into a green box — which is exactly what the inside of this
 coop is not.
+
+### D-078 — AgX in the browser too, and calibrated the same way
+**2026-12-13 · Photorealism Phase 05**
+`gl.toneMapping = AgXToneMapping`, exposure 1.75, replacing ACES Filmic at
+1.5. three.js has had its own AgX since r160 and it is close enough to
+Blender's to calibrate against the same patches.
+
+| | browser | photograph | ratio |
+| --- | --- | --- | --- |
+| lit wall | 0.1845 **0.2195** 0.1845 | 0.1248 **0.2159** 0.1470 | 1.48 / **1.02** / 1.25 |
+| shaded wall | 0.0369 **0.0561** 0.0296 | 0.0331 **0.0561** 0.0409 | 1.11 / **1.00** / 0.72 |
+| lit : shade | **3.91** | **3.85** | 1.02 |
+
+**Green lands within 2% and the shaded green exactly; the contrast within
+2%.** Red runs about 1.5× and blue 1.25× the photograph's, where Blender ran
+1.37 and 1.02 — three.js's AgX is a little less saturated than Blender's, and
+a neutral environment adds desaturated light on top. Reported rather than
+chased, on the same grounds as D-075: the three reference photographs
+disagree with each other about R/G by more than the gap between any two of
+these.
+**The settings are NOT Blender's**, and could not be: three rasterises
+against a prefiltered environment map where Cycles path-traces a room. The
+measurement is what matches, not the numbers.
+
+### D-079 — The browser's studio environment is DARKER than Blender's
+**2026-12-13 · Photorealism Phase 05**
+The equirect gradient is linear ~0.25 at the zenith where the Blender world
+is 0.88, and the key and fill are painted on as bright blobs.
+**Why:** in three a prefiltered environment map supplies the diffuse ambient
+as well as the specular, so a map bright enough to *look* like a studio
+floods the shaded wall. Measured, the first version gave a lit : shade
+contrast of **1.54** where the photograph has 3.85 — the product was evenly
+lit and had no form at all.
+The fix is the one a real studio uses: **dark walls, bright softboxes.** The
+gradient is low and the blobs stay white, so metal still has a shape to
+mirror and the shaded wall still goes dark.
+
+### D-080 — Variance shadow maps, because a softbox has a penumbra
+**2026-12-13 · Photorealism Phase 05**
+`shadows={{ type: VSMShadowMap }}`, radius 26, 28 blur samples.
+**Why:** the key stands in for a 4 × 3 m softbox at 8 m, which throws a
+penumbra about a third of a metre wide. A directional light throws a hard
+edge, and PCF-soft has a fixed kernel that ignores `radius` — so the first
+cut put a hard black quadrilateral on a studio floor. VSM takes a blur
+radius, which is the only way to get a penumbra out of a light with no area.
+**The radius is in shadow-map TEXELS**, not world units: on a 2048 map across
+a 12 m camera, the 7 that looked reasonable is four centimetres.
+
+### D-081 — The fog IS the horizon, so it has to match the sweep
+**2026-12-13 · Photorealism Phase 05**
+Fog colour `#44454a`, matching the backdrop at the row the floor's far edge
+lands on.
+**Why:** the floor runs to 110 m and the fog's far plane is at 46 m, so
+everything beyond it is pure fog colour — the fog is not haze here, it is the
+horizon. Darkening the backdrop without moving the fog left a hard black
+stripe along the top of the canvas.
+**And the backdrop texture is square now.** three draws a plain-texture
+background with COVER behaviour, so an 8 × 256 gradient is scaled to the
+viewport's width and almost all of it ends up off-screen. That is why four
+rounds of changing it moved nothing: the patch that was supposed to be
+measuring the sweep was measuring the fog, and it read a constant 0.5089
+every time.
+
+### D-082 — The four-way comparison ships as three panes
+**2026-12-13 · Photorealism Phase 05**
+The brief asks for manufacturer reference / original browser / Blender render
+/ enhanced browser, side by side. The committed composites carry **three**:
+the manufacturer's photograph is not in them.
+**Why:** `AGENTS.md` forbids committing third-party reference photography,
+and a composite is a copy. The comparison against the photograph is still
+made — it is the calibration table above, which is a stronger claim than a
+visual pairing because it is a number anyone can re-measure with
+`qa/photorealism/calibrate_browser.mjs`.

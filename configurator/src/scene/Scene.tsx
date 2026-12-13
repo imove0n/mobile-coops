@@ -22,7 +22,8 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import {
-  ACESFilmicToneMapping,
+  AgXToneMapping,
+  VSMShadowMap,
   Box3,
   MathUtils,
   PMREMGenerator,
@@ -31,7 +32,39 @@ import {
 } from 'three'
 import { anchorStore } from './anchors'
 import { Coop } from './Coop'
-import { OVERCAST, backdropTexture, skyTexture } from './environment'
+import { STUDIO, studioBackdrop, studioTexture } from './environment'
+
+/**
+ * The studio, in four numbers - calibrated, not chosen.
+ *
+ * The loop is the same one blender/studio.py went through, run against a
+ * BROWSER screenshot instead of a Cycles render: shoot the three-quarter
+ * view, sample the lit door wall and the shaded side wall, compare with the
+ * same patches on 26-Q0040-SP-01-hauptbild.jpg. See
+ * qa/photorealism/calibrate_browser.mjs, which prints the comparison.
+ *
+ * three.js will not reproduce Blender's numbers from Blender's settings - it
+ * rasterises against a prefiltered environment map where Cycles path-traces
+ * a room - so the SETTINGS differ and the MEASUREMENT is what matches.
+ */
+// Where these land, measured on a 1280 x 860 browser screenshot against
+// the same patches on the hero photograph:
+//
+//     lit    0.1845 0.2195 0.1845   want 0.1248 0.2159 0.1470
+//     shade  0.0369 0.0561 0.0296   want 0.0331 0.0561 0.0409
+//     contrast 3.91                 want 3.85
+//
+// Green lands within 2% and the shaded green exactly; the contrast within
+// 2%. Red runs about 1.5x and blue 1.25x the photograph's, where Blender
+// ran 1.37 and 1.02 - three.js's AgX is a little less saturated than
+// Blender's, and the neutral environment adds desaturated light on top.
+// Reported rather than chased: the three reference photographs disagree
+// with each other about R/G by more than the gap between any two of these.
+const STUDIO_EXPOSURE = 1.75
+const STUDIO_KEY = 9.6
+const STUDIO_FILL = 0.5
+const STUDIO_RIM = 1.0
+const STUDIO_AMBIENT = 0.26
 import { useKit } from './useKit'
 import type { Hinges } from '../logic/openings'
 import { useConfigStore, type ViewPreset } from '../store/useConfigStore'
@@ -408,14 +441,14 @@ function PublishCamera() {
 function Sky() {
   const { gl, scene } = useThree()
   useEffect(() => {
-    const sky = skyTexture(OVERCAST)
+    const sky = studioTexture(STUDIO)
     const pmrem = new PMREMGenerator(gl)
     const target = pmrem.fromEquirectangular(sky)
     scene.environment = target.texture
     // The materials carry their own envMapIntensity now (scene/materials.ts),
     // so this stays at 1 and each surface decides how much it mirrors.
     scene.environmentIntensity = 1
-    const backdrop = backdropTexture(OVERCAST)
+    const backdrop = studioBackdrop()
     scene.background = backdrop
     return () => {
       scene.environment = null
@@ -432,9 +465,12 @@ function Sky() {
 function Ground() {
   return (
     <>
+      {/* The studio floor. Neutral grey, matching the cyclorama in
+          blender/studio.py - which is a fraction COOLER than neutral on
+          purpose, because a warm sweep measurably tinted the product. */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.002, 0]} receiveShadow>
         <planeGeometry args={[220, 220]} />
-        <meshStandardMaterial color="#56613c" roughness={0.98} />
+        <meshStandardMaterial color="#b4b5b8" roughness={0.72} metalness={0} />
       </mesh>
       <ContactShadows
         position={[0, 0.004, 0]}
@@ -497,29 +533,47 @@ export function Scene({ view, focus, presenting, reframe, onReady, ...coop }: Pr
 
   return (
     <Canvas
-      shadows
+      // Variance shadow maps, so the key's shadow can actually be BLURRED.
+      // A 4 x 3 m softbox throws a soft-edged shadow and a directional light
+      // throws a hard one; PCF-soft has a fixed kernel and ignores `radius`,
+      // so the first cut of this scene put a hard black quadrilateral on a
+      // studio floor. VSM takes a blur radius, which is the only way to get
+      // a penumbra out of a light that has no area.
+      shadows={{ type: VSMShadowMap }}
       dpr={[1, 2]}
       camera={{ position: [5.6, 3.4, 5.9], fov: 38, near: 0.1, far: 200 }}
       gl={{ antialias: true }}
-      // Filmic, and said out loud. The default is linear, which blows out the
-      // galvanising wherever the sun catches it and leaves the dark olive flat
-      // everywhere else - the two surfaces this product is made of.
+      // AgX, to match the offline renders - and chosen there by measurement,
+      // not preference: at the same lights it lands the green exactly on the
+      // manufacturer's studio photograph where ACES/Filmic run hot and
+      // compress the galvanising on the way up, so the spangle stops reading
+      // at the exposures product photography actually uses. three.js has had
+      // its own AgX since r160 and it is close enough to Blender's to
+      // calibrate against the same patches. See DECISIONS D-074, D-078.
       onCreated={({ gl }) => {
-        gl.toneMapping = ACESFilmicToneMapping
-        gl.toneMappingExposure = 1.5
+        gl.toneMapping = AgXToneMapping
+        gl.toneMappingExposure = STUDIO_EXPOSURE
       }}
       data-testid="scene"
     >
-      {/* Reaches the backdrop's own horizon colour, so the ground plane's far
-          edge dissolves instead of drawing a hard line across the sky. */}
-      <fog attach="fog" args={['#c9cfd6', 18, 46]} />
+      {/* The floor runs to 110 m, so everything past 52 m is pure fog
+          colour - which means the fog IS the horizon, and it has to be the
+          same value as the backdrop behind it or the join draws a hard line
+          across the sweep. It did: darkening the backdrop without moving
+          this left a black stripe along the top of the canvas.
+          #44454a is the backdrop's own value at the row the floor's far
+          edge lands on. */}
+      <fog attach="fog" args={['#44454a', 18, 46]} />
 
-      {/* The sun. Lower and warmer than a studio key, because every
-          photograph of this product was taken in German daylight. */}
+      {/* KEY. The same direction as the 4 x 3 m softbox in studio.py,
+          converted from Blender's Z-up to three's Y-up: (-4.2, -4.6, 6.6)
+          becomes (-4.2, 6.6, 4.6). A directional light is not an area
+          light, so the shadow it throws is harder than Cycles' - which is
+          what ContactShadows below is for. */}
       <directionalLight
-        position={[5.2, 6.4, 3.6]}
-        intensity={2.6}
-        color="#fff4e2"
+        position={[-4.2, 6.6, 4.6]}
+        intensity={STUDIO_KEY}
+        color="#ffffff"
         castShadow
         // 1024 on a phone: the shadow is a quarter of the pixels and nobody
         // is inspecting its edge on a 390 px screen.
@@ -534,17 +588,25 @@ export function Scene({ view, focus, presenting, reframe, onReady, ...coop }: Pr
         shadow-camera-bottom={-6}
         shadow-bias={-0.0004}
         shadow-normalBias={0.02}
+        // VSM blurs in SHADOW-MAP TEXELS, not world units: on a 2048 map
+        // across a 12 m camera, a radius of 7 is four centimetres of
+        // penumbra and the shadow still had a drawn edge. The softbox it
+        // stands in for is 4 x 3 m at 8 m, which throws a penumbra of
+        // roughly a third of a metre - about 55 texels.
+        shadow-radius={26}
+        shadow-blurSamples={28}
       />
-      {/* Sky above, pasture below. The environment now does most of the
-          ambient work, so this is support rather than the main event. */}
-      <hemisphereLight args={['#c7d2e0', '#55603f', 1.3]} />
-      {/* A cool rim from behind, to lift the dark olive off the backdrop.
-          The one piece of pure product-photography staging in the scene. */}
-      <directionalLight position={[-5.5, 3.2, -5.0]} intensity={0.75} color="#9fb6cc" />
-      {/* And a soft fill from the camera side. The body is a very dark olive:
-          without this the shaded wall goes to near-black and the ribs, the
-          seams and the door furniture all disappear into it. */}
-      <directionalLight position={[2.4, 2.0, 6.0]} intensity={0.55} color="#dde6f0" />
+      {/* Lit ceiling over an unlit floor - the studio equivalent of sky
+          over pasture. The environment map does most of the ambient work;
+          this keeps the underside of the chassis from going to black. */}
+      <hemisphereLight args={['#eef0f2', '#8d8e90', STUDIO_AMBIENT]} />
+      {/* FILL, from studio.py's (7.4, -4.2, 3.0). A SIXTH of the key, not a
+          quarter: a quarter erased the shadow the key had just made, and the
+          measured contrast fell to 2.57 against the photograph's 3.85. */}
+      <directionalLight position={[7.4, 3.0, 4.2]} intensity={STUDIO_FILL} color="#f2f4f7" />
+      {/* RIM, from studio.py's (2.0, 6.0, 4.6) - behind and high, to lift
+          the far corner post off the sweep. */}
+      <directionalLight position={[2.0, 4.6, -6.0]} intensity={STUDIO_RIM} color="#ffffff" />
 
       <Sky />
       <PublishCamera />
