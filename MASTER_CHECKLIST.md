@@ -401,3 +401,44 @@ report `enhancement-notes/hotspot-system.md`.
 | BI-R27 | Sequential browser evidence during motion and after settling | `[x]` — 15 before/after pairs in `qa/hotspots/compare/` |
 | BI-R28 | Existing tests pass; new ones added | `[x]` — 89, up from 76; all eight existing harnesses clean |
 | BI-R29 | Contextual grouping of close components | `[ ]` — deliberately not built; a grouped marker would have to name something the product does not have |
+
+## BLOCK J — immersive first-person interior
+
+Branch `experience/hotspot-system`. Evidence: `qa/walkthrough/`, report
+`enhancement-notes/interior-tour.md`, measurement `blender/viewpoints.py`.
+
+| ID | Requirement | Status |
+| --- | --- | --- |
+| BJ-R01 | Existing camera architecture audited before adding to it | `[x]` — presets, OrbitControls, damping, cutaway, manifest, floor and ceiling heights, equipment positions |
+| BJ-R02 | Three separate modes: exterior, cutaway, first person | `[x]` — `view` presets, `view === 'inside' && !walk`, `walk` |
+| BJ-R03 | Existing cutaway preserved | `[x]` — `cutaway()` and its tests untouched; cutaway frame identical after a round trip |
+| BJ-R04 | Camera position measured from the geometry, not chosen | `[x]` — plan occupancy map, 20 mm grid; one island, 0.07 m² at (0.458, 0.752) |
+| BJ-R05 | Eye height realistic and inside the clear height | `[x]` — 1.60 m under 2.03 m of headroom; follows the roof, never raises it |
+| BJ-R06 | Position relative to the floor, accounting for the lift | `[x]` — `lift + WALK.floor + WALK.eye`; published eye Y 2.020 on wheels |
+| BJ-R07 | Clear of walls, doors, nest, feeder, tank, perches | `[x]` — 0.35 m clearance at the viewpoint, body radius 0.25 m |
+| BJ-R08 | Exterior orbit controls disabled inside | `[x]` — `enabled={!walk}`; the two schemes can never both be live |
+| BJ-R09 | Dedicated look controls, drag on desktop and touch | `[x]` — pointer events; a full-width drag turns the view 97° |
+| BJ-R10 | No pointer lock required | `[x]` — not used at all |
+| BJ-R11 | Field of view 65–75°, no fisheye, sensible near plane | `[x]` — 70°, zoom 48–78°, near left at 0.1 m (nearest fitting 0.29 m) |
+| BJ-R12 | Camera cannot leave the interior | `[x]` — 32,000 px of drag in eight directions and a full zoom sweep: eye unchanged to the millimetre |
+| BJ-R13 | Camera cannot zoom through surfaces | `[x]` — zoom changes the field of view only |
+| BJ-R14 | Vertical look limited, no flip | `[x]` — ±72° measured at both stops |
+| BJ-R15 | Roof, ceiling and solid walls restored inside | `[x]` — cutaway stands down; 59 % of the frame differs from the cutaway at the same point |
+| BJ-R16 | No light leaking through solid walls | `[x]` — fill and rim hidden, hemisphere dropped, environment 1.0 → 0.20 |
+| BJ-R17 | Interior readable, not dark and not washed out | `[x]` — walls 0.72–0.77, floor 0.47, 1 % clipped |
+| BJ-R18 | The interior lamp behaves as configured equipment | `[x]` — light only when the `light` part is present; Starter ceiling 0.442 against Pro 0.733 |
+| BJ-R19 | No invented lighting equipment | `[x]` — the two presentation sources are ambient and a point at the eye, both documented |
+| BJ-R20 | Interior equipment reflects the configuration | `[x]` — no nest slider marker without the option; Starter names the missing lamp |
+| BJ-R21 | Interior-specific hotspots, no exterior clutter | `[x]` — seven exterior components asserted absent |
+| BJ-R22 | Markers hidden while looking, back when settled | `[x]` — 0 while dragging, back afterwards |
+| BJ-R23 | Selecting a fitting describes it and offers its mechanism | `[x]` — panel opens; nest lid opened and shut, interior restored to 0 % changed |
+| BJ-R24 | Camera never moved through walls to focus a component | `[x]` — `CameraRig` returns early while walking; the camera is fixed |
+| BJ-R25 | Verified viewpoints only | `[x]` — one position, four measured headings; the sweep in §1 of the report is the argument |
+| BJ-R26 | Persistent, clearly visible exit | `[x]` — panel button, view-bar toggle, any camera preset, and Escape |
+| BJ-R27 | Exit restores the previous camera state without a reload | `[x]` — 0 % of the frame changed across one round trip and across three |
+| BJ-R28 | Configuration changes while inside keep a valid camera | `[x]` — eye unchanged; the measurement includes every interior part of every option, and the mutually exclusive ones together |
+| BJ-R29 | German and English complete | `[x]` — asserted in a German context: *Schnitt*, *Innenrundgang verlassen* |
+| BJ-R30 | Desktop and mobile both work | `[x]` — 1440×900 and 390×844; touch drag turns the view and moves nothing |
+| BJ-R31 | No state leaks between modes | `[x]` — three round trips, 0 % changed; the test hook is removed on exit |
+| BJ-R32 | Existing tests and harnesses pass | `[x]` — 89 tests, 192 configurations, nine harnesses, 0 console errors |
+| BJ-R33 | Demonstration recording | `[x]` — `qa/walkthrough/tour.webm` |

@@ -1,6 +1,6 @@
 # CURRENT STATE
 
-**Updated:** 2026-12-13 (end of the hotspot phase)
+**Updated:** 2026-12-13 (end of the interior-tour phase)
 
 | | |
 | --- | --- |
@@ -8,7 +8,7 @@
 | Working branch | `experience/hotspot-system`, from `b32782b` |
 | `main` | **`d3df7d1`** — the user merged PR #1 (`enhancement/premium-3d-experience`) themselves. Never pushed to or merged by this work. |
 | Pushed | `enhancement/premium-3d-experience` → `097c8f6`; `photorealism/product-accuracy` → `b32782b`. The hotspot branch is local. |
-| Current phase | **Hotspot system and camera synchronisation** |
+| Current phase | **Immersive first-person interior** |
 | Phase status | Work complete; **awaiting approval** |
 | Approval status | Enhancement Phases 00–10, Blocks B and C, the bevels, and photorealism Phases 00–06: approved and delivered. **No deployment approved.** |
 | First change to the geometry pipeline | Phase 03, materials only |
@@ -319,6 +319,23 @@ URL is public). **Nothing proceeds until approved.**
 - Markers redesigned: 26 px disc, thin border, plus; 44 px touch target.
 - 35 browser checks, 0 failures. 89 tests (up from 76). 192 configurations.
   All eight existing harnesses clean. Draw calls unchanged at 287/304.
+
+## Completed in the interior-tour phase
+
+- Where a customer can stand is **measured**: a 20 mm plan occupancy map over
+  the column a standing body sweeps. One island, 0.07 m², at kit
+  (0.458, 0.752), the same at every body radius from 0.18 to 0.30 m.
+- Three modes, separate: exterior presets, cutaway (*Schnitt*), and the
+  first-person tour (*Innenrundgang*). The cutaway's own logic is untouched.
+- The camera stands and turns; it does not travel. 32,000 px of drag in eight
+  directions and a full zoom sweep leave the eye unchanged to the millimetre.
+- Interior lighting: the two leaking lights hidden, the environment down from
+  1.0 to 0.20, and the modelled batten lit only when the configuration carries
+  it — Starter ceiling 0.442 against Pro 0.733.
+- 48 browser checks, 0 failures. 89 tests, 192 configurations, nine harnesses,
+  0 console errors. Draw calls inside 277, against 287 outside and 304 in the
+  cutaway.
+- `qa/walkthrough/tour.webm` records the tour end to end.
 
 ## Blockers and open decisions
 

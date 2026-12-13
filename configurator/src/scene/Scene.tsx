@@ -66,6 +66,7 @@ const STUDIO_FILL = 0.5
 const STUDIO_RIM = 1.0
 const STUDIO_AMBIENT = 0.26
 import { useKit } from './useKit'
+import { Walk, type Heading } from './Walk'
 import type { Hinges } from '../logic/openings'
 import { useConfigStore, type ViewPreset } from '../store/useConfigStore'
 
@@ -163,6 +164,8 @@ interface RigProps {
   presenting: boolean
   /** Bumped by "reset view": re-frame where we stand. */
   reframe: number
+  /** True while the first-person view owns the camera. */
+  walk: boolean
   controls: React.RefObject<OrbitControlsImpl | null>
 }
 
@@ -174,7 +177,7 @@ interface RigProps {
  * know that the drawbar is folded out or that a phone has covered the bottom
  * half of the canvas.
  */
-function CameraRig({ view, signature, focus, presenting, reframe, controls }: RigProps) {
+function CameraRig({ view, signature, focus, presenting, reframe, walk, controls }: RigProps) {
   const { camera, scene, size } = useThree()
   const panel = useInsets()
   // In presentation mode the interface has stepped back, so the coop gets the
@@ -206,6 +209,7 @@ function CameraRig({ view, signature, focus, presenting, reframe, controls }: Ri
   }, [
     view,
     signature,
+    walk,
     presenting,
     reframe,
     size.width,
@@ -234,6 +238,12 @@ function CameraRig({ view, signature, focus, presenting, reframe, controls }: Ri
   }, [controls])
 
   useFrame((_, dt) => {
+    // Inside, the camera belongs to Walk. Framing it to the bounds of a
+    // coop you are standing in would throw you out of it.
+    if (walk) {
+      move.current = null
+      return
+    }
     // The glide, if one is running.
     const m = move.current
     if (m) {
@@ -494,7 +504,10 @@ function Projector({ controls }: { controls: React.RefObject<OrbitControlsImpl |
     }
   }, [controls])
 
-  const probe = useRef({ ax: 0, ay: 0, bx: 0, by: 0, has: false, lastMotion: 0 })
+  const probe = useRef({
+    ax: 0, ay: 0, bx: 0, by: 0, has: false, lastMotion: 0,
+    seat: new Vector3(), reseat: true,
+  })
   const a = useRef(new Vector3())
   const b = useRef(new Vector3())
 
@@ -505,12 +518,25 @@ function Projector({ controls }: { controls: React.RefObject<OrbitControlsImpl |
     cam.updateMatrixWorld()
     cam.matrixWorldInverse.copy(cam.matrixWorld).invert()
 
-    // Two points fixed in the world - the orbit target and a metre above it -
-    // projected into the screen. Whatever the camera did, if neither of them
-    // moved, nothing the customer can see moved either.
-    const target = controls.current?.target
+    // Two points fixed in the world, projected into the screen. Whatever
+    // the camera did, if neither of them moved, nothing the customer can
+    // see moved either.
+    //
+    // They used to be the orbit target and a metre above it, which has no
+    // meaning inside: there the camera turns on the spot and the orbit
+    // target never moves at all, so a view swinging right round would
+    // register as perfectly still and the markers would never get out of
+    // the way. The probe now seats itself two metres in front of wherever
+    // the camera is looking and re-seats when it leaves the frame, so it is
+    // a fixed world point in both modes without knowing which one it is in.
     const p = probe.current
-    a.current.copy(target ?? ORIGIN)
+    if (p.reseat) {
+      p.reseat = false
+      cam.getWorldDirection(a.current)
+      a.current.multiplyScalar(2).add(cam.position)
+      p.seat.copy(a.current)
+    }
+    a.current.copy(p.seat)
     b.current.copy(a.current)
     b.current.y += 1
     a.current.project(cam)
@@ -523,6 +549,11 @@ function Projector({ controls }: { controls: React.RefObject<OrbitControlsImpl |
     const shift = p.has
       ? Math.max(Math.hypot(ax - p.ax, ay - p.ay), Math.hypot(bx - p.bx, by - p.by))
       : 0
+    // Gone off the edge, or round behind: pick a new point next frame and
+    // treat this one as no reading rather than as a jump.
+    if (a.current.z > 1 || Math.abs(a.current.x) > 1.4 || Math.abs(a.current.y) > 1.4) {
+      p.reseat = true
+    }
     p.ax = ax
     p.ay = ay
     p.bx = bx
@@ -548,9 +579,7 @@ function Projector({ controls }: { controls: React.RefObject<OrbitControlsImpl |
   return null
 }
 
-const ORIGIN = new Vector3()
-
-function Sky() {
+function Sky({ walk }: { walk: boolean }) {
   const { gl, scene } = useThree()
   useEffect(() => {
     const sky = studioTexture(STUDIO)
@@ -560,6 +589,7 @@ function Sky() {
     // The materials carry their own envMapIntensity now (scene/materials.ts),
     // so this stays at 1 and each surface decides how much it mirrors.
     scene.environmentIntensity = 1
+    // Set again below for the interior; this is the exterior value.
     const backdrop = studioBackdrop()
     scene.background = backdrop
     return () => {
@@ -571,6 +601,23 @@ function Sky() {
       backdrop.dispose()
     }
   }, [gl, scene])
+
+  /**
+   * An environment map cannot know there are walls.
+   *
+   * Image-based lighting answers "what sky is above this surface" by
+   * sampling a cube, and nothing in that question involves the 40 mm panel
+   * between the surface and the sky. Outside that is what makes the
+   * galvanising read; inside it floods a closed box with daylight that
+   * never got in, and the room loses any sense of being a room.
+   *
+   * Turning it down is the honest direction: less light arriving through
+   * solid walls. It is not turned off, because the only alternative source
+   * of fill would be a lamp this configuration may not have.
+   */
+  useEffect(() => {
+    scene.environmentIntensity = walk ? 0.20 : 1
+  }, [scene, walk])
   return null
 }
 
@@ -631,10 +678,23 @@ type Props = CoopProps & {
   focus: Focus | null
   presenting: boolean
   reframe: number
+  /** The first-person interior: a third way of looking. See scene/Walk.tsx. */
+  walk: boolean
+  /** A heading the customer asked for while inside. */
+  heading: Heading | null
   onReady: () => void
 }
 
-export function Scene({ view, focus, presenting, reframe, onReady, ...coop }: Props) {
+export function Scene({
+  view,
+  focus,
+  presenting,
+  reframe,
+  walk,
+  heading,
+  onReady,
+  ...coop
+}: Props) {
   const controls = useRef<OrbitControlsImpl | null>(null)
   // What is on the coop, and how high it stands. Both change the bounds the
   // camera has to frame.
@@ -711,16 +771,20 @@ export function Scene({ view, focus, presenting, reframe, onReady, ...coop }: Pr
       {/* Lit ceiling over an unlit floor - the studio equivalent of sky
           over pasture. The environment map does most of the ambient work;
           this keeps the underside of the chassis from going to black. */}
-      <hemisphereLight args={['#eef0f2', '#8d8e90', STUDIO_AMBIENT]} />
+      {!walk && <hemisphereLight args={['#eef0f2', '#8d8e90', STUDIO_AMBIENT]} />}
       {/* FILL, from studio.py's (7.4, -4.2, 3.0). A SIXTH of the key, not a
           quarter: a quarter erased the shadow the key had just made, and the
           measured contrast fell to 2.57 against the photograph's 3.85. */}
-      <directionalLight position={[7.4, 3.0, 4.2]} intensity={STUDIO_FILL} color="#f2f4f7" />
+      {!walk && (
+        <directionalLight position={[7.4, 3.0, 4.2]} intensity={STUDIO_FILL} color="#f2f4f7" />
+      )}
       {/* RIM, from studio.py's (2.0, 6.0, 4.6) - behind and high, to lift
           the far corner post off the sweep. */}
-      <directionalLight position={[2.0, 4.6, -6.0]} intensity={STUDIO_RIM} color="#ffffff" />
+      {!walk && (
+        <directionalLight position={[2.0, 4.6, -6.0]} intensity={STUDIO_RIM} color="#ffffff" />
+      )}
 
-      <Sky />
+      <Sky walk={walk} />
       <Projector controls={controls} />
       <Ground />
 
@@ -734,16 +798,25 @@ export function Scene({ view, focus, presenting, reframe, onReady, ...coop }: Pr
         focus={focus}
         presenting={presenting}
         reframe={reframe}
+        walk={walk}
+        controls={controls}
+      />
+      <Walk
+        on={walk}
+        lift={coop.lift}
+        lamp={coop.parts.includes('light')}
+        heading={heading}
         controls={controls}
       />
       <AdaptiveQuality controls={controls} />
       <OrbitControls
         ref={controls}
+        enabled={!walk}
         enablePan={false}
         // Presentation mode: the coop turns slowly and the interface gets out
         // of the way. A way of LOOKING, like the interior view - it changes
         // nothing that was ordered and never reaches the share link.
-        autoRotate={presenting}
+        autoRotate={presenting && !walk}
         autoRotateSpeed={0.45}
         // Starting values only; CameraRig narrows them to the object once it
         // knows how big it is.

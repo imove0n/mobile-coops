@@ -1015,3 +1015,75 @@ grouped marker has to be named, and the only honest name for "the wheel and
 the skid together" is one this product does not have.
 **The rule:** close markers are suppressed by priority, not merged. Same rule
 as D-033: the model may say less than the product, never more.
+
+---
+
+## D-091 · Where a customer stands is measured, and there is one of them
+
+**2026-12-13 · Interior tour**
+`blender/viewpoints.py` projects every triangle of every solid thing inside
+the coop into a 20 mm plan grid — counting only the triangles whose height
+range overlaps the column a standing body sweeps — and distance-transforms
+what is left. At a 0.25 m body radius the answer is **one island of 0.07 m²**
+at (0.458, 0.752), and it is the same island at every radius from 0.18 to
+0.30 m.
+**The rule:** the camera position and the four headings are generated into
+`scene/viewpoints.ts` by that script and never edited by hand.
+**Why it is written down:** the brief asked for two or three viewpoints and
+the geometry permits one. Reporting one, with the sweep that proves it, is
+the answer; inventing a second would have been the easy thing.
+
+## D-092 · A sparse test of a column is not a test of a column
+
+**2026-12-13 · Interior tour**
+The first clearance map cast horizontal rays at four heights and reported the
+best standing position in the coop to be on top of the droppings grid, inside
+the perch ladder. The lowest sample grazed the grid's top surface; the rays at
+head height passed between the rungs.
+**Why it is written down:** the wrong answer was specific, confident and
+plausible — 0.59 m of clearance, better than the right answer's 0.35 — and
+the only thing that exposed it was knowing where the furniture is.
+
+## D-093 · No walking inside
+
+**2026-12-13 · Interior tour**
+The floor a body fits on is 0.07 m² in one patch by the door. A walking
+system over that is a collision system nobody can test.
+**The rule:** the camera stands at the measured point and turns. It cannot
+escape, cannot clip a wall and cannot end up inside the feeder — not because
+something stops it, but because there is nothing to stop. Zoom changes the
+field of view, which also moves nothing.
+**How a breach shows:** `qa/shot_walkthrough.mjs` drags 32,000 px in eight
+directions, runs the zoom to both stops, and reads the eye back.
+
+## D-094 · One Escape, innermost first
+
+**2026-12-13 · Interior tour**
+Three separate listeners, one per thing that can take over the screen, all
+firing together. Harmless until the tour arrived, when Escape to close a
+fitting's panel also put the customer back outside.
+**The rule:** one handler, ordered — selection, then the tour, then
+presentation.
+
+## D-095 · One reading of "indoors"
+
+**2026-12-13 · Interior tour**
+The markers asked `inside || walk`; the rule that clears a selection the view
+no longer offers asked `inside` alone. Clicking the feeder from inside
+selected it and immediately deselected it.
+**The rule:** the predicate that decides what is reachable lives in one place
+and both call it.
+
+## D-096 · Measure the render, not the interface
+
+**2026-12-13 · Interior tour**
+The first interior brightness reading said a quarter of the frame was blown.
+The canvas is full-screen with the header, the configuration rail, the tour
+panel and the open-controls painted over it, and most of those are white.
+Masked, the real figure was 1 %.
+**The rule:** any pixel measurement of the scene masks the interface first,
+and names the mask.
+**Why it is written down:** the lights had already been cut on the strength
+of the bad number. The cut was right for another reason — the screenshot was
+blown too — but the number that justified it was worth nothing, and that is
+exactly the kind of coincidence that hides a broken instrument.

@@ -76,6 +76,15 @@ interface State {
    * them away, and the preference survives a change of view.
    */
   hotspots: boolean
+  /**
+   * The first-person interior: the customer standing inside the coop.
+   *
+   * A third way of LOOKING, beside the exterior presets and the cutaway,
+   * and view state for the same reason as the rest: it changes nothing that
+   * was ordered and never reaches the share link. Separate from `view`
+   * because it does not frame the coop, it replaces the camera.
+   */
+  walk: boolean
 
   setPack: (pack: PackId) => void
   setRunning: (running: RunningId) => void
@@ -93,6 +102,7 @@ interface State {
   setExploded: (exploded: boolean) => void
   setPresenterOpen: (open: boolean) => void
   setHotspots: (on: boolean) => void
+  setWalk: (on: boolean) => void
   reset: () => void
 }
 
@@ -109,6 +119,7 @@ export const useConfigStore = create<State>((set) => ({
   exploded: false,
   presenterOpen: false,
   hotspots: true,
+  walk: false,
 
   setPack: (pack) =>
     set((s) => {
@@ -160,6 +171,9 @@ export const useConfigStore = create<State>((set) => ({
   setExploded: (exploded) => set({ exploded }),
   setPresenterOpen: (presenterOpen) => set({ presenterOpen }),
   setHotspots: (hotspots) => set({ hotspots }),
+  // Leaving the coop puts the exploded view away with it: it is a way of
+  // looking at the fittings from outside and means nothing from within.
+  setWalk: (walk) => set({ walk, exploded: false }),
 
   // Leaves swing shut too: a Reset that left the door hanging open would
   // not look like a reset.
@@ -177,6 +191,7 @@ export const useConfigStore = create<State>((set) => ({
       // resets the demo should get the application as a customer first
       // meets it, not as the last person left it.
       hotspots: true,
+  walk: false,
       reframe: s.reframe + 1,
     })),
 }))

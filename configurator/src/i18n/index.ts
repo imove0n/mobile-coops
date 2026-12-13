@@ -46,7 +46,10 @@ const STRINGS = {
   viewFront: { de: 'Vorne', en: 'Front' },
   viewSide: { de: 'Seite', en: 'Side' },
   viewTop: { de: 'Oben', en: 'Top' },
-  viewInside: { de: 'Innen', en: 'Inside' },
+  // The brief's own words for the three ways of looking. "Innen" became
+  // "Schnittansicht" because there are now two insides, and this is the one
+  // you look into rather than the one you stand in.
+  viewInside: { de: 'Schnitt', en: 'Cutaway' },
 
   // What opens, and the control that opens all of it at once. The label
   // keys match parts.openings() in Blender, which is what keeps a hinge
@@ -290,6 +293,26 @@ const STRINGS = {
   presentation: { de: 'Präsentation', en: 'Presentation' },
   // The words are the brief's own. "Bauteile" is the trade word a German
   // customer meets on a parts list, and it is what the markers point at.
+  walkEnter: { de: 'Innenrundgang', en: 'Step inside' },
+  walkExit: { de: 'Innenrundgang verlassen', en: 'Exit interior' },
+  walkTitle: { de: 'Innenrundgang', en: 'Interior tour' },
+  walkHint: {
+    de: 'Ziehen Sie, um sich umzusehen. Scrollen zoomt den Bildausschnitt.',
+    en: 'Drag to look around. Scrolling changes the field of view.',
+  },
+  walkWhere: {
+    de: 'Augenhöhe {eye} m über dem Boden · {head} m lichte Höhe',
+    en: 'Eye {eye} m above the floor · {head} m of headroom',
+  },
+  walkLook: { de: 'Hinsehen', en: 'Look at' },
+  lookNest: { de: 'Nest', en: 'Nest' },
+  lookPerches: { de: 'Sitzstangen', en: 'Perches' },
+  lookFeed: { de: 'Futter', en: 'Feeder' },
+  lookWater: { de: 'Wasser', en: 'Water' },
+  walkNoLamp: {
+    de: 'Ohne Innenleuchte — im Pro-Paket enthalten.',
+    en: 'No interior lamp — included from the Pro Pack.',
+  },
   hotspotsShow: { de: 'Bauteile anzeigen', en: 'Show components' },
   hotspotsHide: { de: 'Bauteile ausblenden', en: 'Hide components' },
   presentationExit: { de: 'Präsentation beenden', en: 'Exit presentation' },

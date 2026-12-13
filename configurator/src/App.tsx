@@ -14,9 +14,11 @@ import { CUTAWAY_HIDE, cutaway, resolveParts } from './logic/resolve'
 import { configFromLocation, encodeConfig, loadLocal, saveLocal } from './logic/share'
 import { DEFAULT_CONFIG, type Config } from './logic/types'
 import { Scene, type Focus } from './scene/Scene'
+import type { Heading } from './scene/Walk'
+import { LOOKS, WALK, type Look } from './scene/viewpoints'
 import { useManifest } from './scene/useKit'
 import { useConfigStore } from './store/useConfigStore'
-import { useLocale, useT } from './i18n'
+import { useLocale, useT, type StringKey } from './i18n'
 import { componentOf } from './scene/components'
 import { ComponentDetail } from './ui/ComponentDetail'
 import { Header } from './ui/Header'
@@ -148,6 +150,8 @@ export default function App() {
   const manifest = useManifest()
   const presenting = useConfigStore((s) => s.presenting)
   const hotspots = useConfigStore((s) => s.hotspots)
+  const walk = useConfigStore((s) => s.walk)
+  const setWalk = useConfigStore((s) => s.setWalk)
   const setView = useConfigStore((s) => s.setView)
   const presenterOpen = useConfigStore((s) => s.presenterOpen)
   const exploded = useConfigStore((s) => s.exploded)
@@ -171,24 +175,38 @@ export default function App() {
   }, [selected])
   const focus = pick && selected ? pick : changeFocus
 
+  // A heading the customer asked for inside. A nonce, like Focus, so asking
+  // for the same one twice still turns the view.
+  const [heading, setHeading] = useState<Heading | null>(null)
+  const headingNonce = useRef(0)
+  const lookAt = useCallback((look: Look) => {
+    setHeading({ yaw: look.yaw, pitch: look.pitch, nonce: ++headingNonce.current })
+  }, [])
+  useEffect(() => {
+    if (!walk) setHeading(null)
+  }, [walk])
+
   usePersistence()
 
-  // Escape is the way out of anything that has taken over the screen.
+  /**
+   * Escape, once, innermost first.
+   *
+   * This was three separate listeners, one per thing that can take over the
+   * screen, and all three fired together. It did not show until the tour
+   * arrived: pressing Escape to close a fitting's panel while standing
+   * inside the coop closed the panel AND put the customer back outside,
+   * which is not what one press of one key should do.
+   */
   useEffect(() => {
-    if (!presenting) return
-    const key = (e: KeyboardEvent) => e.key === 'Escape' && setPresenting(false)
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      if (selected) setSelected(null)
+      else if (walk) setWalk(false)
+      else if (presenting) setPresenting(false)
+    }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
-  }, [presenting, setPresenting])
-
-  // Escape also dismisses the component detail and returns the customer to
-  // ordinary exploration.
-  useEffect(() => {
-    if (!selected) return
-    const key = (e: KeyboardEvent) => e.key === 'Escape' && setSelected(null)
-    window.addEventListener('keydown', key)
-    return () => window.removeEventListener('keydown', key)
-  }, [selected, setSelected])
+  }, [selected, walk, presenting, setSelected, setWalk, setPresenting])
 
   useEffect(() => {
     document.documentElement.lang = locale
@@ -209,7 +227,11 @@ export default function App() {
   // what is ghosted and what comes off - it is tested and unchanged - but the
   // renderer fades the roof out over a few hundred milliseconds rather than
   // dropping it between one frame and the next.
-  const inside = view === 'inside'
+  // Three ways of looking, and only one at a time. `inside` is the CUTAWAY:
+  // the roof off and the walls ghosted, seen from outside. The first-person
+  // tour is `walk`, and it needs the shell whole, so the cutaway stands down
+  // while it is running rather than the two fighting over the same walls.
+  const inside = view === 'inside' && !walk
   const shown = parts
   const ghost = useMemo(() => cutaway(parts, inside).ghost, [parts, inside])
   const fade = useMemo(
@@ -247,9 +269,14 @@ export default function App() {
   useEffect(() => {
     if (!selected) return
     const c = componentOf(selected)
-    const reachable = inside ? !c?.outside : !c?.interior
+    // The SAME predicate the markers use. It was `inside` alone, which is
+    // the CUTAWAY, so standing in the coop and clicking the feeder selected
+    // it and then immediately deselected it - the panel flickered, and the
+    // Escape that was meant to close it fell through to the tour and put
+    // the customer back outside. Two readings of "indoors" in one file.
+    const reachable = inside || walk ? !c?.outside : !c?.interior
     if (!shown.includes(selected) || !reachable) setSelected(null)
-  }, [selected, shown, inside, setSelected])
+  }, [selected, shown, inside, walk, setSelected])
 
 
   // Which hinges exist comes from the kit, not from this file - see
@@ -289,13 +316,15 @@ export default function App() {
         focus={focus}
         presenting={presenting}
         reframe={reframe}
+        walk={walk}
+        heading={heading}
         onReady={onReady}
       />
 
       <SceneOverlay
         show={!presenting && hotspots}
         selected={selected}
-        interior={view === 'inside'}
+        interior={inside || walk}
         changed={changeFocus?.parts}
         onSelect={setSelected}
       />
@@ -414,13 +443,74 @@ export default function App() {
               {t('explodeNote')}
             </p>
           )}
+          {/* The cutaway shows the layout from outside; this is the way
+              to stand in it. Offered here because this is where a customer
+              is already looking at the inside. */}
+          <button
+            type="button"
+            data-testid="walk-enter"
+            onClick={() => setWalk(true)}
+            className="mt-2.5 w-full bg-ink px-3 py-1.5 text-xs font-medium text-white transition hover:opacity-90"
+          >
+            {t('walkEnter')}
+          </button>
           <button
             type="button"
             data-testid="interior-exit"
             onClick={() => setView('iso')}
-            className="mt-2.5 w-full border border-line px-3 py-1.5 text-xs font-medium text-ink transition hover:bg-shell"
+            className="mt-1.5 w-full border border-line px-3 py-1.5 text-xs font-medium text-ink transition hover:bg-shell"
           >
             {t('interiorExit')}
+          </button>
+        </div>
+      )}
+
+      {/* The interior tour: where you are, what there is to look at, and
+          the way out. Persistent, because a customer who cannot find the
+          exit is stuck inside a chicken coop. */}
+      {walk && !presenting && (
+        <div
+          data-testid="walk-panel"
+          className="pointer-events-auto absolute left-3 top-20 z-30 w-[min(16rem,calc(100vw-1.5rem))] border border-line bg-surface/95 p-2.5 md:left-5 md:top-24"
+        >
+          <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-soft">
+            {t('walkTitle')}
+          </p>
+          {/* The measurement, said out loud. Both numbers come from
+              blender/viewpoints.py; neither was chosen. */}
+          <p data-testid="walk-where" className="mb-2 text-[11px] leading-snug text-ink-soft">
+            {t('walkWhere')
+              .replace('{eye}', WALK.eye.toLocaleString(locale, { minimumFractionDigits: 2 }))
+              .replace('{head}', WALK.headroom.toLocaleString(locale, { maximumFractionDigits: 2 }))}
+          </p>
+          <p className="mb-1.5 text-[11px] font-medium text-ink">{t('walkLook')}</p>
+          <div className="flex flex-wrap gap-1">
+            {LOOKS.map((l: Look) => (
+              <button
+                key={l.key}
+                type="button"
+                data-testid="walk-look"
+                data-value={l.key}
+                onClick={() => lookAt(l)}
+                className="border border-line px-2 py-1 text-[11px] text-ink transition hover:bg-shell"
+              >
+                {t(l.key as StringKey)}
+              </button>
+            ))}
+          </div>
+          {!shown.includes('light') && (
+            <p data-testid="walk-no-lamp" className="mt-2 text-[11px] leading-snug text-request">
+              {t('walkNoLamp')}
+            </p>
+          )}
+          <p className="mt-2 text-[11px] leading-snug text-ink-soft">{t('walkHint')}</p>
+          <button
+            type="button"
+            data-testid="walk-exit"
+            onClick={() => setWalk(false)}
+            className="mt-2.5 w-full border border-line px-3 py-1.5 text-xs font-medium text-ink transition hover:bg-shell"
+          >
+            {t('walkExit')}
           </button>
         </div>
       )}

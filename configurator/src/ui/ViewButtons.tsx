@@ -50,7 +50,7 @@ function IconButton({
       title={label}
       aria-label={label}
       aria-pressed={pressed}
-      className="rounded px-2.5 py-1.5 text-ink-soft transition hover:bg-shell"
+      className="shrink-0 rounded px-2.5 py-1.5 text-ink-soft transition hover:bg-shell"
     >
       <svg
         viewBox="0 0 16 16"
@@ -83,6 +83,8 @@ export function ViewButtons() {
   const resetView = useConfigStore((s) => s.resetView)
   const presenterOpen = useConfigStore((s) => s.presenterOpen)
   const setPresenterOpen = useConfigStore((s) => s.setPresenterOpen)
+  const walk = useConfigStore((s) => s.walk)
+  const setWalk = useConfigStore((s) => s.setWalk)
   const hotspots = useConfigStore((s) => s.hotspots)
   const setHotspots = useConfigStore((s) => s.setHotspots)
   const fullscreen = useFullscreen()
@@ -90,24 +92,47 @@ export function ViewButtons() {
   return (
     <div
       data-testid="view-presets"
-      className="pointer-events-auto flex items-center gap-0.5 rounded border border-line bg-surface p-1 shadow-sm"
+      // The bar has nine controls in it now, and nine did not fit on a 390 px
+      // phone: "3D" was cut off one end and the presentation button the
+      // other, and the page grew sideways around it. It scrolls instead of
+      // spilling, so nothing is unreachable and nothing moves the layout.
+      className="pointer-events-auto flex max-w-[calc(100vw-1.5rem)] items-center gap-0.5 overflow-x-auto rounded border border-line bg-surface p-1 shadow-sm [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:max-w-none md:overflow-visible"
     >
       {VIEWS.map((v) => (
         <button
           key={v.id}
           type="button"
           data-value={v.id}
-          aria-pressed={view === v.id}
-          onClick={() => setView(v.id)}
-          className={`rounded px-3 py-1.5 text-xs transition ${
-            view === v.id ? 'bg-ink text-white' : 'text-ink-soft hover:bg-shell'
+          aria-pressed={view === v.id && !walk}
+          // Asking for a camera preset is asking to be outside looking at
+          // the coop, so it is also the way out of the interior tour.
+          onClick={() => {
+            setWalk(false)
+            setView(v.id)
+          }}
+          className={`shrink-0 rounded px-3 py-1.5 text-xs transition ${
+            view === v.id && !walk ? 'bg-ink text-white' : 'text-ink-soft hover:bg-shell'
           }`}
         >
           {t(v.key)}
         </button>
       ))}
 
-      <span className="mx-0.5 h-4 w-px bg-line" aria-hidden="true" />
+      {/* The third way of looking: not a camera preset, so it sits past the
+          divider with the other modes rather than among them. A doorway
+          with somebody in it. */}
+      <IconButton
+        testid="walk-toggle"
+        label={t(walk ? 'walkExit' : 'walkEnter')}
+        pressed={walk}
+        onClick={() => setWalk(!walk)}
+      >
+        <path d="M4 2.5h6v11H4z" />
+        <circle cx="7" cy="5.6" r="1.1" />
+        <path d="M7 7v3M5.6 13.5 7 10l1.4 3.5M5.4 8.2h3.2" />
+      </IconButton>
+
+      <span className="mx-0.5 h-4 w-px shrink-0 bg-line" aria-hidden="true" />
 
       {/* Re-frame where we stand. Distinct from the Reset in the header,
           which puts the CONFIGURATION back; this only moves the camera. */}

@@ -1,0 +1,59 @@
+{
+  "floor": 0.25,
+  "bodyRadius": 0.25,
+  "column": [
+    0.05,
+    1.6
+  ],
+  "interior": {
+    "x0": -1.152,
+    "x1": 1.152,
+    "y0": -1.102,
+    "y1": 1.102
+  },
+  "clearFront": 2.1,
+  "clearBack": 1.72,
+  "views": [
+    {
+      "x": 0.458,
+      "y": -0.752,
+      "eye": 1.6,
+      "clear": 0.35,
+      "area": 0.073,
+      "headroom": 2.034
+    }
+  ],
+  "kit": {
+    "x": 0.458,
+    "z": 0.752,
+    "eye": 1.6
+  },
+  "looks": [
+    {
+      "key": "lookNest",
+      "yaw": 87.9,
+      "pitch": -36.4
+    },
+    {
+      "key": "lookPerches",
+      "yaw": 39.4,
+      "pitch": -33.0
+    },
+    {
+      "key": "lookFeed",
+      "yaw": -37.1,
+      "pitch": -50.0
+    },
+    {
+      "key": "lookWater",
+      "yaw": -10.6,
+      "pitch": -27.0
+    }
+  ],
+  "lamp": {
+    "x": 0.0,
+    "y": 2.06,
+    "z": -0.3,
+    "len": 1.104
+  }
+}
