@@ -214,10 +214,17 @@ def build(images=None):
         # a distant shot (13), and the close-up supersedes that reading. The
         # flutes were already right; the material was not.
         #
-        # Shipped pale and glossy rather than genuinely transmissive, which
-        # is a RENDERER change and belongs with PR-015 in Wave 1. From
-        # outside, which is where it is seen, this is how it reads: a cool,
-        # bright, striped band beside the mesh.
+        # Shipped pale, glossy and OPAQUE. The note here used to say that
+        # was fine because outside "is where it is seen"; the first-person
+        # tour ended that, and from inside it is a dark rectangle - G-010.
+        #
+        # Alpha was tried in Phase 02 and measured, and it is the wrong
+        # answer: a CLEAR sash shows you whatever is behind it, and from a
+        # three-quarter view that is the sky through the window on the far
+        # wall, so the sash went five times too bright. The real sheet is
+        # TRANSLUCENT - it scatters, transmitting light without an image -
+        # which is a transmission material in both renderers and a cost in
+        # one of them. Left as it is until that is approved.
         'poly': mat('window_poly', (0.385, 0.425, 0.430), rough=0.11),
 
         # -------------------------------------------------------- fixtures --

@@ -80,10 +80,11 @@
         "qa/geometry/renders/f13-nest-lid-open.png"
       ],
       "referenceEvidence": "Not needed: a lid that rests 2.5 mm above its box is wrong against any reference.",
-      "rootCause": "To be confirmed; the lid is positioned from the nest's top rail, and 2.47 mm is close to the 2.5 mm the rail stands proud.",
-      "proposedCorrection": "Seat the lid on the rail.",
-      "verification": "blender/check_attachment.py: shut must read 0.00.",
-      "status": "OPEN",
+      "rootCause": "RE-EXAMINED in Phase 02 and it is not a defect. The hinge bar that carries the lid is 16 mm thick and the published pivot sits on its centre line, so the 8.02 mm from the axis to the lid is the bar's own half-section - exactly where a hinge pin belongs. The 2.47 mm is the clearance between the lid and that barrel, and a lid that touched its barrel would bind.",
+      "proposedCorrection": "None. Changing it would make the lid foul its own hinge.",
+      "correctionApplied": "NONE, deliberately. Phase 00 ranked this as a defect on a number without asking what the number was made of.",
+      "verification": "blender/check_attachment.py: the gap is constant at every pose, which is what clearance looks like; a defect grows with the angle, as G-001 did.",
+      "status": "INTENTIONAL_CONNECTION",
       "affectedConfigurations": "all 192"
     },
     {
@@ -260,6 +261,105 @@
       "verification": "Every group carries a classification and a reason.",
       "status": "OPEN",
       "affectedConfigurations": "all 192"
+    },
+    {
+      "id": "G-010",
+      "component": "Window sliding sash",
+      "mesh": "windows / window_poly",
+      "classification": "D",
+      "severity": "HIGH",
+      "summary": "The sash is opaque where the product is translucent polycarbonate, and from inside the coop it reads as a black rectangle.",
+      "detail": "blender/materials.py carried the note \"Shipped pale and glossy rather than genuinely transmissive ... From outside, which is where it is seen, this is how it reads.\" The application went further and multiplied its colour by 0.15 - tint - so the sash would land on the photograph from outside. Both were defensible while outside was the only place it was seen. The first-person tour ended that: a customer stands in the room and looks at a panel rendered at 6 per cent of its own colour.",
+      "affectedConfigurations": "all 192",
+      "affectedAnimationStates": "all",
+      "evidence": [
+        "qa/geometry/interior/i-fp-window.png",
+        "qa/geometry/browser/w01-window-inside-before.png",
+        "qa/geometry/browser/w02-window-inside-after.png"
+      ],
+      "referenceEvidence": "15-Q-Fenster.jpg, the close-up that established the sash is clear corrugated polycarbonate; and qa/photorealism/FINAL_VISUAL_AUDIT.md, which had already docked the window three points for exactly this.",
+      "rootCause": "An opaque stand-in, and a tint applied to it to match an exterior measurement.",
+      "correctionApplied": "ATTEMPTED AND REVERTED, with the measurement that says why. Made transparent in both renderers, the sash went from 0.46 of the lit wall to 1.65 - and dropping the opacity from 0.55 to 0.14 moved it to 1.67, which is to say not at all. What is behind the sash from a three-quarter view is not the dark interior but the SKY, seen straight through the window on the far wall, and alpha hands you that sky. The kit is byte-identical to Phase 01 again.",
+      "proposedCorrection": "The real sheet is TRANSLUCENT, not clear: it scatters, so it transmits light without transmitting an image. That is MeshPhysicalMaterial.transmission in three.js and a transmissive BSDF in Cycles. In the browser it costs a render target per frame for one 0.4 x 0.44 m pane, which is a performance decision rather than a modelling one.",
+      "verification": "sash/lit from outside against the Blender render, and the sash from inside against being black. Both have to move the right way at once.",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "G-014",
+      "component": "qa/photorealism/calibrate_browser.mjs",
+      "mesh": "n/a",
+      "classification": "coverage",
+      "severity": "LOW",
+      "summary": "The exterior calibration patches are fixed fractions of the canvas, and the camera frames to the coop's bounds.",
+      "detail": "The sash reads 0.46 of the lit wall today where photorealism Phase 06 recorded 0.33, with roof/lit unchanged at 1.58. Phase 01 added a hinge plate, knuckle and strap that stand proud of the back wall, which grows the bounding box the camera fits to and moves every patch a few pixels. This phase did not isolate it; it is recorded because an instrument whose reading moves when the model grows a bracket is an instrument to be careful with.",
+      "affectedConfigurations": "n/a",
+      "affectedAnimationStates": "n/a",
+      "evidence": [
+        "qa/photorealism/calibrate_browser.mjs output, this phase"
+      ],
+      "referenceEvidence": "n/a",
+      "rootCause": "Fixed fractional patches against a fit-to-bounds camera.",
+      "proposedCorrection": "Anchor the patches to the coop rather than to the canvas, or pin the camera for the calibration run.",
+      "verification": "The same reading before and after a change that does not touch the window.",
+      "status": "OPEN"
+    },
+    {
+      "id": "G-011",
+      "component": "Nest carcass height",
+      "mesh": "nest legs vs carcass",
+      "classification": "D",
+      "severity": "MEDIUM",
+      "summary": "The nest stands much higher off the floor than the photograph shows.",
+      "detail": "In 30-Q0040-SP-05-nestaustrieb.jpg the legs are roughly half the height of the carcass they carry. In the model they are about half as tall again as it - legs run the full 1.00 m to the tray while the carcass is 0.64 m deep - which is why the assembly reads as a box on stilts.",
+      "affectedConfigurations": "all 192",
+      "affectedAnimationStates": "all",
+      "evidence": [
+        "qa/geometry/interior/i-nest-front.png",
+        "qa/geometry/interior/i-nest-side.png"
+      ],
+      "referenceEvidence": "30-Q0040-SP-05-nestaustrieb.jpg. The proportion is read off the photograph by eye, not measured, and it is stated as a question.",
+      "rootCause": "The tray height is set by the egg hatch, which the eggs roll to; the carcass was built up from that rather than down from the floor.",
+      "proposedCorrection": "NOT APPLIED. Lowering the carcass moves the tray, and the tray feeds the egg hatch at a height three earlier phases researched. It needs approval and a check against the hatch.",
+      "verification": "A render beside the photograph at the same angle.",
+      "status": "OPEN"
+    },
+    {
+      "id": "G-012",
+      "component": "Nest lever",
+      "mesh": "nest_lever",
+      "classification": "D",
+      "severity": "MEDIUM",
+      "summary": "The manual Nestaustrieb lever sits at the top of the carcass; the photograph puts it near the bottom.",
+      "detail": "nest_lever spans z 1.353 to 1.840 in a nest that runs 0.25 to 1.891 - the top third. In 30-Q0040-SP-05-nestaustrieb.jpg the lever with its black grip comes out of the carcass low down, below the nest floor, on a bracket with a visible pivot.",
+      "affectedConfigurations": "all 192",
+      "affectedAnimationStates": "all",
+      "evidence": [
+        "qa/geometry/interior/i-nest-front.png"
+      ],
+      "referenceEvidence": "30-Q0040-SP-05-nestaustrieb.jpg, which names the mechanism in its caption.",
+      "rootCause": "Unestablished.",
+      "proposedCorrection": "NOT APPLIED. It is a mechanism with its own part and its own hotspot, and moving it is a change to what the configurator points at.",
+      "verification": "A render beside the photograph.",
+      "status": "OPEN"
+    },
+    {
+      "id": "G-013",
+      "component": "Nest red shutters",
+      "mesh": "shutter_-1, shutter_1",
+      "classification": "A",
+      "severity": "LOW",
+      "summary": "NOT A DEFECT. The band of black under the red shutters in an isolated render is the shutters themselves in shadow.",
+      "detail": "A ray cast through the nest front at 20 mm steps finds drinker_red (0.40, 0.03, 0.022) continuously from 1.045 to 1.345 above the floor, with nothing in front of it. A red that dark loses what little green and blue it has as soon as the light does, and the isolated render lights the nest from above with the lid overhanging. Recorded so that it is not filed again.",
+      "affectedConfigurations": "n/a",
+      "affectedAnimationStates": "n/a",
+      "evidence": [
+        "qa/geometry/interior/i-nest-close.png"
+      ],
+      "referenceEvidence": "n/a",
+      "rootCause": "Lighting, not geometry.",
+      "proposedCorrection": "None.",
+      "verification": "The ray probe above.",
+      "status": "INTENTIONAL_CONNECTION"
     }
   ],
   "intentionalIntersections": [

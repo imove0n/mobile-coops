@@ -1,14 +1,14 @@
 # Geometry polish — state
 
-**Updated:** 2026-12-18 (Phase 01, exterior correction)
+**Updated:** 2026-12-18 (Phase 02, interior)
 
 | | |
 | --- | --- |
 | Baseline commit | `2f8e1e4` — `Independent QA against the production build, and one flicker it found` |
 | Branch | `geometry/forensic-polish`, cut from that commit |
 | `main` | `e38a647` (PR #3). Untouched by this phase; nothing pushed. |
-| Current phase | **Phase 01 — exterior geometry correction** |
-| Phase status | Corrections applied and verified; **awaiting approval** |
+| Current phase | **Phase 02 — interior geometry and mechanical assembly** |
+| Phase status | Inspected and diagnosed; one fix attempted, measured and **reverted**. Awaiting approval. |
 | Production deployment | Untouched. Nothing deployed from this branch. |
 
 ## Baseline, recorded before anything was looked at
@@ -54,6 +54,23 @@ Kit 376,956 → **375,540 B**. 89 tests, 192 configurations, `audit.py` 0
 unexpected with **nothing added to EXPECTED**, `audit_deep.py` 35 rows and
 0 unexempt, five browser harnesses clean.
 
+## Phase 02
+
+| issue | outcome |
+| --- | --- |
+| **G-010** window sash | **BLOCKED** — opaque from inside is a real defect; transparency made the exterior five times too bright (0.46 → 1.65) because alpha hands you the sky through the far window. Needs `transmission`, which is a performance decision. Kit reverted, byte-identical to Phase 01. |
+| **G-002** nest lid | **INTENTIONAL_CONNECTION** — the 8.02 mm is the hinge bar's own half-section and the 2.47 mm is clearance. Phase 00 ranked a number without asking what it was made of. |
+| **G-013** nest black band | **INTENTIONAL_CONNECTION** — the red shutters in shadow, proved by a ray probe. Lighting, not geometry. |
+| **G-011** nest carcass height | **OPEN** — legs half again as tall as the carcass where the photograph shows half. Moving it moves the tray the egg hatch depends on. |
+| **G-012** nest lever | **OPEN** — at the top of the carcass; the photograph puts it at the bottom. |
+| **G-014** calibration patches | **OPEN** — fixed fractions against a fit-to-bounds camera |
+
+The nest was inspected properly for the first time: 28 renders, each
+assembly alone and then installed. Nothing in the perch ladder, the feeder
+or the water system measured as a defect.
+
 ## Next action
 
-Present Phase 01 and wait for approval.
+Present Phase 02 and wait for approval. Three things need a decision:
+`transmission` for the sash (G-010), and whether the nest's proportion
+(G-011) and its lever (G-012) may move.
