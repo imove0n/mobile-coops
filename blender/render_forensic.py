@@ -93,6 +93,16 @@ SHOTS = {
     'f18-roof-downpipe-head': (('roof',), (0.8, 1.0, 0.45), 70, 0.55, (), (), {}),
     'f19-power-inlet-collar': (('power',), (1.0, 0.45, 0.35), 70, 1.5, ('power',), (), {}),
     'f20-wheel-tread': (('wheels',), (-0.5, -1.0, 0.3), 65, 1.1, (), (), {}),
+
+    # ---- the two the mounting audit will not let go of ----------------
+    #
+    # parts.py says of the hub stub that it is "a stub nobody can see the
+    # inboard end of anyway". Phase 04 does not take a claim like that on
+    # trust: f27 looks straight down the axle line from under the coop,
+    # which is where the customer's eye goes when the coop is up on its
+    # wheels, and f28 puts the camera on the hub cap.
+    'f30-axle-to-hub': (('wheels',), (0.25, -1.0, -0.72), 40, 1.9, ('chassis',), ('skirt',), {}),
+    'f31-hub-cap': (('wheels',), (-0.1, -1.0, 0.05), 85, 0.42, (), ('skirt',), {}),
     'f21-window-reveal': (('windows',), (1.0, -0.45, 0.3), 60, 0.55, (), (), {}),
     'f22-door-window-frame': (('door_leaf',), (0.0, -1.0, 0.1), 60, 0.65, (), (), {}),
     'f23-feeder-pan-hopper': (('feeder',), (-0.85, 0.75, 0.4), 26, 1.3, (), (), {}),

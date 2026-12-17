@@ -75,3 +75,35 @@ case rather than rounding it up.
 | GP02-R04 | Review the 211 unclassified intra-part groups (G-009) | — |
 | GP02-R05 | Adopt `forensic.py` and depth ceilings as standing checks | — |
 | GP02-R06 | A dedicated visual pass on the nest, camera placed by hand | — |
+
+## Phase 04 — independent manufacturing-level QA
+
+| id | requirement | state |
+| --- | --- | --- |
+| GP04-R01 | Reopen every issue marked FIXED or VERIFIED and re-inspect it | `[x]` — `check_attachment.py` reproduces Phase 01's numbers exactly; 32 close-up renders |
+| GP04-R02 | Enumerate every reachable configuration; verify the 192 count | `[x]` — 192 / 128 part sets, `shots/configs.json` byte-identical |
+| GP04-R03 | Collision checks across all reachable configurations | `[x]` — `audit.py` 0 unexpected, nothing added to `EXPECTED` |
+| GP04-R04 | Intra-component geometry | `[x]` — `forensic.py`, carried forward |
+| GP04-R05 | Animation intermediate states | `[x]` — `audit_deep.py` 36 steps, leaf-vs-leaf 12×12: 0 outside `EXPECTED` |
+| GP04-R06 | Ground clearance | `[x]` — unchanged; BE-R01 still open and still the user's call |
+| GP04-R07 | Intentional contacts reported separately from unintended ones | `[x]` — `EXPECTED` and `sharedByAlternatives`; nothing added to either |
+| GP04-R08 | Detect intra-component intersections | `[x]` — existing |
+| GP04-R09 | Detect duplicate geometry | `[x]` — new, configuration-aware: **0**, with 13 shared by alternatives counted separately |
+| GP04-R10 | Detect coplanar surfaces | `[x]` — existing; 45 candidates remain unexplained (G-006) |
+| GP04-R11 | Detect incorrect mounting transforms | `[x]` — **new**: 12 floating → **0** |
+| GP04-R12 | Detect invalid normals | `[x]` — **new**: 163 inside out → **0**, two independent tests agreeing |
+| GP04-R13 | Mechanical sweep collisions | `[x]` — existing, re-run clean |
+| GP04-R14 | Tolerances appropriate to physical scale, no broad exemptions | `[x]` — `TOUCH_MM` 0.3 read from `forensic.py`; `FLOAT_MM` 2.0; nothing exempted by name |
+| GP04-R15 | Regression test for the exterior hatch defect | `[x]` — `geometry.test.ts` |
+| GP04-R16 | Regression test for the nesting assembly defect | `[x]` — `geometry.test.ts` |
+| GP04-R17 | No existing test weakened | `[x]` — 109 passing; none deleted or relaxed |
+| GP04-R18 | Close-up inspection of every listed fitting | `[x]` — 32 renders in `qa/geometry/renders/` |
+| GP04-R19 | Exterior mode regression | `[x]` — 41 PASS |
+| GP04-R20 | Cutaway mode regression | `[x]` — readable, no stacked transparency, no flickering walls, hotspots correct |
+| GP04-R21 | Step Inside regression | `[x]` — camera inside, walls solid, exit restores |
+| GP04-R22 | Mechanical animation regression | `[x]` — `qa/animation/`: five cycles return **0.0000**, every leaf returns exactly after a close-all |
+| GP04-R23 | Existing application regression | `[x]` — packs, gear, options, rules, DE/EN, pricing, share links, hotspots, camera, responsive |
+| GP04-R24 | Performance verification | `[x]` — `qa/perf-phase04.json`: +1,940 B, **no extra draw calls** |
+| GP04-R25 | Final evidence package | `[x]` — `geometry-audit/PHASE04_QA.md` |
+| GP04-R26 | No unresolved visible Z-fighting | `[~]` — none observed in any sweep; G-006's 45 coplanar candidates remain unexplained rather than observed |
+| GP04-R27 | Deploy to a Vercel preview | `[ ]` — **blocked and unapproved** (D-105) |

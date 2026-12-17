@@ -162,6 +162,43 @@ await p.mouse.move(620, 450)
 await p.mouse.wheel(0, -520)
 rows.push(await shot('30-cutaway-close'))
 
+/**
+ * No flickering walls.
+ *
+ * The acceptance item, tested the way the hotspot flicker was: watch the
+ * thing that would flicker, for a long time, while the camera settles and
+ * afterwards. `data-cut` changes only when a wall is taken or given back,
+ * so a wall flickering IS this string changing with the camera still.
+ *
+ * The drag ends on a threshold deliberately - a slow quarter turn leaves
+ * the camera near a corner, which is where the hysteresis has to work.
+ */
+await angle('iso')
+await drag(46)
+const flicker = await p.evaluate(
+  () =>
+    new Promise((done) => {
+      const box = document.querySelector('[data-cut]')
+      let last = box?.getAttribute('data-cut') ?? ''
+      let changes = 0
+      let frames = 0
+      const tick = () => {
+        const now = box?.getAttribute('data-cut') ?? ''
+        if (now !== last) {
+          changes++
+          last = now
+        }
+        if (++frames < 600) requestAnimationFrame(tick)
+        else done({ changes, frames, settledAs: last })
+      }
+      requestAnimationFrame(tick)
+    }),
+)
+const noFlicker =
+  `${flicker.changes === 0 ? 'PASS' : 'FAIL'}  no wall flickers in ${flicker.frames} frames ` +
+  `after a drag that ends near a corner: ${flicker.changes} changes, holding "${flicker.settledAs}"`
+console.log(noFlicker)
+
 // The turn must BE a turn. Eighteen identical frames once passed for
 // evidence here; a harness that cannot tell them apart proves nothing.
 const turn = rows.filter((r) => r.name.startsWith('20-turn-'))
@@ -201,6 +238,7 @@ const report = [
   ),
   '',
   turned,
+  noFlicker,
   '',
   `console errors: ${errors.length}`,
   ...errors.slice(0, 10).map((e) => `  ${e}`),

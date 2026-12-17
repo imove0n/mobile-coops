@@ -31,6 +31,20 @@ CLASSES = {
 
 # part/a/b -> (class, reason). Everything named here has been looked at.
 CLASSIFIED = {
+    # ---- joints made in Phase 04, each one deliberate ----------------
+    #
+    # Every group the Phase 04 corrections added, and nothing else: seven
+    # new ones, all of them a piece meeting the piece it is attached to.
+    # They are the point of the corrections - a fitting that touches
+    # nothing is G-016, and the cure for it is an intersection.
+    ('wheels', 'rim_d-1_hub', 'hub_arm_y-'): ('A', 'The hub flange seated on the axle stub. G-018.'),
+    ('wheels', 'rim_d1_hub', 'hub_arm_y'): ('A', 'As above, the other wheel.'),
+    ('wheels', 'rim_y-', 'rim_d-1_hub'): ('A', 'The flange bedded 4 mm into the rim throat, which is the 62 mm against the rim\'s 58. G-018.'),
+    ('wheels', 'rim_y', 'rim_d1_hub'): ('A', 'As above, the other wheel.'),
+    ('nest_lever', 'lever', 'rod'): ('A', 'The arm and the shaft meeting at the pivot boss. G-012.'),
+    ('egg_hatch_leaf', 'leaf_out', 'chain'): ('A', 'The top link anchored to the leaf. The links overlap each other now rather than standing apart. G-017.'),
+    ('nest_slider', 'drive', 'cable'): ('B', 'The cable entering the drive it comes out of. G-019.'),
+
     ('wheels', 'tyre_y-', 'tread'): ('C', 'Tread blocks are set into the carcass; the buried end is inside solid rubber and cannot be seen.'),
     ('wheels', 'tyre_y', 'tread'): ('C', 'As above, the other wheel.'),
     ('drawbar_stowed', 'hitch', 'eye'): ('A', 'The coupling eye is welded into the hitch body.'),
@@ -304,10 +318,10 @@ add(id='G-012', component='Nest lever', mesh='nest_lever',
     affectedAnimationStates='all',
     evidence=['qa/geometry/interior/i-nest-front.png'],
     referenceEvidence='30-Q0040-SP-05-nestaustrieb.jpg, which names the mechanism in its caption.',
-    rootCause='Unestablished.',
-    proposedCorrection='NOT APPLIED. It is a mechanism with its own part and its own hotspot, and moving it is a change to what the configurator points at.',
-    verification='A render beside the photograph.',
-    status='OPEN')
+    rootCause='The arm was built rising from the pivot to a grip standing vertically off its end. The photograph has the arm falling to the pivot and the grip lying along the nest.',
+    proposedCorrection='APPLIED, Phase 04. Scaled off 30-...-nestaustrieb.jpg against the red shutters, whose 300 mm height the model and the photograph agree on: pivot boss at z 1.30, grip at 1.35, arm 225 mm long from a boss 90 mm behind the front face. The grip is now a horizontal rubber hand grip pointing out of the nest, which is the only way a lever like this is pulled. No opening, hinge, pivot or manifest entry is involved - nest_lever is static geometry and is not one of the six leaves.',
+    verification='qa/geometry/renders/f26-nest-lever-end.png beside the photograph. audit.py 0 unexpected, audit_deep 0 outside EXPECTED, manifest byte-identical apart from kitBytes.',
+    status='FIXED')
 
 add(id='G-013', component='Nest red shutters', mesh='shutter_-1, shutter_1',
     classification='A', severity='LOW',
@@ -320,6 +334,92 @@ add(id='G-013', component='Nest red shutters', mesh='shutter_-1, shutter_1',
     rootCause='Lighting, not geometry.',
     proposedCorrection='None.',
     verification='The ray probe above.',
+    status='INTENTIONAL_CONNECTION')
+
+
+# ---------------------------------------------------------------- Phase 04
+#
+# Found by blender/audit_mount.py, which asks the three questions the other
+# four instruments do not: is this piece attached to anything, was it built
+# twice, and is it wound the right way out.
+
+add(id='G-015', component='bar_between() - chains, chamfers, legs, braces, levers',
+    mesh='163 pieces across 11 parts',
+    classification='E', severity='HIGH',
+    summary='Every piece built by bar_between() was wound inside out.',
+    detail='bar_between builds a box from a frame (s, t, d) with s = d x u and t = s x d. That frame is LEFT handed, so every face built from it comes out with its normal pointing into the solid. For a symmetric w x h section this is invisible in the silhouette - the box occupies exactly the same space - which is why it survived four instruments and six phases. audit_mount.py measured the signed volume of every closed piece and found 163 of them negative, and a second, independent test (what fraction of faces point away from the piece centroid) agreed on all 163.',
+    affectedConfigurations='all 192',
+    affectedAnimationStates='all',
+    evidence=['geometry-audit/mount.json'],
+    referenceEvidence='n/a - this is a winding fault, not a shape question.',
+    rootCause='t = s.cross(d) where a right-handed frame needs t = d.cross(s).',
+    proposedCorrection='APPLIED, Phase 04. Flipping t mirrors a section that is symmetric about it, so NO vertex moves; only the winding changes. 163 became 0.',
+    verification='audit_mount.py: INSIDE-OUT CLOSED PIECES 163 -> 0, both tests agreeing. Manifest byte-identical apart from kitBytes.',
+    status='FIXED')
+
+add(id='G-016', component='Nest under-tray cross member', mesh='nest / rail',
+    classification='D', severity='MEDIUM',
+    summary='A 40 mm galvanised brace hanging in the air, touching nothing in the kit.',
+    detail='rail was placed at (yw + yr) / 2 - half way between the two leg lines - so it stood 139 mm clear of the back legs and 159 mm clear of the front ones. It spans the legs correctly in x and sits just under their tops in z; the y was the only thing wrong with it. It was the one piece in the whole kit with no neighbour within 20 mm.',
+    affectedConfigurations='all 192',
+    affectedAnimationStates='all',
+    evidence=['geometry-audit/mount.json'],
+    referenceEvidence='30-Q0040-SP-05-nestaustrieb.jpg shows the legs carrying a frame under the carcass.',
+    rootCause='A midpoint where a leg line was wanted.',
+    proposedCorrection='APPLIED, Phase 04. Moved to the BACK leg line (yw + 0.10). The back, because the front is the way in: the approach battens land there and a bar across them at this height would be in the hens path.',
+    verification='audit_mount.py: no longer floating, and it now meets both back legs.',
+    status='FIXED')
+
+add(id='G-017', component='Egg hatch stay chain', mesh='egg_hatch_leaf / chain_0..8',
+    classification='D', severity='MEDIUM',
+    summary='The chain was a row of separated blocks, not a chain.',
+    detail='Each link was shortened 4 mm at both ends, so consecutive links stood 8 mm apart over a 316 mm run - a quarter of a link of daylight at every joint. Five of the nine came out of audit_mount.py as pieces attached to nothing. Real links interlock.',
+    affectedConfigurations='all 192 (visible when the hatch is open)',
+    affectedAnimationStates='open',
+    evidence=['geometry-audit/mount.json'],
+    referenceEvidence='n/a',
+    rootCause='The shortening was meant to separate the links visually and separated them physically.',
+    proposedCorrection='APPLIED, Phase 04. The sign is reversed, so links now OVERLAP by 8 mm.',
+    verification='audit_mount.py: none of the nine floats.',
+    status='FIXED')
+
+add(id='G-018', component='Wheel hub', mesh='wheels / rim_d-1_cap, rim_d1_cap and the rim centre',
+    classification='D', severity='HIGH',
+    summary='The rim had a 58 mm hole through its middle and nothing filled it: the bolt circle and the centre cap stood over an open annulus with the square axle stub showing through.',
+    detail='The rim profile bottoms out at radius 0.058, and rim_detail put a 30 mm cap and a 49 mm bolt circle on a face 12 mm inside it. Between cap and rim there was nothing - a dark ring you can see into, with the 70 mm SQUARE silhouette of hub_arm behind it. It is the first thing the eye lands on at close range and it is on the outside of the wheel, in plain view.',
+    affectedConfigurations='the 96 with wheels',
+    affectedAnimationStates='all',
+    evidence=['qa/geometry/renders/f31-hub-cap-BEFORE.png', 'qa/geometry/renders/f31-hub-cap.png'],
+    referenceEvidence='Any trailer wheel: the bolts are in a hub flange, not in mid-air.',
+    rootCause='rim_detail() models what is ON the hub and never modelled the hub.',
+    proposedCorrection='APPLIED, Phase 04. A 62 mm galvanised flange from the bolt face inboard to the axle stub. 62 so the bolt heads (outer edge 59.5 mm) sit on metal rather than overhang it, which also beds it 4 mm into the rim throat - a joint, in the same sense as every frame bedded into its panel.',
+    verification='qa/geometry/renders/f31-hub-cap.png; audit_mount.py: the two caps are no longer floating, and nor is the stub behind them.',
+    status='FIXED')
+
+add(id='G-019', component='Nestschieber drive cable', mesh='nest_slider / cable',
+    classification='D', severity='LOW',
+    summary='The cable hung 5 mm clear of the drive box it comes out of.',
+    detail='The drive spans yr - 0.225 to yr - 0.055; the cable was centred at yr - 0.235, which put its whole 10 mm section behind the back face.',
+    affectedConfigurations='the 48 with the Nestschieber',
+    affectedAnimationStates='all',
+    evidence=['geometry-audit/mount.json'],
+    referenceEvidence='n/a',
+    rootCause='An offset taken from the drive centre rather than its face.',
+    proposedCorrection='APPLIED, Phase 04. Centred at yr - 0.228, so it meets the back face.',
+    verification='audit_mount.py: no longer floating.',
+    status='FIXED')
+
+add(id='G-020', component='Wheel hub stub', mesh='wheels / hub_arm_y-1, hub_arm_y1',
+    classification='D', severity='LOW',
+    summary='The hub stub stops 321 mm short of the axle end. ACCEPTED: the camera cannot reach a view of it.',
+    detail='parts.py keeps it short deliberately and says so: running it in to the axle would put it through the predator skirt and then through the wall foot, "two clashes for a stub nobody can see the inboard end of anyway". Phase 04 tested that claim rather than taking it. OrbitControls clamps maxPolarAngle to PI/2 - 0.04, so the camera can never get under the coop; at the clamp, with the skirt off and zoomed in, the chassis rail hides the whole under-floor region. The Blender render of the same place comes back almost black, because nothing lights it.',
+    affectedConfigurations='the 96 with wheels',
+    affectedAnimationStates='all',
+    evidence=['qa/geometry/underside/front-drag-up.png', 'qa/geometry/underside/side-drag-up.png'],
+    referenceEvidence='n/a',
+    rootCause='A deliberate trade, documented in parts.py, and since G-018 the flange hides the outboard end as well.',
+    proposedCorrection='None. Fixing it would buy nothing visible and cost two intersections that would have to go into EXPECTED.',
+    verification='The two browser frames above, taken at the lowest angle the controls allow.',
     status='INTENTIONAL_CONNECTION')
 
 classified = []

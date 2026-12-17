@@ -76,15 +76,15 @@
     {
       "a": "egg_hatch_leaf",
       "b": "shell",
-      "depthMm": 177.47,
+      "depthMm": 184.91,
       "kind": "swept",
       "at": "3/36 of travel",
       "expected": true,
       "example": "starter.skids",
       "where": [
         -0.959,
-        -0.9245,
-        1.2848
+        -0.9171,
+        1.2787
       ]
     },
     {
@@ -237,7 +237,7 @@
       "example": "pro.skids",
       "where": [
         1.185,
-        1.0402,
+        0.9598,
         1.6815
       ]
     },
@@ -264,7 +264,7 @@
       "expected": true,
       "example": "starter.skids.largeDoor",
       "where": [
-        1.0645,
+        1.0667,
         -1.1795,
         2.2215
       ]
@@ -314,15 +314,15 @@
     {
       "a": "egg_hatch_leaf",
       "b": "nest",
-      "depthMm": 8.93,
+      "depthMm": 10.86,
       "kind": "swept",
-      "at": "3/36 of travel",
+      "at": "1/36 of travel",
       "expected": true,
       "example": "starter.skids",
       "where": [
-        -0.967,
-        -1.1009,
-        1.3787
+        -0.971,
+        -0.9165,
+        1.2557
       ]
     },
     {

@@ -93,8 +93,47 @@ With the far wall solid instead of hazed, the window reads as a black
 rectangle from inside. The ghosting that `materials.py` cites as the reason
 transmission could not ship no longer exists. The performance question does.
 
+## Phase 04 — independent manufacturing-level QA
+
+Run autonomously. `geometry-audit/PHASE04_QA.md` has it in full.
+
+The harness could tell you that two parts intersect, how deeply a part
+intersects itself, that a leaf clears its host, and that no pair collides
+over a 36-step sweep. All four ask the same thing: **does this touch too
+much?** Nothing asked whether a piece touches **anything**, whether it had
+been built **twice**, or whether it was wound **inside out**.
+
+`blender/audit_mount.py` asks those three. First honest run:
+
+| | found | now |
+| --- | --- | --- |
+| wound inside out | **163** | **0** |
+| attached to nothing | **12** | **0** |
+| duplicated in a reachable configuration | 0 | **0** |
+
+| issue | outcome |
+| --- | --- |
+| **G-012** nest lever | **FIXED** — the photograph puts the grip at the tray, lying horizontal, not standing up by the lid. Open since Phase 02. |
+| **G-015** `bar_between()` winding | **FIXED** — a left-handed frame wound 163 pieces inside out. `t = d.cross(s)`; no vertex moves. |
+| **G-016** nest under-tray brace | **FIXED** — the one piece in the kit with no neighbour within 20 mm. |
+| **G-017** egg hatch chain | **FIXED** — links stood 8 mm apart; they interlock now. |
+| **G-018** wheel hub | **FIXED** — the rim had a 58 mm hole through it with the square axle stub showing through. A flange carries the bolts. |
+| **G-019** Nestschieber cable | **FIXED** — 5 mm clear of its own drive. |
+| **G-020** hub stub 321 mm short of the axle | **INTENTIONAL_CONNECTION** — the claim that nobody can see it was tested against the camera's own clamp, and held. |
+
+Three faults in this phase's own instrument, all caught before they lied:
+it built the coop twice (879 duplicates, all its own); `(x or 1) < 0.5` is
+False when x is 0.0, so the winding cross-check reported agreement on none
+of 163 when it agreed on all; and the duplicate check was over-broad until
+it took co-visibility from the application's own enumeration.
+
+The audit's conclusions are now asserted in `npm test`
+(`configurator/src/scene/geometry.test.ts`), so Phase 01's hinge correction
+cannot come undone quietly. **Vitest 109.**
+
 ## Next action
 
-Phase 04, independent manufacturing-level QA, running autonomously on the
-user's instruction of 18 December. Still undecided and not acted on without
-them: `transmission` for the sash (G-010).
+Present Phase 04 and wait for release approval. Four things still need the
+user: `transmission` for the window sash (G-010), whether the nest's
+proportion may move (G-011), the skirt's ground clearance (BE-R01), and
+deployment, which is still blocked and unapproved.

@@ -300,7 +300,16 @@ def bar_between(name, p0, p1, w, h, material=None, up=(0.0, 0.0, 1.0)):
     if abs(d.dot(u)) > 0.99:
         u = Vector((1.0, 0.0, 0.0))
     s = d.cross(u).normalized()
-    t = s.cross(d).normalized()
+    # d.cross(s), NOT s.cross(d). The frame (s, t, d) has to be right
+    # handed or every face built from it comes out wound inside out, and
+    # for a symmetric w x h section that is invisible in the outline: the
+    # box sits in exactly the same place with its normals pointing in.
+    # 163 pieces were built that way - every chain link, chamfer, drawbar
+    # leg, brace and coupling lever in the kit - until audit_mount.py
+    # measured the signed volume of each closed piece and found them all
+    # negative. Flipping t mirrors a section that is symmetric about it,
+    # so NO vertex moves; only the winding changes.
+    t = d.cross(s).normalized()
     verts = []
     for p in (a, b):
         for su, tu in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
@@ -1109,8 +1118,12 @@ def part_egg_hatch(m):
     d = Vector((0.0, 0.790, -0.613))          # the open diagonal, turned back
     n, run = 9, 0.316
     for i in range(n):
-        p0 = s + d * (run * i / n + 0.004)
-        p1 = s + d * (run * (i + 1) / n - 0.004)
+        # Links OVERLAP by 8 mm; they used to be shortened 4 mm at each
+        # end and so stood 8 mm apart, which is a dotted line rather than a
+        # chain - and five of them came out of audit_mount.py as pieces
+        # attached to nothing. Real links interlock.
+        p0 = s + d * (run * i / n - 0.004)
+        p1 = s + d * (run * (i + 1) / n + 0.004)
         w1, h1 = (0.004, 0.015) if i % 2 else (0.015, 0.004)
         leaf.append(bar_between('chain_%d' % i, tuple(p0), tuple(p1), w1, h1, m['zinc']))
 
@@ -1920,7 +1933,16 @@ def part_nest(m):
             lx = xc + sx * (w / 2 - 0.08)
             out.append(detail.prism('leg_%d%d' % (sx, sy), (lx, y, F),
                                     (lx, y, F + NEST_TRAY_W), 0.021, m['zinc'], segs=8))
-    out.append(box('rail', (w - 0.10, 0.040, 0.040), (xc, (yw + yr) / 2, F + 0.94), m['zinc']))
+    # On the BACK leg line, not half way between the two of them.
+    #
+    # At (yw + yr) / 2 this cross member sat 139 mm clear of the back legs
+    # and 159 mm clear of the front ones: a 40 mm galvanised tube hanging
+    # in the air under the tray, touching nothing in the kit. It spans the
+    # legs correctly in x and sits just under their tops in z, so the y was
+    # the only thing wrong with it. The back line, because the front one is
+    # the way in: the approach battens land there and a bar across them at
+    # this height would be in the hens' path.
+    out.append(box('rail', (w - 0.10, 0.040, 0.040), (xc, yw + 0.10, F + 0.94), m['zinc']))
     # Something to land on: the tray is a metre up. TWO battens - the spec
     # says so, and one is a perch, not a landing area. Rectangular, like the
     # ladder's rungs and for the same reason.
@@ -2089,17 +2111,40 @@ def part_nest_lever(m):
     Split out of part_nest for the same reason pop_hole and pop_hole_auto
     are two parts - the Nestschieber option replaces the lever with a drive,
     and a replacement needs something to replace.
+
+    Rebuilt in Phase 04 against 30-Q0040-SP-05-nestaustrieb.jpg, which
+    carries a hand's-length close-up of this exact fitting and disagrees
+    with what was here on two counts:
+
+      WHERE   it was at the top of the carcass - the grip stood at z 1.75
+              to 1.84, above the red shutters (1.595) and up by the lid.
+              Scaled off the photograph against the shutters, whose height
+              the model and the picture agree on, the pivot boss is at
+              z 1.30 and the grip at 1.35: at the TRAY, not the lid. This
+              is issue G-012, open since Phase 02.
+
+      WHAT    the grip was a post standing vertically off the end of the
+              arm. In the photograph it is a black rubber hand grip lying
+              HORIZONTAL, on the end of the arm and pointing out of the
+              nest - which is the only way a lever like this is pulled.
+
+    The arm runs back along the end panel and up, 225 mm of it, from a
+    round boss 90 mm behind the nest's front face. Both numbers are off
+    the photograph at the scale the shutters set.
     """
     F = FLOOR_Z
     x, yw, yr = NEST_X1 + 0.030, -IN_Y, NEST_Y1
-    out = [box('pivot', (0.060, 0.070, 0.070), (x, yr - 0.14, F + 1.22), m['zinc'])]
-    out.append(bar_between('lever', (x, yr - 0.14, F + 1.22), (x, yr - 0.02, F + 1.50),
-                           0.030, 0.030, m['zinc']))
-    # BLACK rubber, not green - 30-...-nestaustrieb has a hand's-length
-    # close-up of it.
-    out.append(detail.prism('grip', (x, yr - 0.015, F + 1.50),
-                            (x, yr - 0.015, F + 1.59), 0.019, m['dark'], segs=10))
-    out.append(bar_between('rod', (x, yr - 0.16, F + 1.19), (x, yw + 0.30, F + 1.11),
+    # The boss: a collar through the end panel, at tray height.
+    out = [detail.prism('pivot', (NEST_X1 + 0.004, yr - 0.09, F + 1.05),
+                        (x + 0.014, yr - 0.09, F + 1.05), 0.028, m['zinc'], segs=12)]
+    out.append(bar_between('lever', (x, yr - 0.09, F + 1.05),
+                           (x, yr - 0.315, F + 1.128), 0.030, 0.030, m['zinc']))
+    # BLACK rubber, not green, and lying along the nest's axis.
+    out.append(detail.prism('grip', (x + 0.012, yr - 0.315, F + 1.128),
+                            (x + 0.112, yr - 0.315, F + 1.128), 0.019, m['dark'], segs=10))
+    # The shaft back to the tray, starting AT the boss rather than 140 mm
+    # above it.
+    out.append(bar_between('rod', (x, yr - 0.09, F + 1.05), (x, yw + 0.30, F + 0.99),
                            0.020, 0.020, m['zinc']))
     return join_part('nest_lever', out)
 
@@ -2112,7 +2157,10 @@ def part_nest_slider(m):
     out.append(box('drive', (0.120, 0.170, 0.130), (x, yr - 0.14, F + 1.26), m['white']))
     out.append(bar_between('rod', (x - 0.03, yr - 0.16, F + 1.19), (x - 0.03, yw + 0.30, F + 1.11),
                            0.020, 0.020, m['zinc']))
-    out.append(box('cable', (0.010, 0.010, 0.24), (x, yr - 0.235, F + 1.40), m['zinc']))
+    # Against the drive's back face, not 5 mm behind it: the drive spans
+    # yr - 0.225 .. yr - 0.055, and at yr - 0.235 the cable hung clear of
+    # the box it comes out of.
+    out.append(box('cable', (0.010, 0.010, 0.24), (x, yr - 0.228, F + 1.40), m['zinc']))
     return join_part('nest_slider', out)
 
 

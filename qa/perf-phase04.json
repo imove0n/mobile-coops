@@ -1,0 +1,38 @@
+{
+  "tag": "phase04",
+  "at": "2026-12-17T21:48:55.355Z",
+  "results": [
+    {
+      "label": "desktop 1440x900",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "msToPanel": 299,
+      "msToKit": 223,
+      "iso": 190.8,
+      "drawCallsPerFrame": 291,
+      "isoThrottled6x": 110,
+      "inside": 190.9,
+      "insideDrawCalls": 283,
+      "insideThrottled6x": 109.9,
+      "everythingOpen": 191.1
+    },
+    {
+      "label": "phone 390x844",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "msToPanel": 291,
+      "msToKit": 211,
+      "iso": 190.5,
+      "drawCallsPerFrame": 291,
+      "isoThrottled6x": 112.4,
+      "inside": 189.7,
+      "insideDrawCalls": 283,
+      "insideThrottled6x": 109.9,
+      "everythingOpen": 191.3
+    }
+  ]
+}

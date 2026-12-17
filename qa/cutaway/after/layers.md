@@ -18,8 +18,9 @@
 | 20-turn-11 | z+ | ERROR no r3f state on canvas |  |
 | 30-cutaway-close | x+ z+ | ERROR no r3f state on canvas |  |
 | 40-open-all | x+ z+ | ERROR no r3f state on canvas |  |
-| 41-open-all-turned | z+ | ERROR no r3f state on canvas |  |
+| 41-open-all-turned | x- z+ | ERROR no r3f state on canvas |  |
 
 PASS  the camera moved between every turn frame: 12 distinct of 12
+PASS  no wall flickers in 600 frames after a drag that ends near a corner: 0 changes, holding "x+ z+"
 
 console errors: 0

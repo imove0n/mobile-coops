@@ -1265,3 +1265,77 @@ interior marker in the one view whose purpose is the fittings.
 material's clipping planes, not whether the object has any. Half a wall can
 be cut while the other half stands, and only the half still there hides
 anything.
+
+## D-111 · Ask whether a piece touches anything, not only whether it touches too much
+
+**2026-12-18 · Phase 04**
+Four instruments, six phases, and every one of them asked the same shape of
+question: does this intersect that? A bracket that misses its wall by 4 mm
+intersects nothing and passes all four. So does a box wound inside out,
+because for a symmetric section that is invisible in the silhouette.
+**The rule:** `blender/audit_mount.py` asks the other three questions —
+attached to anything, built twice, wound which way out. Its first honest run
+found **163 pieces inside out, 12 attached to nothing, and a 58 mm hole
+through the middle of each wheel**. All of them now zero.
+
+## D-112 · A left-handed frame is a silent defect
+
+**2026-12-18 · Phase 04**
+`bar_between()` built its cross-section from `(s, t, d)` with
+`t = s.cross(d)`. That frame is left handed, so every face came out with its
+normal pointing into the solid — 163 pieces, across chains, chamfers,
+drawbar legs, braces and coupling levers.
+**The rule:** `t = d.cross(s)`. Flipping `t` mirrors a section that is
+symmetric about it, so no vertex moves and only the winding changes.
+Confirmed by two independent tests — signed volume, and the fraction of
+faces pointing away from the piece's own centroid — which agreed on all 163.
+
+## D-113 · Test the comment that says nobody will notice
+
+**2026-12-18 · Phase 04**
+`parts.py` keeps the wheel's hub stub 321 mm short of the axle and calls it
+"a stub nobody can see the inboard end of anyway". That is a claim about the
+camera, and the camera is measurable.
+**The rule:** it was tested, not taken. `OrbitControls` clamps
+`maxPolarAngle` to `π/2 − 0.04`, so the camera can never get under the coop;
+at the clamp, skirt off and zoomed in, the chassis rail hides the whole
+under-floor region. The claim held, so G-020 is **accepted rather than
+fixed** — and the evidence is two browser frames, not a sentence. The same
+test applied to the wheel's outer face found the opposite: a hole you can
+see straight into (G-018).
+
+## D-114 · `(x or 1)` is not a default when x can be zero
+
+**2026-12-18 · Phase 04**
+The line summarising the two winding tests read
+`(r['facesPointingOut'] or 1) < 0.5`. A piece with 0.0 of its faces pointing
+outward — every single one wrong — is falsy, so `or 1` replaced it, and the
+summary said the two tests agreed on **none** of 163 pieces when they agreed
+on all of them.
+**The rule:** compare to `None`. Had the summary been trusted, the worst
+finding of the phase would have been written off as one test's noise. This
+is the third instrument fault this project has caught before it lied, and
+they are written up each time for the same reason: an instrument fault filed
+as a defect is worse than no instrument.
+
+## D-115 · Mutual exclusion is not duplication
+
+**2026-12-18 · Phase 04**
+The duplicate check reported 13 pieces built twice — every one of them
+hardware shared between `door` and `door_large`, which are alternatives that
+no configuration has together.
+**The rule:** co-visibility comes from `shots/configs.json`, the
+application's own enumeration, so the check cannot drift from the real
+configuration rules. 0 duplicates, and 13 shared between parts that never
+appear together, reported as a separate number rather than exempted by name.
+
+## D-116 · The audit's conclusions belong in the test suite
+
+**2026-12-18 · Phase 04**
+Phase 01 put the pop hole's hinge back on its own axis — 16.45 mm to 5.41 —
+and the only thing holding that in place was a report nobody runs.
+**The rule:** `configurator/src/scene/geometry.test.ts` reads
+`attachment.json` and `mount.json` and asserts them, including that the
+mounting check measured a neighbour for every piece, so it cannot pass by
+having nothing to measure. A correction made in one phase can no longer come
+undone quietly in the next.

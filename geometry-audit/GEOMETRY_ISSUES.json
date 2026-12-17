@@ -210,7 +210,7 @@
       "mesh": "n/a",
       "classification": "coverage",
       "severity": "HIGH",
-      "summary": "Nothing has ever tested inside a part: 866 pieces across 31 parts, 647 penetrations of 0.3 mm or deeper in 269 groups.",
+      "summary": "Nothing has ever tested inside a part: 868 pieces across 31 parts, 653 penetrations of 0.3 mm or deeper in 275 groups.",
       "detail": "Parts are joined before export and audit.py compares part to part. shell is 92 pieces, windows 160, wheels 111. Every fitting the photorealism phases added went into an existing part.",
       "affectedAnimationStates": "all",
       "evidence": [
@@ -249,7 +249,7 @@
       "mesh": "various",
       "classification": "unreviewed",
       "severity": "MEDIUM",
-      "summary": "58 of 269 intra-part groups have been classified by hand; 211 remain, all shallower than 8 mm.",
+      "summary": "65 of 275 intra-part groups have been classified by hand; 210 remain, all shallower than 8 mm.",
       "detail": "The classified ones are listed in this file with a reason each. The remainder are presumed joinery and are explicitly NOT cleared.",
       "affectedAnimationStates": "all",
       "evidence": [
@@ -337,10 +337,10 @@
         "qa/geometry/interior/i-nest-front.png"
       ],
       "referenceEvidence": "30-Q0040-SP-05-nestaustrieb.jpg, which names the mechanism in its caption.",
-      "rootCause": "Unestablished.",
-      "proposedCorrection": "NOT APPLIED. It is a mechanism with its own part and its own hotspot, and moving it is a change to what the configurator points at.",
-      "verification": "A render beside the photograph.",
-      "status": "OPEN"
+      "rootCause": "The arm was built rising from the pivot to a grip standing vertically off its end. The photograph has the arm falling to the pivot and the grip lying along the nest.",
+      "proposedCorrection": "APPLIED, Phase 04. Scaled off 30-...-nestaustrieb.jpg against the red shutters, whose 300 mm height the model and the photograph agree on: pivot boss at z 1.30, grip at 1.35, arm 225 mm long from a boss 90 mm behind the front face. The grip is now a horizontal rubber hand grip pointing out of the nest, which is the only way a lever like this is pulled. No opening, hinge, pivot or manifest entry is involved - nest_lever is static geometry and is not one of the six leaves.",
+      "verification": "qa/geometry/renders/f26-nest-lever-end.png beside the photograph. audit.py 0 unexpected, audit_deep 0 outside EXPECTED, manifest byte-identical apart from kitBytes.",
+      "status": "FIXED"
     },
     {
       "id": "G-013",
@@ -359,6 +359,122 @@
       "rootCause": "Lighting, not geometry.",
       "proposedCorrection": "None.",
       "verification": "The ray probe above.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "id": "G-015",
+      "component": "bar_between() - chains, chamfers, legs, braces, levers",
+      "mesh": "163 pieces across 11 parts",
+      "classification": "E",
+      "severity": "HIGH",
+      "summary": "Every piece built by bar_between() was wound inside out.",
+      "detail": "bar_between builds a box from a frame (s, t, d) with s = d x u and t = s x d. That frame is LEFT handed, so every face built from it comes out with its normal pointing into the solid. For a symmetric w x h section this is invisible in the silhouette - the box occupies exactly the same space - which is why it survived four instruments and six phases. audit_mount.py measured the signed volume of every closed piece and found 163 of them negative, and a second, independent test (what fraction of faces point away from the piece centroid) agreed on all 163.",
+      "affectedConfigurations": "all 192",
+      "affectedAnimationStates": "all",
+      "evidence": [
+        "geometry-audit/mount.json"
+      ],
+      "referenceEvidence": "n/a - this is a winding fault, not a shape question.",
+      "rootCause": "t = s.cross(d) where a right-handed frame needs t = d.cross(s).",
+      "proposedCorrection": "APPLIED, Phase 04. Flipping t mirrors a section that is symmetric about it, so NO vertex moves; only the winding changes. 163 became 0.",
+      "verification": "audit_mount.py: INSIDE-OUT CLOSED PIECES 163 -> 0, both tests agreeing. Manifest byte-identical apart from kitBytes.",
+      "status": "FIXED"
+    },
+    {
+      "id": "G-016",
+      "component": "Nest under-tray cross member",
+      "mesh": "nest / rail",
+      "classification": "D",
+      "severity": "MEDIUM",
+      "summary": "A 40 mm galvanised brace hanging in the air, touching nothing in the kit.",
+      "detail": "rail was placed at (yw + yr) / 2 - half way between the two leg lines - so it stood 139 mm clear of the back legs and 159 mm clear of the front ones. It spans the legs correctly in x and sits just under their tops in z; the y was the only thing wrong with it. It was the one piece in the whole kit with no neighbour within 20 mm.",
+      "affectedConfigurations": "all 192",
+      "affectedAnimationStates": "all",
+      "evidence": [
+        "geometry-audit/mount.json"
+      ],
+      "referenceEvidence": "30-Q0040-SP-05-nestaustrieb.jpg shows the legs carrying a frame under the carcass.",
+      "rootCause": "A midpoint where a leg line was wanted.",
+      "proposedCorrection": "APPLIED, Phase 04. Moved to the BACK leg line (yw + 0.10). The back, because the front is the way in: the approach battens land there and a bar across them at this height would be in the hens path.",
+      "verification": "audit_mount.py: no longer floating, and it now meets both back legs.",
+      "status": "FIXED"
+    },
+    {
+      "id": "G-017",
+      "component": "Egg hatch stay chain",
+      "mesh": "egg_hatch_leaf / chain_0..8",
+      "classification": "D",
+      "severity": "MEDIUM",
+      "summary": "The chain was a row of separated blocks, not a chain.",
+      "detail": "Each link was shortened 4 mm at both ends, so consecutive links stood 8 mm apart over a 316 mm run - a quarter of a link of daylight at every joint. Five of the nine came out of audit_mount.py as pieces attached to nothing. Real links interlock.",
+      "affectedConfigurations": "all 192 (visible when the hatch is open)",
+      "affectedAnimationStates": "open",
+      "evidence": [
+        "geometry-audit/mount.json"
+      ],
+      "referenceEvidence": "n/a",
+      "rootCause": "The shortening was meant to separate the links visually and separated them physically.",
+      "proposedCorrection": "APPLIED, Phase 04. The sign is reversed, so links now OVERLAP by 8 mm.",
+      "verification": "audit_mount.py: none of the nine floats.",
+      "status": "FIXED"
+    },
+    {
+      "id": "G-018",
+      "component": "Wheel hub",
+      "mesh": "wheels / rim_d-1_cap, rim_d1_cap and the rim centre",
+      "classification": "D",
+      "severity": "HIGH",
+      "summary": "The rim had a 58 mm hole through its middle and nothing filled it: the bolt circle and the centre cap stood over an open annulus with the square axle stub showing through.",
+      "detail": "The rim profile bottoms out at radius 0.058, and rim_detail put a 30 mm cap and a 49 mm bolt circle on a face 12 mm inside it. Between cap and rim there was nothing - a dark ring you can see into, with the 70 mm SQUARE silhouette of hub_arm behind it. It is the first thing the eye lands on at close range and it is on the outside of the wheel, in plain view.",
+      "affectedConfigurations": "the 96 with wheels",
+      "affectedAnimationStates": "all",
+      "evidence": [
+        "qa/geometry/renders/f31-hub-cap-BEFORE.png",
+        "qa/geometry/renders/f31-hub-cap.png"
+      ],
+      "referenceEvidence": "Any trailer wheel: the bolts are in a hub flange, not in mid-air.",
+      "rootCause": "rim_detail() models what is ON the hub and never modelled the hub.",
+      "proposedCorrection": "APPLIED, Phase 04. A 62 mm galvanised flange from the bolt face inboard to the axle stub. 62 so the bolt heads (outer edge 59.5 mm) sit on metal rather than overhang it, which also beds it 4 mm into the rim throat - a joint, in the same sense as every frame bedded into its panel.",
+      "verification": "qa/geometry/renders/f31-hub-cap.png; audit_mount.py: the two caps are no longer floating, and nor is the stub behind them.",
+      "status": "FIXED"
+    },
+    {
+      "id": "G-019",
+      "component": "Nestschieber drive cable",
+      "mesh": "nest_slider / cable",
+      "classification": "D",
+      "severity": "LOW",
+      "summary": "The cable hung 5 mm clear of the drive box it comes out of.",
+      "detail": "The drive spans yr - 0.225 to yr - 0.055; the cable was centred at yr - 0.235, which put its whole 10 mm section behind the back face.",
+      "affectedConfigurations": "the 48 with the Nestschieber",
+      "affectedAnimationStates": "all",
+      "evidence": [
+        "geometry-audit/mount.json"
+      ],
+      "referenceEvidence": "n/a",
+      "rootCause": "An offset taken from the drive centre rather than its face.",
+      "proposedCorrection": "APPLIED, Phase 04. Centred at yr - 0.228, so it meets the back face.",
+      "verification": "audit_mount.py: no longer floating.",
+      "status": "FIXED"
+    },
+    {
+      "id": "G-020",
+      "component": "Wheel hub stub",
+      "mesh": "wheels / hub_arm_y-1, hub_arm_y1",
+      "classification": "D",
+      "severity": "LOW",
+      "summary": "The hub stub stops 321 mm short of the axle end. ACCEPTED: the camera cannot reach a view of it.",
+      "detail": "parts.py keeps it short deliberately and says so: running it in to the axle would put it through the predator skirt and then through the wall foot, \"two clashes for a stub nobody can see the inboard end of anyway\". Phase 04 tested that claim rather than taking it. OrbitControls clamps maxPolarAngle to PI/2 - 0.04, so the camera can never get under the coop; at the clamp, with the skirt off and zoomed in, the chassis rail hides the whole under-floor region. The Blender render of the same place comes back almost black, because nothing lights it.",
+      "affectedConfigurations": "the 96 with wheels",
+      "affectedAnimationStates": "all",
+      "evidence": [
+        "qa/geometry/underside/front-drag-up.png",
+        "qa/geometry/underside/side-drag-up.png"
+      ],
+      "referenceEvidence": "n/a",
+      "rootCause": "A deliberate trade, documented in parts.py, and since G-018 the flange hides the outboard end as well.",
+      "proposedCorrection": "None. Fixing it would buy nothing visible and cost two intersections that would have to go into EXPECTED.",
+      "verification": "The two browser frames above, taken at the lowest angle the controls allow.",
       "status": "INTENTIONAL_CONNECTION"
     }
   ],
@@ -516,11 +632,27 @@
       "example": "case / housing",
       "at": [
         1.2395,
-        0.959,
+        1.041,
         1.7188
       ],
       "classification": "A",
       "reason": "The CEE housing is let into the enclosure face.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "nest_lever",
+      "a": "pivot",
+      "b": "rod",
+      "count": 1,
+      "worstMm": 16.0,
+      "example": "pivot / rod",
+      "at": [
+        -0.02,
+        -0.6433,
+        1.3094
+      ],
+      "classification": "B",
+      "reason": "Rod into the pivot.",
       "status": "INTENTIONAL_CONNECTION"
     },
     {
@@ -531,8 +663,8 @@
       "worstMm": 15.13,
       "example": "leg_y-1 / hitch_block",
       "at": [
-        2.7748,
-        0.026,
+        2.8097,
+        -0.0228,
         0.2701
       ],
       "classification": "A",
@@ -553,22 +685,6 @@
       ],
       "classification": "A",
       "reason": "As above.",
-      "status": "INTENTIONAL_CONNECTION"
-    },
-    {
-      "part": "nest_lever",
-      "a": "pivot",
-      "b": "lever",
-      "count": 1,
-      "worstMm": 15.0,
-      "example": "pivot / lever",
-      "at": [
-        -0.025,
-        -0.6762,
-        1.4641
-      ],
-      "classification": "B",
-      "reason": "The lever turns on the pivot; they must share metal.",
       "status": "INTENTIONAL_CONNECTION"
     },
     {
@@ -732,6 +848,38 @@
       "status": "INTENTIONAL_CONNECTION"
     },
     {
+      "part": "wheels",
+      "a": "rim_d-1_hub",
+      "b": "hub_arm_y-",
+      "count": 1,
+      "worstMm": 12.4,
+      "example": "rim_d-1_hub / hub_arm_y-1",
+      "at": [
+        -0.415,
+        -1.476,
+        0.08
+      ],
+      "classification": "A",
+      "reason": "The hub flange seated on the axle stub. G-018.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "wheels",
+      "a": "rim_d1_hub",
+      "b": "hub_arm_y",
+      "count": 1,
+      "worstMm": 12.4,
+      "example": "rim_d1_hub / hub_arm_y1",
+      "at": [
+        -0.415,
+        1.476,
+        0.15
+      ],
+      "classification": "A",
+      "reason": "As above, the other wheel.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
       "part": "drawbar",
       "a": "leg_y-",
       "b": "gusset_y-",
@@ -876,6 +1024,22 @@
       "status": "INTENTIONAL_CONNECTION"
     },
     {
+      "part": "nest_lever",
+      "a": "pivot",
+      "b": "lever",
+      "count": 1,
+      "worstMm": 11.0,
+      "example": "pivot / lever",
+      "at": [
+        -0.025,
+        -0.6351,
+        1.3142
+      ],
+      "classification": "B",
+      "reason": "The lever turns on the pivot; they must share metal.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
       "part": "nest_lid",
       "a": "lid_x",
       "b": "lid_grip",
@@ -883,7 +1047,7 @@
       "worstMm": 10.83,
       "example": "lid_x1 / lid_grip",
       "at": [
-        -0.185,
+        -0.075,
         -0.521,
         1.699
       ],
@@ -1027,9 +1191,9 @@
       "worstMm": 10.5,
       "example": "leg_y-1 / hitch",
       "at": [
-        1.338,
-        0.0245,
-        1.8164
+        1.392,
+        -0.0245,
+        1.8436
       ],
       "classification": "A",
       "reason": "Leg into the hitch.",
@@ -1187,9 +1351,9 @@
       "worstMm": 9.31,
       "example": "leg_y-1 / brace",
       "at": [
-        1.8845,
+        1.8395,
         -0.6641,
-        0.2152
+        0.1702
       ],
       "classification": "A",
       "reason": "Cross brace welded between the legs.",
@@ -1203,28 +1367,12 @@
       "worstMm": 9.31,
       "example": "leg_y1 / brace",
       "at": [
-        1.8395,
+        1.8845,
         0.6641,
-        0.1702
+        0.2152
       ],
       "classification": "A",
       "reason": "As above.",
-      "status": "INTENTIONAL_CONNECTION"
-    },
-    {
-      "part": "nest_lever",
-      "a": "pivot",
-      "b": "rod",
-      "count": 1,
-      "worstMm": 8.75,
-      "example": "pivot / rod",
-      "at": [
-        -0.02,
-        -0.7162,
-        1.4478
-      ],
-      "classification": "B",
-      "reason": "Rod into the pivot.",
       "status": "INTENTIONAL_CONNECTION"
     },
     {
@@ -1289,6 +1437,86 @@
       ],
       "classification": "A",
       "reason": "As above.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "nest_lever",
+      "a": "lever",
+      "b": "rod",
+      "count": 1,
+      "worstMm": 5.0,
+      "example": "lever / rod",
+      "at": [
+        -0.0,
+        -0.6433,
+        1.3094
+      ],
+      "classification": "A",
+      "reason": "The arm and the shaft meeting at the pivot boss. G-012.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "egg_hatch_leaf",
+      "a": "leaf_out",
+      "b": "chain",
+      "count": 1,
+      "worstMm": 4.39,
+      "example": "leaf_out / chain_0",
+      "at": [
+        -0.9575,
+        -1.1744,
+        1.4409
+      ],
+      "classification": "A",
+      "reason": "The top link anchored to the leaf. The links overlap each other now rather than standing apart. G-017.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "wheels",
+      "a": "rim_y-",
+      "b": "rim_d-1_hub",
+      "count": 1,
+      "worstMm": 4.0,
+      "example": "rim_y-1 / rim_d-1_hub",
+      "at": [
+        -0.3901,
+        -1.52,
+        0.131
+      ],
+      "classification": "A",
+      "reason": "The flange bedded 4 mm into the rim throat, which is the 62 mm against the rim's 58. G-018.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "wheels",
+      "a": "rim_y",
+      "b": "rim_d1_hub",
+      "count": 1,
+      "worstMm": 4.0,
+      "example": "rim_y1 / rim_d1_hub",
+      "at": [
+        -0.3901,
+        1.52,
+        0.131
+      ],
+      "classification": "A",
+      "reason": "As above, the other wheel.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "nest_slider",
+      "a": "drive",
+      "b": "cable",
+      "count": 1,
+      "worstMm": 2.0,
+      "example": "drive / cable",
+      "at": [
+        0.03,
+        -0.773,
+        1.53
+      ],
+      "classification": "B",
+      "reason": "The cable entering the drive it comes out of. G-019.",
       "status": "INTENTIONAL_CONNECTION"
     }
   ],
@@ -1879,19 +2107,6 @@
       ]
     },
     {
-      "part": "egg_hatch_leaf",
-      "a": "leaf_in",
-      "b": "chain",
-      "count": 1,
-      "worstMm": 4.39,
-      "example": "leaf_in / chain_0",
-      "at": [
-        -0.9575,
-        -1.1656,
-        1.4391
-      ]
-    },
-    {
       "part": "water_tank",
       "a": "outlet",
       "b": "hose_feed",
@@ -1914,7 +2129,7 @@
       "at": [
         -1.0,
         -1.3928,
-        0.1035
+        0.0965
       ]
     },
     {
@@ -1927,7 +2142,7 @@
       "at": [
         -0.5,
         -1.3928,
-        0.1035
+        0.0965
       ]
     },
     {
@@ -1940,7 +2155,7 @@
       "at": [
         0.0,
         -1.3928,
-        0.1035
+        0.0965
       ]
     },
     {
@@ -1953,7 +2168,7 @@
       "at": [
         0.5,
         -1.3928,
-        0.1035
+        0.0965
       ]
     },
     {
@@ -1966,7 +2181,7 @@
       "at": [
         1.0,
         -1.3928,
-        0.1035
+        0.0965
       ]
     },
     {
@@ -1979,7 +2194,7 @@
       "at": [
         -1.0,
         1.3928,
-        0.1035
+        0.0965
       ]
     },
     {
@@ -1992,7 +2207,7 @@
       "at": [
         -0.5,
         1.3928,
-        0.1035
+        0.0965
       ]
     },
     {
@@ -2005,7 +2220,7 @@
       "at": [
         0.0,
         1.3928,
-        0.1035
+        0.0965
       ]
     },
     {
@@ -2018,7 +2233,7 @@
       "at": [
         0.5,
         1.3928,
-        0.1035
+        0.0965
       ]
     },
     {
@@ -2031,7 +2246,7 @@
       "at": [
         1.0,
         1.3928,
-        0.1035
+        0.0965
       ]
     },
     {
@@ -2230,19 +2445,6 @@
       ]
     },
     {
-      "part": "nest_lever",
-      "a": "lever",
-      "b": "grip",
-      "count": 1,
-      "worstMm": 3.83,
-      "example": "lever / grip",
-      "at": [
-        -0.0212,
-        -0.5804,
-        1.75
-      ]
-    },
-    {
       "part": "power",
       "a": "rcd",
       "b": "rcd_toggle",
@@ -2277,8 +2479,21 @@
       "example": "tray_turf / front",
       "at": [
         -0.043,
-        -0.5492,
-        1.3316
+        -0.5508,
+        1.3404
+      ]
+    },
+    {
+      "part": "nest_lever",
+      "a": "lever",
+      "b": "grip",
+      "count": 1,
+      "worstMm": 3.0,
+      "example": "lever / grip",
+      "at": [
+        0.002,
+        -0.8496,
+        1.3668
       ]
     },
     {
@@ -2368,7 +2583,7 @@
       "example": "leg_y-1 / leg_y1",
       "at": [
         2.7748,
-        -0.026,
+        0.026,
         0.2701
       ]
     },
@@ -2394,7 +2609,7 @@
       "example": "win_l_hood / win_l_hs_0",
       "at": [
         -1.2185,
-        -0.7004,
+        -0.6956,
         1.9198
       ]
     },
@@ -2407,7 +2622,7 @@
       "example": "win_r_hood / win_r_hs_0",
       "at": [
         1.2185,
-        -0.6956,
+        -0.7004,
         1.9198
       ]
     },
@@ -2458,7 +2673,7 @@
       "worstMm": 2.5,
       "example": "stringer_x1 / foot_f1",
       "at": [
-        0.12,
+        0.16,
         -0.2,
         0.85
       ]
@@ -2471,7 +2686,7 @@
       "worstMm": 2.5,
       "example": "stringer_x1 / foot_b1",
       "at": [
-        0.12,
+        0.16,
         0.88,
         1.29
       ]
@@ -3122,7 +3337,7 @@
       "example": "axle_brace_f / axle_brace_b",
       "at": [
         0.0762,
-        -0.0138,
+        0.0138,
         0.0825
       ]
     },
@@ -3135,7 +3350,7 @@
       "example": "leg_y-1 / leg_y1",
       "at": [
         1.338,
-        0.0245,
+        -0.0245,
         1.8164
       ]
     },
