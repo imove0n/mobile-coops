@@ -99,6 +99,7 @@ SKIN = {
     'coop_green': ('paint', None, 1.0),
     'roof_green': ('paint', None, 0.9),
     'panel_white': ('paint', None, 0.8),
+    'ceiling_white': ('paint', None, 0.8),
     'handle_green': ('paint', 0.10, 0.6),
 
     'galvanised': ('zinc', None, 1.0),
@@ -157,6 +158,15 @@ def build(images=None):
 
         # ------------------------------------------------------- surfaces --
         'white': mat('panel_white', WHITE, rough=0.55),
+        # The ceiling, in every way the same white as the linings it meets.
+        #
+        # Separate ONLY so that the browser can address it: it is the lid of
+        # the box, it has to come off with the roof in the cutaway, and it
+        # is a piece of `shell` - so without a material of its own there is
+        # no handle on it that does not also take the walls. Identical
+        # values, identical texturing; nothing about the picture changes
+        # outside the cutaway. See configurator/src/scene/cut.ts.
+        'ceiling': mat('ceiling_white', WHITE, rough=0.55),
         'ply': mat('siebdruck', PLY, rough=0.38),
         'dark': mat('shadow', (0.010, 0.010, 0.010), rough=0.9),
         'rubber': mat('tyre', RUBBER, rough=0.92),

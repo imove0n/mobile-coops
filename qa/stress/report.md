@@ -3,17 +3,17 @@
 Target: http://localhost:4175
 
 PASS  no marker lag or chasing through 36 abrupt reversals (px): 0 (wanted 0..1)
-PASS  they clear within the fade: 63 (wanted 0..220)
+PASS  they clear within the fade: 74 (wanted 0..220)
 PASS  and none comes back while the drag continues: 0
 PASS  none visible while damping runs on after the pointer lifts: 0
 PASS  no rotation or skew on a marker (identity error): 0 (wanted 0..0.001)
 PASS  the frame captured mid-rotation has no markers in it: 0
 PASS  no flicker while the camera is still: 0
-PASS  the markers come back within a second and a half of letting go: 1072 (wanted 0..1500)
+PASS  the markers come back within a second and a half of letting go: 1073 (wanted 0..1500)
 PASS  the overlap check had something to measure: 18 of 18 stops
 PASS  no two markers ever overlap: 54 px apart, markers 26 px wide
 PASS  and the working separation holds: 54 px
-PASS  a wheel zoom clears them: 58 (wanted 0..400)
+PASS  a wheel zoom clears them: 72 (wanted 0..400)
 PASS  and they return: true
 PASS  no interior fitting is reachable from outside: false
 PASS  no hidden marker is clickable: 0
@@ -45,12 +45,12 @@ PASS  touch targets stay at 44 px: 46 (wanted 44..60)
 PASS  no console errors or failed requests anywhere: 0
 
 ## Notes
-- six rounds of six abrupt reversals; worst chase 0 px; slowest clearance 63 ms
+- six rounds of six abrupt reversals; worst chase 0 px; slowest clearance 74 ms
 - 495 settled frames watched
 - markers at each of the 18 stops: 7 5 2 3 4 4 4 8 6 3 2 3 5 5 6 6 5 2
-- time from releasing a 120 px drag to the markers being back: 1055-1072 ms (180 of it is the deliberate settle delay; the rest is the camera still moving)
+- time from releasing a 120 px drag to the markers being back: 1014-1073 ms (180 of it is the deliberate settle delay; the rest is the camera still moving)
 - 18 of 18 settled stops had two markers or more; closest pair 54 px, marker 26 px wide
-- wheel zoom cleared the markers in 58 ms
+- wheel zoom cleared the markers in 72 ms
 - visible from this angle: pop_hole, windows
 - seat on wheels: 0.458,2.020,0.752
 - field of view after eight zoom sweeps: 70

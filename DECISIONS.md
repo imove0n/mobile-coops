@@ -1200,3 +1200,68 @@ would publish BioGreen's work in progress to a URL public to anyone holding
 it.
 **The rule:** no deployment without the user saying so in as many words, and
 the enhancement is not marked complete while BL-R28 and BL-R29 are unmet.
+
+## D-106 · The cutaway is a cut, not a sheet of glass
+
+**2026-12-18 · Phase 03**
+Fourteen parts at opacity 0.13 is not one veil, it is eight on a line of
+sight. The green read as off-white, the fittings sat behind a haze, nothing
+cast a shadow, and the floor was see-through — a wheel was visible from
+inside the coop.
+**The rule:** the cutaway removes the one or two walls between the camera and
+the inside with clipping planes, and makes nothing see-through. Real glazing
+stays glass; artificial transparency is gone from the view entirely.
+Measured: the cutaway got 56% faster (62.5 → 97.4 fps at 6× CPU throttle)
+and 21 draw calls cheaper.
+
+## D-107 · Carry the clipping planes always, and pay for it
+
+**2026-12-18 · Phase 03**
+three.js keys a shader on how many clipping planes a material carries, so
+attaching them when the view opens rebuilds every one of them in the first
+frame of the transition — the mistake the interior lights made before they
+were mounted at zero intensity.
+**The rule:** attach at kit load, park when idle. Measured cost against a
+same-session control with clipping off: **117.9 → 98.7 fps at 6× throttle in
+the exterior, a 16% CPU-side charge the exterior view does not use.** Taken
+deliberately: at 98.7 fps throttled 6× there is no frame to drop, and a hitch
+every time the customer opens the cutaway would be seen every time.
+
+## D-108 · Measure the mesh, do not add up the constants
+
+**2026-12-18 · Phase 03**
+The cut was placed at PANEL_T + LINING_T = 48 mm, which is what parts.py
+says a wall is. It left a white picket fence across the opening: the lining
+is built from the same ribbed section as the outer panel, turned round, so
+its ribs point *into* the room. 53 mm put the plane level with the rib tips
+and three.js keeps what is on a plane, so the fence came back as
+zero-thickness slivers.
+**The rule:** the number came from the built mesh — `lin_right` runs
+x 1.1470..1.1600 against a body half-width of 1.2000 — and the test adds the
+four terms up out of parts.py so it cannot drift back. Reading the constants
+is what produced the fence twice.
+
+## D-109 · A material may be split so the renderer can address a piece
+
+**2026-12-18 · Phase 03**
+The ceiling is a piece of `shell`, so the vertical cut barely grazed it:
+taking the roof off left a white slab over the whole interior. There was no
+handle on it that did not also take the linings.
+**The rule:** `blender/materials.py` gives it `ceiling_white` — identical
+white, identical texturing — purely to be addressable. Geometry, part names,
+openings and the manifest are untouched; the manifest came back
+byte-identical apart from `kitBytes`, and `audit.py` reported 0 unexpected
+intersections with nothing added to EXPECTED. A material split is a
+presentation change. Moving a vertex would not have been.
+
+## D-110 · A Raycaster does not honour a clipping plane
+
+**2026-12-18 · Phase 03**
+The hotspot overlay raycasts to decide what hides a marker. A cut wall is
+gone from the picture and still in the scene, so left alone the overlay would
+have found it standing in front of everything inside and hidden every
+interior marker in the one view whose purpose is the fittings.
+**The rule:** the occlusion test asks whether the hit POINT survives the
+material's clipping planes, not whether the object has any. Half a wall can
+be cut while the other half stands, and only the half still there hides
+anything.

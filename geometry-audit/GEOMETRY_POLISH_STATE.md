@@ -69,8 +69,32 @@ The nest was inspected properly for the first time: 28 renders, each
 assembly alone and then installed. Nothing in the perch ladder, the feeder
 or the water system measured as a defect.
 
+## Phase 03 — rendering artifacts and surface finishing
+
+**Step 4 only.** Steps 1, 2, 3 and 6 were not started; 5 was partly done;
+7 and 8 were done as regression. `geometry-audit/PHASE03_REPORT.md` has it.
+
+The cutaway no longer makes anything see-through. The one or two walls
+between the camera and the inside are cut away with clipping planes and
+everything else stays as solid as it is outside. Measured: the cutaway 56%
+faster at 6× throttle, 21 draw calls cheaper; the exterior 16% slower for
+carrying parked planes it does not use, taken deliberately (D-107).
+
+Two corrections the first implementation needed, both found by looking at
+the render rather than the code: the cut had to clear the lining's ribs
+(D-108) and the ceiling had to become addressable (D-109).
+
+`audit.py` 0 unexpected, nothing added to EXPECTED; manifest byte-identical
+apart from `kitBytes`; Vitest 100 passed; `stress_interaction` 40 of 40;
+`shot_transitions` all pass; share links and prices unchanged.
+
+**G-010 is now more visible and one reason recorded against it is stale.**
+With the far wall solid instead of hazed, the window reads as a black
+rectangle from inside. The ghosting that `materials.py` cites as the reason
+transmission could not ship no longer exists. The performance question does.
+
 ## Next action
 
-Present Phase 02 and wait for approval. Three things need a decision:
-`transmission` for the sash (G-010), and whether the nest's proportion
-(G-011) and its lever (G-012) may move.
+Phase 04, independent manufacturing-level QA, running autonomously on the
+user's instruction of 18 December. Still undecided and not acted on without
+them: `transmission` for the sash (G-010).

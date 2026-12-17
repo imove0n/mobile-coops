@@ -76,6 +76,9 @@ export const PROFILES: Record<string, Profile> = {
   // Matte interior surfaces. A white lining that mirrors the sky looks like
   // enamel, and the panels are not enamel.
   panel_white: { env: 0.35 },
+  // The ceiling: the same white as the linings, addressable on its
+  // own so the cutaway can take the lid off. See scene/cut.ts.
+  ceiling_white: { env: 0.35 },
   siebdruck: { env: 0.4 },
   kotrost: { env: 0.3 },
   perch_pine: { env: 0.25 },

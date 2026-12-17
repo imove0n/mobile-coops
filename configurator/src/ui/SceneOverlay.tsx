@@ -39,6 +39,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Mesh, Raycaster, Vector3, type Material, type Object3D } from 'three'
+import { cutAway } from '../scene/cut'
 import { anchorStore, type Anchor } from '../scene/anchors'
 import { COMPONENTS, componentOf } from '../scene/components'
 import { rankOf, resolveOverlap, separationFor, type Marker } from '../logic/markers'
@@ -75,9 +76,10 @@ export function SceneOverlay({ show, selected, interior, changed, onSelect }: Pr
    * One rule, applied both ways: you are offered what you could reach from
    * where you are standing.
    *
-   * Inside, the walls are ghosted so the fittings can be seen through them -
-   * which also shows everything on the far side of the coop and the running
-   * gear underneath it. Standing inside a coop you cannot see its wheels.
+   * Inside, the near walls are cut away so the fittings can be seen - and
+   * before Phase 03 the walls were glass instead, which also showed
+   * everything on the far side of the coop and the running gear underneath
+   * it. Standing inside a coop you cannot see its wheels.
    *
    * Outside, the same thing happens through the glazing, which has been real
    * glass since the window was cut: a ray to the perch ladder passes through
@@ -154,18 +156,30 @@ export function SceneOverlay({ show, selected, interior, changed, onSelect }: Pr
     const occludes = (o: Object3D) => o instanceof Mesh
 
     /**
-     * Glass does not hide anything.
+     * What is not in the picture does not hide anything.
      *
-     * In the interior view the walls are ghosted to 0.13 opacity so the
-     * fittings can be seen through them - and a marker named for a fitting
-     * must be visible through the same wall, or the interior view has labels
-     * for things nobody can see a label on. The window glazing is
-     * transparent for the same reason and gets the same answer.
+     * Two ways for a surface to fail to hide what is behind it, and the
+     * cutaway now uses the second:
+     *
+     *   Glass. The window glazing is real glass, and a marker on a fitting
+     *   seen through a pane should be visible. Unchanged.
+     *
+     *   Cut away. The cutaway removes the near walls with clipping planes,
+     *   and a Raycaster does not honour one - the wall is gone from the
+     *   picture and still in the scene. Without this test the near wall
+     *   would be found standing in front of everything inside, and the one
+     *   view whose whole purpose is the fittings would hide every marker
+     *   on them.
+     *
+     * The hit POINT is what is tested, not the object: half a wall can be
+     * cut while the other half stands, and only the half that is still
+     * there hides anything.
      */
-    const seeThrough = (o: Object3D) => {
+    const seeThrough = (o: Object3D, point: Vector3) => {
       if (!(o instanceof Mesh)) return false
       const mats: Material[] = Array.isArray(o.material) ? o.material : [o.material]
-      return mats.every((m) => m && m.transparent && m.opacity <= 0.4)
+      if (mats.every((m) => m && m.transparent && m.opacity <= 0.4)) return true
+      return mats.every((m) => m && cutAway(point, m.clippingPlanes))
     }
 
     /**
@@ -206,7 +220,7 @@ export function SceneOverlay({ show, selected, interior, changed, onSelect }: Pr
         const own = root.getObjectByName(a.id) ?? null
         for (const hit of ray.intersectObject(root, true)) {
           if (!occludes(hit.object)) continue
-          if (descendsFrom(hit.object, own) || seeThrough(hit.object)) continue
+          if (descendsFrom(hit.object, own) || seeThrough(hit.object, hit.point)) continue
           if (hit.distance < reach - 0.25) hidden.add(a.id)
           break
         }
@@ -312,6 +326,14 @@ export function SceneOverlay({ show, selected, interior, changed, onSelect }: Pr
       } else if (moving || frozen) {
         nextTail = Infinity
       }
+
+      // Which walls the cutaway has taken, onto the DOM.
+      //
+      // Only when it changes, and only as an attribute - no React state,
+      // because this moves while the camera does and a re-render per frame
+      // is exactly what this file spent a phase getting rid of. The
+      // harness reads it to watch the hysteresis; nothing in the app does.
+      if (box.dataset.cut !== anchorStore.cut) box.dataset.cut = anchorStore.cut
 
       // --- write the states, and only when one has changed --------------
       const hide = moving || frozen || !live.current.show
