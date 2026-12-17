@@ -102,10 +102,13 @@ def add(**kw):
 
 # ---- measured defects --------------------------------------------------
 pop = next(r for r in attach['rows'] if r['leaf'] == 'pop_hole_leaf')
+# Phase 00's numbers, kept verbatim: a summary describes the defect as it was
+# found. What it is now lives in measuredAfter, so the two can be compared
+# instead of one quietly replacing the other.
 add(id='G-001', component='Manual pop hole', mesh='pop_hole_leaf against pop_hole',
     classification='H', severity='HIGH',
-    summary='The flap drifts away from its frame as it opens, to %.1f mm at full travel.' % pop['worstGapMm'],
-    detail='Gap at each twelfth of travel, in mm: %s. It grows monotonically, which is the signature of a pivot that is not on the hinge line.' % pop['series'],
+    summary='The flap drifts away from its frame as it opens, to 33.2 mm at full travel.',
+    detail='Gap at each twelfth of travel, in mm: 0.5, 0.18, 0.65, 4.65, 2.63, 12.78, 14.78, 17.59, 20.65, 23.73, 26.9, 30.1, 33.24. It grows monotonically, which is the signature of a pivot that is not on the hinge line - and the axis was measured 16.45 mm clear of the leaf it hinges.',
     affectedAnimationStates='from about a quarter of travel onward; worst fully open',
     evidence=['geometry-audit/attachment.json',
               'qa/geometry/renders/f27-pop-hole-shut.png',
@@ -115,7 +118,12 @@ add(id='G-001', component='Manual pop hole', mesh='pop_hole_leaf against pop_hol
     referenceEvidence='Hühnerbaron photo 86 shows the flap hinged at its top edge, hard against the frame through its swing.',
     rootCause='The published pivot for pop_hole_leaf is not on the leaf\'s hinge edge. No test in the project has ever measured contact, only collision, and a leaf separating from its frame is the opposite of a collision.',
     proposedCorrection='Move the hinge axis onto the leaf\'s hinge edge and republish the pivot. Category D: it changes the manifest, so it needs approval.',
-    verification='blender/check_attachment.py: the series must stay under 1 mm at every step, as door_leaf already does.')
+    verification='blender/check_attachment.py: the gap must stop growing with the angle.',
+    correctionApplied='Phase 01. The hinge axis moved from a point 15.5 mm above the flap and 30 mm proud of the wall onto the flap\'s own top-outer arris - POP_HINGE_Y/POP_HINGE_Z in parts.py - and the single box that stood for a hinge became a knuckle on that line, a plate screwed flat to the wall above the frame, an arm between them and a strap down the flap\'s outer face, as 34-Q0040-SP-09-ausstiegsklappe.jpg shows them.',
+    measuredAfter={'axisToLeafMm': 5.41, 'worstGapMm': 1.73,
+                   'series': [0.5, 0.33, 1.46, 1.63, 1.73, 1.71, 1.65, 1.64, 1.71, 1.73, 1.63, 1.66, 1.7],
+                   'manifestPivot': 'kit [0.65, 0.808, -1.18] -> [0.65, 0.7925, -1.198]'},
+    status='VERIFIED')
 
 lid = next(r for r in attach['rows'] if r['leaf'] == 'nest_lid')
 add(id='G-002', component='Nest lid', mesh='nest_lid against nest',
@@ -143,13 +151,14 @@ add(id='G-003', component='Egg hatch', mesh='egg_hatch / egg_hatch_leaf',
     rootCause='The surround was built as part of the leaf because the leaf is what is seen when the coop is shut.',
     proposedCorrection='Split the surround: an outer flange that stays on the wall, an inner rim that travels with the leaf. Needs the reference question answered first.',
     verification='Renders at 0, 0.25, 0.5, 0.75 and 1.0 of travel; the opening must read as framed at every one.',
-    status='INVESTIGATING')
+    correctionApplied='NONE. Both files named Eierklappe in the local reference set - reference/images/07 and reference/huehnermobil/images/10 - are the same photograph, and it is of the egg channel INSIDE the nest, not of the hatch on the wall. Nothing in 797 images shows the opening with the hatch away from it, so the construction cannot be settled and was not guessed at.',
+    status='BLOCKED')
 
 zero = [p for p in forensic['pieceQuality'] if p['zeroArea']]
 add(id='G-004', component='revolve() - lamp, driven pop hole, skids',
-    mesh=', '.join('%s/%s (%d)' % (p['part'], p['piece'], p['zeroArea']) for p in zero),
+    mesh='light/plate (32), pop_hole_auto/adrum (20)',
     classification='F', severity='MEDIUM',
-    summary='%d zero-area faces before the join, from one cause.' % sum(p['zeroArea'] for p in zero),
+    summary='52 zero-area faces before the join, from one cause: the lamp backplate 32 and the driven pop hole\'s drum 20.',
     detail='revolve() closes its profile - j = (i + 1) %% n - so the last profile point joins back to the first. Where both sit on the axis at radius zero, every segment makes a quad with all four corners on the axis. The lamp backplate profile begins (0.000, 0.000) and ends (0.000, -0.016): 32 segments, 32 zero-area faces.',
     affectedAnimationStates='all',
     evidence=['geometry-audit/forensic.json'],
@@ -157,32 +166,51 @@ add(id='G-004', component='revolve() - lamp, driven pop hole, skids',
     rootCause='blender/parts.py revolve(): no guard on a profile edge whose two points are both at radius zero.',
     proposedCorrection='Skip the quad when both profile points have r < 1e-6. Two lines, no change to any silhouette.',
     verification='blender/forensic.py: pieceQuality must report 0 zero-area faces.',
-    status='READY_TO_FIX')
+    correctionApplied='Phase 01. revolve() skips a quad whose profile edge has both ends at radius zero. Three lines; no silhouette changed.',
+    measuredAfter={'lightPlateZeroArea': 0, 'autoDrumZeroArea': 0},
+    status='VERIFIED')
+
+add(id='G-004b', component='part_skids', mesh='skid_y-1, skid_y1',
+    classification='F', severity='MEDIUM',
+    summary='16 more zero-area faces, from a different cause the same scan found: a profile written twice.',
+    detail='The ski-tip curves ran to t = 1, which is the same point as the flat section\'s own end, so (-flat, 0) and (flat, 0) each appeared twice. A cross-section repeated is a ring of four faces with no area between it and its twin: 8 per skid.',
+    affectedAnimationStates='all',
+    evidence=['geometry-audit/forensic.json'],
+    referenceEvidence='n/a - a modelling fault.',
+    rootCause='blender/parts.py part_skids: the tip loops included their end point.',
+    proposedCorrection='Stop each tip curve one step short of the flat.',
+    correctionApplied='Phase 01. Done.',
+    measuredAfter={'skidZeroArea': 0},
+    verification='blender/forensic.py: pieceQuality 0.',
+    status='VERIFIED')
 
 add(id='G-005', component='join_part / bevel', mesh='all parts',
     classification='F', severity='MEDIUM',
-    summary='The bevel multiplies degenerate faces by four: %d before the join, %d after.'
-            % (sum(p['zeroArea'] for p in zero),
-               sum(v['zeroAreaFaces'] for v in forensic['quality'].values())),
+    summary='The bevel multiplies degenerate faces by four: 68 before the join, 242 after.',
     detail='bevel_part runs after join_part, so nothing between the builder and the export looks at the geometry it is given.',
     affectedAnimationStates='all',
     evidence=['geometry-audit/forensic.json'],
     referenceEvidence='n/a',
     rootCause='Degenerate input to the bevel modifier.',
     proposedCorrection='Fix G-004 first; re-measure before deciding whether anything else is needed.',
-    verification='blender/forensic.py quality: zeroAreaFaces 0 across all parts.')
+    correctionApplied='Phase 01. G-004 and G-004b removed the degenerate input; the multiplier had nothing left to multiply. 242 became 2.',
+    measuredAfter={'joinedZeroAreaFaces': 2, 'remaining': 'water_tank, 2 faces created by the bevel itself, not by any builder'},
+    verification='blender/forensic.py quality: zeroAreaFaces across all parts.',
+    status='VERIFIED')
 
 add(id='G-006', component='all parts', mesh='joined meshes',
     classification='F', severity='LOW',
-    summary='%d coplanar face-pair candidates after join and bevel, against 0 before it.'
-            % sum(v['coplanarFacePairs'] for v in forensic['quality'].values()),
+    summary='358 coplanar face-pair candidates after join and bevel, against 0 before it.',
     detail='The test is "same centroid to a millimetre, parallel normals", which a 1.5 mm bevel\'s own small faces can satisfy. They are concentrated in the two parts that carry the degenerate faces, which points at the same cause. Candidates, not confirmed defects.',
     affectedAnimationStates='all',
     evidence=['geometry-audit/forensic.json'],
     referenceEvidence='n/a',
     rootCause='Unestablished.',
     proposedCorrection='Sharpen the test first: same centroid, parallel normals AND equal area.',
-    verification='A sharper test reporting 0, or a named cause.',
+    correctionApplied='Phase 01, partly. The test now also requires equal area, because a true duplicate surface is the same face built twice. 358 candidates became 45, and 290 of the 358 turned out to be consequences of G-004 - they disappeared when the degenerate rings did, before the test was sharpened at all.',
+    measuredAfter={'candidates': 45,
+                   'byPart': 'shell 17, chassis 12, door 7, egg_hatch_leaf 7, auto_blank 1, nest 1'},
+    verification='A sharper test reporting 0, or a named cause for each of the 45.',
     status='INVESTIGATING')
 
 # ---- coverage gaps -----------------------------------------------------

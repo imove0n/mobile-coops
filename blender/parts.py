@@ -131,6 +131,18 @@ WIN_W, WIN_H, WIN_Z, WIN_Y = 1.37, 0.58, 1.32, -0.15
 # pass had. No figure is published, so it is read against the known 0.35
 # width and rounded.
 POP_W, POP_H, POP_X = 0.35, 0.50, 0.65
+# The flap overhangs its frame by 42.5 mm all round - 34-Q0040-SP-09-
+# ausstiegsklappe.jpg shows exactly that, a panel noticeably larger than the
+# hole it covers - so the strap hinge's knuckle sits on the flap's own
+# top-outer arris, which is where that photograph puts it: a plate screwed
+# to the wall above the frame with the knuckle at the frame's head.
+#
+# It used to be 30 mm proud of the wall and 15.5 mm ABOVE the flap's top
+# edge, so the flap swung on an invisible arm and walked 33 mm away from its
+# frame on the way open. G-001; measured by blender/check_attachment.py.
+POP_FLAP_OH = POP_H + 0.085          # the flap's height, frame included
+POP_HINGE_Y = 0.048                  # proud of the wall: the flap's outer face
+POP_HINGE_Z = POP_H / 2 + POP_FLAP_OH / 2    # above FLOOR_Z: the flap's top edge
 
 # The two pop holes are NOT the same hole, and they are not even on the same
 # wall. The manual flap is on the BACK wall beside the downpipe (76); the
@@ -330,6 +342,15 @@ def revolve(name, profile, centre, axis='y', segs=24, material=None, smooth=True
         s2 = (s + 1) % segs
         for i in range(n):
             j = (i + 1) % n
+            # A profile edge with BOTH ends on the axis sweeps nothing: all
+            # four corners of the quad land on the centre line and the face
+            # has no area. The lamp's backplate profile begins (0.000,
+            # 0.000) and ends (0.000, -0.016), so the closing edge joined
+            # two points at radius zero and every one of its 32 segments
+            # made one - 32 degenerate faces, which the bevel then turned
+            # into 128. Found by blender/forensic.py; G-004.
+            if profile[i][0] < 1e-6 and profile[j][0] < 1e-6:
+                continue
             faces.append((s * n + i, s * n + j, s2 * n + j, s2 * n + i))
     o = mesh_obj(name, verts, faces, material)
     recalc(o)
@@ -1213,7 +1234,7 @@ def part_pop_hole(m):
     """
     hy = BODY_Y / 2
     z = FLOOR_Z + POP_H / 2
-    ow, oh = POP_W + 0.085, POP_H + 0.085
+    ow, oh = POP_W + 0.085, POP_FLAP_OH
     pw, ph = ow - 0.070, oh - 0.070
     # Inner skin, galvanised core, outer skin: stacked along y and butted,
     # not overlapping, so the core's rim is what shows all round from either
@@ -1222,9 +1243,29 @@ def part_pop_hole(m):
             box('flap_edge', (ow, 0.014, oh), (POP_X, hy + 0.019, z), m['zinc']),
             box('flap_out', (pw, 0.022, ph), (POP_X, hy + 0.037, z), m['green'])]
 
+    # The strap that bolts the flap to the knuckle, down its outer face.
+    # Without it the flap has nothing joining it to the hinge, which is the
+    # other half of why the assembly read as loose fittings on a wall.
+    ky = hy + POP_HINGE_Y
+    kz = FLOOR_Z + POP_HINGE_Z
+    leaf.append(box('flap_strap', (0.090, 0.005, 0.075),
+                    (POP_X, ky + 0.004, kz - 0.042), m['zinc']))
+
     fixed = _pop_surround(m, 'p')
-    fixed.append(box('hinge', (0.10, 0.030, 0.045),
-                     (POP_X, hy + 0.030, z + POP_H / 2 + 0.058), m['zinc']))
+    # The knuckle, on the flap's top-outer arris, and the plate that carries
+    # it screwed flat to the wall above the frame - as 34 shows it.
+    fixed.append(detail.prism('hinge_knuckle',
+                              (POP_X - 0.050, ky, kz), (POP_X + 0.050, ky, kz),
+                              0.011, m['zinc'], segs=10))
+    fixed.append(box('hinge_plate', (0.110, 0.005, 0.075),
+                     (POP_X, hy + 0.0105, kz + 0.040), m['zinc']))
+    fixed.append(box('hinge_arm', (0.090, POP_HINGE_Y - 0.013, 0.022),
+                     (POP_X, hy + 0.013 + (POP_HINGE_Y - 0.013) / 2, kz), m['zinc']))
+    for sx in (-1, 1):
+        fixed += detail.screw_run('hinge_screw_%d' % sx,
+                                  (POP_X + sx * 0.040, hy + 0.013, kz + 0.018),
+                                  (POP_X + sx * 0.040, hy + 0.013, kz + 0.062),
+                                  (0, 1, 0), m['zinc'], pitch=0.044)
     return {'pop_hole': join_part('pop_hole', fixed),
             'pop_hole_leaf': join_part('pop_hole_leaf', leaf)}
 
@@ -1357,13 +1398,19 @@ def part_skids(m):
     half, tip, rise, w, h = SKID_LEN / 2, 0.42, 0.11, 0.09, 0.055
     for sy in (-1, 1):
         y = sy * (FRAME_Y / 2 - 0.09)
+        # The tip curves stop one step SHORT of the flat, because the flat's
+        # own end point is the next entry. Running them to t = 1 repeated
+        # (-flat, 0) and (flat, 0), and a cross-section repeated is a ring of
+        # four faces with no area between it and its twin: 8 per skid, 16 in
+        # the kit. G-004's sibling, found by the same scan and a different
+        # cause - this one is not revolve(), it is a profile written twice.
         pts, n = [], 7
-        for i in range(n + 1):
+        flat = half - tip
+        for i in range(n):
             t = i / n
             pts.append((-half + tip * t, rise * (1 - t) ** 2))
-        flat = half - tip
         pts += [(-flat, 0.0), (flat, 0.0)]
-        for i in range(n + 1):
+        for i in range(1, n + 1):
             t = i / n
             pts.append((flat + tip * t, rise * t ** 2))
         verts, faces = [], []
@@ -2203,7 +2250,7 @@ def openings():
     # 90 degrees you are still looking at its green outer face. Outward is
     # +Y now, so the hinge runs along X and the sense flips with it.
     out.append(_hinge('pop_hole_leaf', 'pop_hole',
-                      (POP_X, hy + 0.030, FLOOR_Z + POP_H + 0.058),
+                      (POP_X, hy + POP_HINGE_Y, FLOOR_Z + POP_HINGE_Z),
                       (1, 0, 0), 1.95, 'popHole'))
     # The driven one does not swing. It lifts, and AUTO_LIFT says how far -
     # set by the window above it, not by the hole below it.

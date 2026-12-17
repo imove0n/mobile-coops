@@ -19,10 +19,10 @@
     "nest_lid": 2,
     "nest_slider": 4,
     "perches": 21,
-    "pop_hole": 11,
+    "pop_hole": 17,
     "pop_hole_auto": 15,
     "pop_hole_auto_leaf": 11,
-    "pop_hole_leaf": 3,
+    "pop_hole_leaf": 4,
     "power": 16,
     "roof": 18,
     "shell": 92,
@@ -4547,6 +4547,54 @@
       ]
     },
     {
+      "part": "pop_hole",
+      "a": "hinge_plate",
+      "b": "hinge_screw_-1_0",
+      "facePairs": 6,
+      "depthMm": 1.5,
+      "at": [
+        0.6148,
+        1.1615,
+        0.8215
+      ]
+    },
+    {
+      "part": "pop_hole",
+      "a": "hinge_plate",
+      "b": "hinge_screw_-1_1",
+      "facePairs": 6,
+      "depthMm": 1.5,
+      "at": [
+        0.6148,
+        1.1615,
+        0.8435
+      ]
+    },
+    {
+      "part": "pop_hole",
+      "a": "hinge_plate",
+      "b": "hinge_screw_1_0",
+      "facePairs": 6,
+      "depthMm": 1.5,
+      "at": [
+        0.6948,
+        1.1615,
+        0.8215
+      ]
+    },
+    {
+      "part": "pop_hole",
+      "a": "hinge_plate",
+      "b": "hinge_screw_1_1",
+      "facePairs": 6,
+      "depthMm": 1.5,
+      "at": [
+        0.6948,
+        1.1615,
+        0.8435
+      ]
+    },
+    {
       "part": "power",
       "a": "window",
       "b": "rcd",
@@ -7768,7 +7816,7 @@
       "looseVertices": 0,
       "edgesUsedByThreeOrMoreFaces": 0,
       "boundaryEdges": 0,
-      "coplanarFacePairs": 14,
+      "coplanarFacePairs": 12,
       "faces": 414,
       "verts": 384
     },
@@ -7798,7 +7846,7 @@
       "looseVertices": 0,
       "edgesUsedByThreeOrMoreFaces": 0,
       "boundaryEdges": 0,
-      "coplanarFacePairs": 4,
+      "coplanarFacePairs": 0,
       "faces": 898,
       "verts": 840
     },
@@ -7808,7 +7856,7 @@
       "looseVertices": 0,
       "edgesUsedByThreeOrMoreFaces": 0,
       "boundaryEdges": 0,
-      "coplanarFacePairs": 3,
+      "coplanarFacePairs": 0,
       "faces": 898,
       "verts": 840
     },
@@ -7818,7 +7866,7 @@
       "looseVertices": 0,
       "edgesUsedByThreeOrMoreFaces": 0,
       "boundaryEdges": 0,
-      "coplanarFacePairs": 2,
+      "coplanarFacePairs": 0,
       "faces": 578,
       "verts": 580
     },
@@ -7828,7 +7876,7 @@
       "looseVertices": 0,
       "edgesUsedByThreeOrMoreFaces": 0,
       "boundaryEdges": 0,
-      "coplanarFacePairs": 2,
+      "coplanarFacePairs": 0,
       "faces": 460,
       "verts": 472
     },
@@ -7873,14 +7921,14 @@
       "verts": 568
     },
     "light": {
-      "zeroAreaFaces": 128,
-      "duplicateVertexPositions": 136,
+      "zeroAreaFaces": 0,
+      "duplicateVertexPositions": 72,
       "looseVertices": 0,
       "edgesUsedByThreeOrMoreFaces": 0,
-      "boundaryEdges": 0,
-      "coplanarFacePairs": 187,
-      "faces": 1416,
-      "verts": 1380
+      "boundaryEdges": 64,
+      "coplanarFacePairs": 0,
+      "faces": 1224,
+      "verts": 1252
     },
     "nest": {
       "zeroAreaFaces": 0,
@@ -7939,18 +7987,18 @@
       "edgesUsedByThreeOrMoreFaces": 0,
       "boundaryEdges": 0,
       "coplanarFacePairs": 0,
-      "faces": 286,
-      "verts": 264
+      "faces": 526,
+      "verts": 492
     },
     "pop_hole_auto": {
-      "zeroAreaFaces": 80,
-      "duplicateVertexPositions": 94,
+      "zeroAreaFaces": 0,
+      "duplicateVertexPositions": 54,
       "looseVertices": 0,
       "edgesUsedByThreeOrMoreFaces": 0,
-      "boundaryEdges": 0,
-      "coplanarFacePairs": 103,
-      "faces": 584,
-      "verts": 536
+      "boundaryEdges": 40,
+      "coplanarFacePairs": 0,
+      "faces": 464,
+      "verts": 456
     },
     "pop_hole_auto_leaf": {
       "zeroAreaFaces": 0,
@@ -7968,9 +8016,9 @@
       "looseVertices": 0,
       "edgesUsedByThreeOrMoreFaces": 0,
       "boundaryEdges": 0,
-      "coplanarFacePairs": 2,
-      "faces": 78,
-      "verts": 72
+      "coplanarFacePairs": 0,
+      "faces": 104,
+      "verts": 96
     },
     "power": {
       "zeroAreaFaces": 0,
@@ -7998,19 +8046,19 @@
       "looseVertices": 0,
       "edgesUsedByThreeOrMoreFaces": 0,
       "boundaryEdges": 0,
-      "coplanarFacePairs": 23,
+      "coplanarFacePairs": 17,
       "faces": 10228,
       "verts": 10044
     },
     "skids": {
-      "zeroAreaFaces": 32,
-      "duplicateVertexPositions": 48,
+      "zeroAreaFaces": 0,
+      "duplicateVertexPositions": 0,
       "looseVertices": 0,
       "edgesUsedByThreeOrMoreFaces": 0,
       "boundaryEdges": 0,
       "coplanarFacePairs": 0,
-      "faces": 780,
-      "verts": 752
+      "faces": 684,
+      "verts": 656
     },
     "skirt": {
       "zeroAreaFaces": 0,
@@ -8038,7 +8086,7 @@
       "looseVertices": 0,
       "edgesUsedByThreeOrMoreFaces": 0,
       "boundaryEdges": 0,
-      "coplanarFacePairs": 2,
+      "coplanarFacePairs": 0,
       "faces": 1470,
       "verts": 1426
     },
@@ -10522,6 +10570,19 @@
       ]
     },
     {
+      "part": "pop_hole",
+      "a": "hinge_plate",
+      "b": "hinge_screw",
+      "count": 4,
+      "worstMm": 1.5,
+      "example": "hinge_plate / hinge_screw_-1_0",
+      "at": [
+        0.6148,
+        1.1615,
+        0.8215
+      ]
+    },
+    {
       "part": "power",
       "a": "window",
       "b": "rcd",
@@ -11549,34 +11610,5 @@
       ]
     }
   ],
-  "pieceQuality": [
-    {
-      "part": "light",
-      "piece": "plate",
-      "faces": 192,
-      "zeroArea": 32,
-      "coplanar": 0
-    },
-    {
-      "part": "pop_hole_auto",
-      "piece": "adrum",
-      "faces": 80,
-      "zeroArea": 20,
-      "coplanar": 0
-    },
-    {
-      "part": "skids",
-      "piece": "skid_y-1",
-      "faces": 70,
-      "zeroArea": 8,
-      "coplanar": 0
-    },
-    {
-      "part": "skids",
-      "piece": "skid_y1",
-      "faces": 70,
-      "zeroArea": 8,
-      "coplanar": 0
-    }
-  ]
+  "pieceQuality": []
 }

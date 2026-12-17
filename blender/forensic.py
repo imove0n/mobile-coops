@@ -176,20 +176,28 @@ def quality(o):
 
     # Coplanar face pairs sitting on top of one another: the z-fighting
     # candidates. Same centroid to a third of a millimetre, parallel normals.
+    # Sharpened after the first pass. "Same centroid to a millimetre and
+    # parallel normals" also describes two small faces that a 1.5 mm bevel
+    # put either side of a rounded arris, and it reported 358 pairs of which
+    # 290 turned out to be consequences of the degenerate rings in G-004.
+    # A true duplicate surface - the classic z-fighting cause - is the same
+    # face built twice, so it has the same AREA as well.
     cell = {}
     coplanar = 0
     for f in me.polygons:
         c = f.center
         key = (round(c.x, 3), round(c.y, 3), round(c.z, 3))
         n = f.normal
+        a = f.area
         if key in cell:
-            for prev in cell[key]:
-                if abs(abs(prev.dot(n)) - 1.0) < 1e-3:
+            for pn, pa in cell[key]:
+                if (abs(abs(pn.dot(n)) - 1.0) < 1e-3
+                        and abs(pa - a) <= 0.02 * max(pa, a, 1e-9)):
                     coplanar += 1
                     break
-            cell[key].append(n)
+            cell[key].append((n, a))
         else:
-            cell[key] = [n]
+            cell[key] = [(n, a)]
     out['coplanarFacePairs'] = coplanar
 
     out['faces'] = len(me.polygons)

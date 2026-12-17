@@ -41,13 +41,36 @@ def nearest(av, bv, bf):
                if bt.find_nearest(Vector(p), 1.0)[0] is not None)
 
 
+def axis_gap(o, piv, ax):
+    """How far the hinge AXIS is from the leaf it is supposed to hinge.
+
+    This is the question, and the first version of this file asked a
+    different one. "Shortest distance from the leaf to its host, through the
+    travel" grows whenever a leaf is BIGGER than its frame - which the pop
+    hole's flap is, by 42 mm all round, exactly as the manufacturer's
+    photograph shows it. Opening it moves its lower edge away from the frame
+    because that is what opening is.
+
+    What cannot be right is a hinge whose axis does not touch the thing it
+    hinges. Rotation preserves distance to the axis, so if the axis lies on
+    the leaf's hinge arris the two stay joined at every angle, and if it
+    floats above the leaf the leaf swings on an invisible arm.
+    """
+    best = 1e9
+    for v in o.data.vertices:
+        d = (o.matrix_world @ v.co) - piv
+        best = min(best, (d - ax * d.dot(ax)).length)
+    return best * 1000
+
+
 def main():
     parts.build_all()
     for o in bpy.data.objects:
         o.matrix_world = Matrix.Identity(4)
     obj = {o.name: o for o in bpy.data.objects if o.type == 'MESH'}
     rows = []
-    print('%-22s %-14s %7s %9s' % ('leaf', 'host', 'step', 'gap mm'))
+    print('%-22s %-14s %9s %9s   %s'
+          % ('leaf', 'host', 'axis mm', 'host mm', 'gap to host through travel'))
     for op in parts.openings():
         leaf, host = op['part'], op['host']
         if leaf not in obj or host not in obj:
@@ -67,11 +90,13 @@ def main():
             g = nearest(lv, hv, hf) * 1000
             series.append(round(g, 2))
             worst = max(worst, g)
+        ag = (axis_gap(obj[leaf], Vector(op['pivot']), Vector(op['axis']).normalized())
+              if 'pivot' in op else 0.0)
         rows.append({'leaf': leaf, 'host': host, 'worstGapMm': round(worst, 2),
-                     'series': series})
-        print('%-22s %-14s %7s %9.2f   %s'
-              % (leaf, host, '0..1', worst, series))
-    rows.sort(key=lambda r: -r['worstGapMm'])
+                     'axisToLeafMm': round(ag, 2), 'series': series})
+        print('%-22s %-14s %9.2f %9.2f   %s'
+              % (leaf, host, ag, worst, series))
+    rows.sort(key=lambda r: -r['axisToLeafMm'])
     with open(os.path.join(OUT, 'attachment.json'), 'w', encoding='utf-8') as f:
         json.dump({'steps': STEPS, 'rows': rows}, f, indent=2)
     print('\nWROTE geometry-audit/attachment.json')

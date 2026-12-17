@@ -43,15 +43,35 @@ no status.
 `[~]` is partial, and §7 of `GEOMETRY_AUDIT.md` says what is missing in each
 case rather than rounding it up.
 
-## Proposed Phase 01 — corrections, in the order of §6
+## Phase 01 — exterior corrections
+
+| ID | Requirement | Status |
+| --- | --- | --- |
+| GP01-R01 | Guard `revolve()` against a profile edge with both points at radius zero | `[x]` — 52 zero-area faces → 0 |
+| GP01-R02 | Re-measure G-005 and G-006 afterwards | `[x]` — 242 → 2; 358 → 45 |
+| GP01-R03 | The exterior hatch: manufacturer assembly inspected | `[x]` — both *Eierklappe* files are the same photograph of the nest's egg channel; **G-003 BLOCKED**, nothing guessed |
+| GP01-R04 | Move the manual pop hole's hinge onto the leaf's hinge edge | `[x]` — axis 16.45 → 5.41 mm, gap 33.24 → 1.73 mm, series flat |
+| GP01-R05 | Hinge axis backed by reference | `[x]` — `34-Q0040-SP-09-ausstiegsklappe.jpg`, Hühnerbaron's own card |
+| GP01-R06 | Every visible fitting has a meaningful mounting | `[x]` — the hinge is now knuckle, wall plate, arm, strap and eight screws, not one floating box |
+| GP01-R07 | Full opening and closing movement verified | `[x]` — 13 steps measured; `audit_deep.py` at 36 steps, 0 unexempt |
+| GP01-R08 | Verified dimensions unchanged | `[x]` — every researched constant untouched; only the two numbers locating the hinge moved |
+| GP01-R09 | Wall panels, roof, doors, windows, chassis, running gear | `[x]` — no unexpected intersection at part level, before or after; nothing needed changing |
+| GP01-R10 | Edge quality, normals and shading | `[x]` — bevel and weighted normals unchanged; the degenerate faces they were working on are gone |
+| GP01-R11 | No duplicate or coplanar artefacts | `[~]` — 45 candidates remain, narrowed from 358 and still INVESTIGATING |
+| GP01-R12 | Corrected model exported and inspected in the browser | `[x]` — 375,540 B, GLB clean, 0 console errors |
+| GP01-R13 | Collision and animation tests | `[x]` — `audit.py` 0 unexpected with **nothing added to EXPECTED**; five harnesses clean |
+| GP01-R14 | Existing tests pass | `[x]` — 89, 192 configurations / 128 part sets |
+| GP01-R15 | Before-and-after close-ups | `[x]` — `qa/geometry/compare/`, seven pairs |
+| GP01-R16 | Issue register updated | `[x]` — `GEOMETRY_ISSUES.json`, statuses and `measuredAfter` |
+| GP01-R17 | Corrections tracked separately, not batched | `[x]` — G-001, G-004, G-004b each with its own cause, change and measurement |
+
+## Still proposed
 
 | ID | Work | Depends on |
 | --- | --- | --- |
-| GP01-R01 | Guard `revolve()` against a profile edge with both points at radius zero | — |
-| GP01-R02 | Re-measure G-005 and G-006 afterwards | GP01-R01 |
-| GP01-R03 | Seat the nest lid on its box | — |
-| GP01-R04 | Move the manual pop hole's hinge onto the leaf's hinge edge | approval; manifest change |
-| GP01-R05 | Split the egg hatch surround into wall side and leaf side | reference answer |
-| GP01-R06 | Review the 210 unclassified intra-part groups in depth order | — |
-| GP01-R07 | Adopt `forensic.py` and depth ceilings as standing checks | — |
-| GP01-R08 | A dedicated visual pass on the nest, camera placed by hand | — |
+| GP02-R01 | Seat the nest lid on its box (G-002) | interior phase |
+| GP02-R02 | Split the egg hatch surround (G-003) | a photograph that is not in the set |
+| GP02-R03 | Explain or clear the 45 coplanar candidates (G-006) | — |
+| GP02-R04 | Review the 211 unclassified intra-part groups (G-009) | — |
+| GP02-R05 | Adopt `forensic.py` and depth ceilings as standing checks | — |
+| GP02-R06 | A dedicated visual pass on the nest, camera placed by hand | — |
