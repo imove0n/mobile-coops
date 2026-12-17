@@ -1,0 +1,3867 @@
+{
+  "generated": "geometry-audit/build_issues.py",
+  "baselineCommit": "2f8e1e4",
+  "classes": {
+    "A": "Intentional manufacturing connection",
+    "B": "Intentional mechanical attachment",
+    "C": "Hidden construction overlap, physically and visually acceptable",
+    "D": "Unintended visible penetration",
+    "E": "Unintended hidden penetration",
+    "F": "Coplanar or duplicate surface artifact",
+    "G": "Mechanical collision during movement",
+    "H": "Unintended SEPARATION through travel (added by this audit)"
+  },
+  "statuses": [
+    "OPEN",
+    "INVESTIGATING",
+    "READY_TO_FIX",
+    "FIXED",
+    "VERIFIED",
+    "BLOCKED",
+    "INTENTIONAL_CONNECTION"
+  ],
+  "issues": [
+    {
+      "id": "G-001",
+      "component": "Manual pop hole",
+      "mesh": "pop_hole_leaf against pop_hole",
+      "classification": "H",
+      "severity": "HIGH",
+      "summary": "The flap drifts away from its frame as it opens, to 33.2 mm at full travel.",
+      "detail": "Gap at each twelfth of travel, in mm: [0.5, 0.18, 0.65, 4.65, 2.63, 12.78, 14.78, 17.59, 20.65, 23.73, 26.9, 30.1, 33.24]. It grows monotonically, which is the signature of a pivot that is not on the hinge line.",
+      "affectedAnimationStates": "from about a quarter of travel onward; worst fully open",
+      "evidence": [
+        "geometry-audit/attachment.json",
+        "qa/geometry/renders/f27-pop-hole-shut.png",
+        "qa/geometry/renders/f28-pop-hole-half.png",
+        "qa/geometry/renders/f29-pop-hole-open.png",
+        "qa/geometry/renders/f30-pop-hole-hinge.png"
+      ],
+      "referenceEvidence": "H\u00fchnerbaron photo 86 shows the flap hinged at its top edge, hard against the frame through its swing.",
+      "rootCause": "The published pivot for pop_hole_leaf is not on the leaf's hinge edge. No test in the project has ever measured contact, only collision, and a leaf separating from its frame is the opposite of a collision.",
+      "proposedCorrection": "Move the hinge axis onto the leaf's hinge edge and republish the pivot. Category D: it changes the manifest, so it needs approval.",
+      "verification": "blender/check_attachment.py: the series must stay under 1 mm at every step, as door_leaf already does.",
+      "status": "OPEN",
+      "affectedConfigurations": "all 192"
+    },
+    {
+      "id": "G-002",
+      "component": "Nest lid",
+      "mesh": "nest_lid against nest",
+      "classification": "D",
+      "severity": "LOW",
+      "summary": "The lid never touches the nest: a constant 2.47 mm gap in every pose, shut included.",
+      "detail": "Unlike G-001 the gap does not grow - it is the same at every step - so this is a placement offset, not a hinge error.",
+      "affectedAnimationStates": "all, including shut",
+      "evidence": [
+        "geometry-audit/attachment.json",
+        "qa/geometry/renders/f12-nest-lid-part-open.png",
+        "qa/geometry/renders/f13-nest-lid-open.png"
+      ],
+      "referenceEvidence": "Not needed: a lid that rests 2.5 mm above its box is wrong against any reference.",
+      "rootCause": "To be confirmed; the lid is positioned from the nest's top rail, and 2.47 mm is close to the 2.5 mm the rail stands proud.",
+      "proposedCorrection": "Seat the lid on the rail.",
+      "verification": "blender/check_attachment.py: shut must read 0.00.",
+      "status": "OPEN",
+      "affectedConfigurations": "all 192"
+    },
+    {
+      "id": "G-003",
+      "component": "Egg hatch",
+      "mesh": "egg_hatch / egg_hatch_leaf",
+      "classification": "D",
+      "severity": "MEDIUM",
+      "summary": "The whole galvanised surround is modelled on the LEAF, so when the hatch opens the opening is left with a 26 mm reveal and four loose blocks on bare panel.",
+      "detail": "part_egg_hatch puts frame('hframe') on the leaf and gives the wall only reveal('hrev') plus two hinges, two stays and a chain eye. Shut it reads correctly. Open it reads as an unframed hole with fittings floating beside it. The attachment test confirms the leaf itself stays on its hinges - worst gap 0.20 mm - so this is an assembly-design defect, not a mechanical one.",
+      "affectedAnimationStates": "every state in which the hatch is not shut",
+      "evidence": [
+        "qa/geometry/renders/f05-hatch-part-open.png",
+        "qa/geometry/renders/f06-hatch-open.png",
+        "qa/geometry/renders/f25-hatch-hinge-end.png"
+      ],
+      "referenceEvidence": "UNRESOLVED. Photographs 86 and 89 show the hatch shut and nearly shut; neither shows the opening empty, so whether the real product has a wall-side frame is not established.",
+      "rootCause": "The surround was built as part of the leaf because the leaf is what is seen when the coop is shut.",
+      "proposedCorrection": "Split the surround: an outer flange that stays on the wall, an inner rim that travels with the leaf. Needs the reference question answered first.",
+      "verification": "Renders at 0, 0.25, 0.5, 0.75 and 1.0 of travel; the opening must read as framed at every one.",
+      "status": "INVESTIGATING",
+      "affectedConfigurations": "all 192"
+    },
+    {
+      "id": "G-004",
+      "component": "revolve() - lamp, driven pop hole, skids",
+      "mesh": "light/plate (32), pop_hole_auto/adrum (20), skids/skid_y-1 (8), skids/skid_y1 (8)",
+      "classification": "F",
+      "severity": "MEDIUM",
+      "summary": "68 zero-area faces before the join, from one cause.",
+      "detail": "revolve() closes its profile - j = (i + 1) %% n - so the last profile point joins back to the first. Where both sit on the axis at radius zero, every segment makes a quad with all four corners on the axis. The lamp backplate profile begins (0.000, 0.000) and ends (0.000, -0.016): 32 segments, 32 zero-area faces.",
+      "affectedAnimationStates": "all",
+      "evidence": [
+        "geometry-audit/forensic.json"
+      ],
+      "referenceEvidence": "n/a - this is a modelling fault, not a product question.",
+      "rootCause": "blender/parts.py revolve(): no guard on a profile edge whose two points are both at radius zero.",
+      "proposedCorrection": "Skip the quad when both profile points have r < 1e-6. Two lines, no change to any silhouette.",
+      "verification": "blender/forensic.py: pieceQuality must report 0 zero-area faces.",
+      "status": "READY_TO_FIX",
+      "affectedConfigurations": "all 192"
+    },
+    {
+      "id": "G-005",
+      "component": "join_part / bevel",
+      "mesh": "all parts",
+      "classification": "F",
+      "severity": "MEDIUM",
+      "summary": "The bevel multiplies degenerate faces by four: 68 before the join, 242 after.",
+      "detail": "bevel_part runs after join_part, so nothing between the builder and the export looks at the geometry it is given.",
+      "affectedAnimationStates": "all",
+      "evidence": [
+        "geometry-audit/forensic.json"
+      ],
+      "referenceEvidence": "n/a",
+      "rootCause": "Degenerate input to the bevel modifier.",
+      "proposedCorrection": "Fix G-004 first; re-measure before deciding whether anything else is needed.",
+      "verification": "blender/forensic.py quality: zeroAreaFaces 0 across all parts.",
+      "status": "OPEN",
+      "affectedConfigurations": "all 192"
+    },
+    {
+      "id": "G-006",
+      "component": "all parts",
+      "mesh": "joined meshes",
+      "classification": "F",
+      "severity": "LOW",
+      "summary": "358 coplanar face-pair candidates after join and bevel, against 0 before it.",
+      "detail": "The test is \"same centroid to a millimetre, parallel normals\", which a 1.5 mm bevel's own small faces can satisfy. They are concentrated in the two parts that carry the degenerate faces, which points at the same cause. Candidates, not confirmed defects.",
+      "affectedAnimationStates": "all",
+      "evidence": [
+        "geometry-audit/forensic.json"
+      ],
+      "referenceEvidence": "n/a",
+      "rootCause": "Unestablished.",
+      "proposedCorrection": "Sharpen the test first: same centroid, parallel normals AND equal area.",
+      "verification": "A sharper test reporting 0, or a named cause.",
+      "status": "INVESTIGATING",
+      "affectedConfigurations": "all 192"
+    },
+    {
+      "id": "G-007",
+      "component": "blender/audit.py",
+      "mesh": "n/a",
+      "classification": "coverage",
+      "severity": "HIGH",
+      "summary": "Nothing has ever tested inside a part: 859 pieces across 31 parts, 643 penetrations of 0.3 mm or deeper in 268 groups.",
+      "detail": "Parts are joined before export and audit.py compares part to part. shell is 92 pieces, windows 160, wheels 111. Every fitting the photorealism phases added went into an existing part.",
+      "affectedAnimationStates": "all",
+      "evidence": [
+        "geometry-audit/forensic.json",
+        "blender/audit.py docstring"
+      ],
+      "referenceEvidence": "n/a",
+      "rootCause": "By construction.",
+      "proposedCorrection": "Keep blender/forensic.py as a standing check beside audit.py.",
+      "verification": "It runs and its group count does not grow unexplained.",
+      "status": "OPEN",
+      "affectedConfigurations": "all 192"
+    },
+    {
+      "id": "G-008",
+      "component": "blender/audit.py EXPECTED",
+      "mesh": "n/a",
+      "classification": "coverage",
+      "severity": "MEDIUM",
+      "summary": "The exemptions are whole-pair, so a real penetration inside an exempt pair is silent. Deepest example: door_large_leaf into shell, 351.5 mm, at 0/36 of travel.",
+      "detail": "44 pairs are exempt. The brief asks for permitted contact regions or specific mesh-pair exemptions instead.",
+      "affectedAnimationStates": "as listed in audit_deep.json",
+      "evidence": [
+        "geometry-audit/audit_deep.json"
+      ],
+      "referenceEvidence": "n/a",
+      "rootCause": "By construction.",
+      "proposedCorrection": "Give each exemption a depth ceiling, so a change inside it becomes visible without becoming a failure.",
+      "verification": "audit_deep.json rows stay under their ceilings.",
+      "status": "OPEN",
+      "affectedConfigurations": "all 192"
+    },
+    {
+      "id": "G-009",
+      "component": "intra-part groups not yet reviewed",
+      "mesh": "various",
+      "classification": "unreviewed",
+      "severity": "MEDIUM",
+      "summary": "58 of 268 intra-part groups have been classified by hand; 210 remain, all shallower than 8 mm.",
+      "detail": "The classified ones are listed in this file with a reason each. The remainder are presumed joinery and are explicitly NOT cleared.",
+      "affectedAnimationStates": "all",
+      "evidence": [
+        "geometry-audit/forensic.json"
+      ],
+      "referenceEvidence": "n/a",
+      "rootCause": "n/a",
+      "proposedCorrection": "Review in depth order; render any group that cannot be settled from its name.",
+      "verification": "Every group carries a classification and a reason.",
+      "status": "OPEN",
+      "affectedConfigurations": "all 192"
+    }
+  ],
+  "intentionalIntersections": [
+    {
+      "part": "wheels",
+      "a": "tyre_y-",
+      "b": "tread",
+      "count": 44,
+      "worstMm": 27.37,
+      "example": "tyre_y-1 / tread_-1_1_1",
+      "at": [
+        -0.2186,
+        -1.47,
+        0.2276
+      ],
+      "classification": "C",
+      "reason": "Tread blocks are set into the carcass; the buried end is inside solid rubber and cannot be seen.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "wheels",
+      "a": "tyre_y",
+      "b": "tread",
+      "count": 44,
+      "worstMm": 27.37,
+      "example": "tyre_y1 / tread_1_1_1",
+      "at": [
+        -0.2186,
+        1.482,
+        0.2276
+      ],
+      "classification": "C",
+      "reason": "As above, the other wheel.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "drawbar_stowed",
+      "a": "hitch",
+      "b": "eye",
+      "count": 1,
+      "worstMm": 25.5,
+      "example": "hitch / eye",
+      "at": [
+        1.353,
+        -0.0,
+        1.915
+      ],
+      "classification": "A",
+      "reason": "The coupling eye is welded into the hitch body.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "water_tank",
+      "a": "bell_top",
+      "b": "hose_drop",
+      "count": 1,
+      "worstMm": 21.02,
+      "example": "bell_top / hose_drop",
+      "at": [
+        0.6048,
+        0.257,
+        0.72
+      ],
+      "classification": "B",
+      "reason": "The supply hose enters the bell drinker; a hose that stopped at the surface would read as cut off.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "perches",
+      "a": "perch",
+      "b": "foot_f-",
+      "count": 1,
+      "worstMm": 19.0,
+      "example": "perch_0 / foot_f-1",
+      "at": [
+        -1.04,
+        -0.24,
+        0.85
+      ],
+      "classification": "A",
+      "reason": "Rung housed into its support, as a mortice.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "perches",
+      "a": "perch",
+      "b": "foot_f",
+      "count": 1,
+      "worstMm": 19.0,
+      "example": "perch_0 / foot_f1",
+      "at": [
+        0.12,
+        -0.24,
+        0.85
+      ],
+      "classification": "A",
+      "reason": "Rung housed into its support.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "perches",
+      "a": "perch",
+      "b": "foot_b-",
+      "count": 1,
+      "worstMm": 19.0,
+      "example": "perch_4 / foot_b-1",
+      "at": [
+        -1.04,
+        0.88,
+        1.29
+      ],
+      "classification": "A",
+      "reason": "Rung housed into its support.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "perches",
+      "a": "perch",
+      "b": "foot_b",
+      "count": 1,
+      "worstMm": 19.0,
+      "example": "perch_4 / foot_b1",
+      "at": [
+        0.12,
+        0.92,
+        1.29
+      ],
+      "classification": "A",
+      "reason": "Rung housed into its support.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "roof",
+      "a": "roof_deck",
+      "b": "downpipe",
+      "count": 1,
+      "worstMm": 16.64,
+      "example": "roof_deck / downpipe",
+      "at": [
+        1.11,
+        1.231,
+        1.9735
+      ],
+      "classification": "A",
+      "reason": "The downpipe passes through the gutter it drains.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "power",
+      "a": "case",
+      "b": "housing",
+      "count": 1,
+      "worstMm": 16.31,
+      "example": "case / housing",
+      "at": [
+        1.2395,
+        0.959,
+        1.7188
+      ],
+      "classification": "A",
+      "reason": "The CEE housing is let into the enclosure face.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "drawbar",
+      "a": "leg_y-",
+      "b": "hitch_block",
+      "count": 1,
+      "worstMm": 15.13,
+      "example": "leg_y-1 / hitch_block",
+      "at": [
+        2.7748,
+        0.026,
+        0.2701
+      ],
+      "classification": "A",
+      "reason": "Both legs are welded into the hitch block; that is what a drawbar is.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "drawbar",
+      "a": "leg_y",
+      "b": "hitch_block",
+      "count": 1,
+      "worstMm": 15.13,
+      "example": "leg_y1 / hitch_block",
+      "at": [
+        2.7748,
+        -0.026,
+        0.2701
+      ],
+      "classification": "A",
+      "reason": "As above.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "nest_lever",
+      "a": "pivot",
+      "b": "lever",
+      "count": 1,
+      "worstMm": 15.0,
+      "example": "pivot / lever",
+      "at": [
+        -0.025,
+        -0.6762,
+        1.4641
+      ],
+      "classification": "B",
+      "reason": "The lever turns on the pivot; they must share metal.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "pop_hole_auto",
+      "a": "actrl",
+      "b": "adrum",
+      "count": 1,
+      "worstMm": 14.5,
+      "example": "actrl / adrum",
+      "at": [
+        1.2505,
+        0.5156,
+        0.7295
+      ],
+      "classification": "B",
+      "reason": "The drum sits in the drive housing.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "roof",
+      "a": "roof_deck",
+      "b": "downpipe_head",
+      "count": 1,
+      "worstMm": 14.37,
+      "example": "roof_deck / downpipe_head",
+      "at": [
+        1.11,
+        1.205,
+        1.9755
+      ],
+      "classification": "A",
+      "reason": "As above, the head.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "power",
+      "a": "housing",
+      "b": "collar",
+      "count": 1,
+      "worstMm": 14.02,
+      "example": "housing / collar",
+      "at": [
+        1.2515,
+        1.0,
+        1.6483
+      ],
+      "classification": "A",
+      "reason": "Collar seated on the housing.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "drawbar",
+      "a": "hitch_block",
+      "b": "eye",
+      "count": 1,
+      "worstMm": 14.0,
+      "example": "hitch_block / eye",
+      "at": [
+        2.816,
+        0.0083,
+        0.3309
+      ],
+      "classification": "A",
+      "reason": "Coupling eye into the block.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "wheels",
+      "a": "rim_y-",
+      "b": "rim_d-1_valve",
+      "count": 1,
+      "worstMm": 13.31,
+      "example": "rim_y-1 / rim_d-1_valve",
+      "at": [
+        -0.5639,
+        -1.5132,
+        0.0651
+      ],
+      "classification": "A",
+      "reason": "Valve stem through the rim, which is where a valve goes.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "wheels",
+      "a": "rim_y",
+      "b": "rim_d1_valve",
+      "count": 1,
+      "worstMm": 13.31,
+      "example": "rim_y1 / rim_d1_valve",
+      "at": [
+        -0.5639,
+        1.5132,
+        0.0651
+      ],
+      "classification": "A",
+      "reason": "As above.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "drawbar_stowed",
+      "a": "eye",
+      "b": "cpl_mouth",
+      "count": 2,
+      "worstMm": 13.1,
+      "example": "eye / cpl_mouth36",
+      "at": [
+        1.353,
+        0.0,
+        2.025
+      ],
+      "classification": "A",
+      "reason": "Coupling mouth over the eye.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "wheels",
+      "a": "axle",
+      "b": "axle_brace_f",
+      "count": 1,
+      "worstMm": 12.53,
+      "example": "axle / axle_brace_f",
+      "at": [
+        -0.4751,
+        -1.0536,
+        0.0875
+      ],
+      "classification": "A",
+      "reason": "Brace welded to the axle.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "wheels",
+      "a": "axle",
+      "b": "axle_brace_b",
+      "count": 1,
+      "worstMm": 12.53,
+      "example": "axle / axle_brace_b",
+      "at": [
+        -0.4751,
+        1.0536,
+        0.0875
+      ],
+      "classification": "A",
+      "reason": "As above.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "light",
+      "a": "dome",
+      "b": "seam",
+      "count": 1,
+      "worstMm": 12.47,
+      "example": "dome / seam",
+      "at": [
+        -0.262,
+        -1.2447,
+        2.175
+      ],
+      "classification": "A",
+      "reason": "The seam is the dome's own equator, modelled as a tube on it.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "drawbar",
+      "a": "leg_y-",
+      "b": "gusset_y-",
+      "count": 1,
+      "worstMm": 12.24,
+      "example": "leg_y-1 / gusset_y-1",
+      "at": [
+        1.1703,
+        -1.1222,
+        0.1449
+      ],
+      "classification": "A",
+      "reason": "Gusset welded across the leg. These are the triangular plates the brief reports; they are real fittings and they belong there.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "drawbar",
+      "a": "leg_y",
+      "b": "gusset_y",
+      "count": 1,
+      "worstMm": 12.24,
+      "example": "leg_y1 / gusset_y1",
+      "at": [
+        1.1703,
+        1.1222,
+        0.1449
+      ],
+      "classification": "A",
+      "reason": "As above.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "feeder",
+      "a": "pan",
+      "b": "hopper",
+      "count": 1,
+      "worstMm": 12.11,
+      "example": "pan / hopper",
+      "at": [
+        0.965,
+        -0.3,
+        0.47
+      ],
+      "classification": "A",
+      "reason": "The hopper stands in the pan; that is how a gravity feeder works.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "nest",
+      "a": "approach",
+      "b": "appbkt_0-",
+      "count": 1,
+      "worstMm": 12.0,
+      "example": "approach_0 / appbkt_0-1",
+      "at": [
+        -1.08,
+        -0.485,
+        1.155
+      ],
+      "classification": "A",
+      "reason": "As above.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "nest",
+      "a": "approach",
+      "b": "appbkt",
+      "count": 2,
+      "worstMm": 12.0,
+      "example": "approach_0 / appbkt_01",
+      "at": [
+        -0.16,
+        -0.485,
+        1.155
+      ],
+      "classification": "A",
+      "reason": "Approach board on its brackets.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "nest",
+      "a": "approach",
+      "b": "appbkt_1-",
+      "count": 1,
+      "worstMm": 12.0,
+      "example": "approach_1 / appbkt_1-1",
+      "at": [
+        -1.08,
+        -0.365,
+        1.155
+      ],
+      "classification": "A",
+      "reason": "As above.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "feeder",
+      "a": "hopper",
+      "b": "lid",
+      "count": 1,
+      "worstMm": 11.69,
+      "example": "hopper / lid",
+      "at": [
+        0.67,
+        -0.3,
+        0.83
+      ],
+      "classification": "A",
+      "reason": "Lid seated on the hopper rim.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "nest",
+      "a": "end_x-",
+      "b": "front",
+      "count": 1,
+      "worstMm": 11.0,
+      "example": "end_x-1 / front",
+      "at": [
+        -1.14,
+        -0.55,
+        1.27
+      ],
+      "classification": "A",
+      "reason": "Carcass corner joint.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "nest",
+      "a": "end_x",
+      "b": "front",
+      "count": 1,
+      "worstMm": 11.0,
+      "example": "end_x1 / front",
+      "at": [
+        -0.06,
+        -0.55,
+        1.27
+      ],
+      "classification": "A",
+      "reason": "Carcass corner joint.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "nest_lid",
+      "a": "lid_x",
+      "b": "lid_grip",
+      "count": 1,
+      "worstMm": 10.83,
+      "example": "lid_x1 / lid_grip",
+      "at": [
+        -0.185,
+        -0.521,
+        1.699
+      ],
+      "classification": "A",
+      "reason": "Grip let into the lid.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "door_large_leaf",
+      "a": "leaf",
+      "b": "dwin_t",
+      "count": 1,
+      "worstMm": 10.5,
+      "example": "leaf / dwin_t",
+      "at": [
+        0.835,
+        -1.174,
+        1.93
+      ],
+      "classification": "A",
+      "reason": "Window frame bedded into the leaf it is screwed to.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "door_large_leaf",
+      "a": "leaf",
+      "b": "dwin_b",
+      "count": 1,
+      "worstMm": 10.5,
+      "example": "leaf / dwin_b",
+      "at": [
+        0.835,
+        -1.174,
+        1.465
+      ],
+      "classification": "A",
+      "reason": "As above.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "door_large_leaf",
+      "a": "leaf",
+      "b": "dwin_l",
+      "count": 1,
+      "worstMm": 10.5,
+      "example": "leaf / dwin_l",
+      "at": [
+        0.385,
+        -1.174,
+        1.93
+      ],
+      "classification": "A",
+      "reason": "As above.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "door_large_leaf",
+      "a": "leaf",
+      "b": "dwin_r",
+      "count": 1,
+      "worstMm": 10.5,
+      "example": "leaf / dwin_r",
+      "at": [
+        0.835,
+        -1.174,
+        1.93
+      ],
+      "classification": "A",
+      "reason": "As above.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "door_leaf",
+      "a": "leaf",
+      "b": "dwin_t",
+      "count": 1,
+      "worstMm": 10.5,
+      "example": "leaf / dwin_t",
+      "at": [
+        0.985,
+        -1.174,
+        1.93
+      ],
+      "classification": "A",
+      "reason": "As above.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "door_leaf",
+      "a": "leaf",
+      "b": "dwin_b",
+      "count": 1,
+      "worstMm": 10.5,
+      "example": "leaf / dwin_b",
+      "at": [
+        0.985,
+        -1.174,
+        1.49
+      ],
+      "classification": "A",
+      "reason": "As above.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "door_leaf",
+      "a": "leaf",
+      "b": "dwin_l",
+      "count": 1,
+      "worstMm": 10.5,
+      "example": "leaf / dwin_l",
+      "at": [
+        0.535,
+        -1.174,
+        1.49
+      ],
+      "classification": "A",
+      "reason": "As above.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "door_leaf",
+      "a": "leaf",
+      "b": "dwin_r",
+      "count": 1,
+      "worstMm": 10.5,
+      "example": "leaf / dwin_r",
+      "at": [
+        0.985,
+        -1.174,
+        1.49
+      ],
+      "classification": "A",
+      "reason": "As above.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "drawbar_stowed",
+      "a": "leg_y-",
+      "b": "hitch",
+      "count": 1,
+      "worstMm": 10.5,
+      "example": "leg_y-1 / hitch",
+      "at": [
+        1.338,
+        0.0245,
+        1.8164
+      ],
+      "classification": "A",
+      "reason": "Leg into the hitch.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "drawbar_stowed",
+      "a": "leg_y",
+      "b": "hitch",
+      "count": 1,
+      "worstMm": 10.5,
+      "example": "leg_y1 / hitch",
+      "at": [
+        1.338,
+        -0.0245,
+        1.8164
+      ],
+      "classification": "A",
+      "reason": "Leg into the hitch.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "light",
+      "a": "batten_base",
+      "b": "batten_tube",
+      "count": 1,
+      "worstMm": 10.04,
+      "example": "batten_base / batten_tube",
+      "at": [
+        -0.52,
+        0.2815,
+        2.0875
+      ],
+      "classification": "A",
+      "reason": "The diffuser tube clips into its channel.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "door_large_leaf",
+      "a": "df_neck_o",
+      "b": "df_arm_o",
+      "count": 1,
+      "worstMm": 10.0,
+      "example": "df_neck_o / df_arm_o",
+      "at": [
+        0.1735,
+        -1.225,
+        1.27
+      ],
+      "classification": "A",
+      "reason": "Door handle: arm into its neck.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "door_large_leaf",
+      "a": "df_neck_i",
+      "b": "df_arm_i",
+      "count": 1,
+      "worstMm": 10.0,
+      "example": "df_neck_i / df_arm_i",
+      "at": [
+        0.1735,
+        -1.099,
+        1.27
+      ],
+      "classification": "A",
+      "reason": "As above, inside.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "door_leaf",
+      "a": "df_neck_o",
+      "b": "df_arm_o",
+      "count": 1,
+      "worstMm": 10.0,
+      "example": "df_neck_o / df_arm_o",
+      "at": [
+        0.4735,
+        -1.225,
+        1.27
+      ],
+      "classification": "A",
+      "reason": "As above.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "door_leaf",
+      "a": "df_neck_i",
+      "b": "df_arm_i",
+      "count": 1,
+      "worstMm": 10.0,
+      "example": "df_neck_i / df_arm_i",
+      "at": [
+        0.4735,
+        -1.099,
+        1.27
+      ],
+      "classification": "A",
+      "reason": "As above.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "drawbar",
+      "a": "hitch_block",
+      "b": "hgus",
+      "count": 2,
+      "worstMm": 10.0,
+      "example": "hitch_block / hgus_-1",
+      "at": [
+        2.701,
+        -0.0323,
+        0.335
+      ],
+      "classification": "A",
+      "reason": "Gusset at the hitch.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "drawbar",
+      "a": "cpl_mouth",
+      "b": "cpl_mouth",
+      "count": 1,
+      "worstMm": 9.75,
+      "example": "cpl_mouth36 / cpl_mouth26",
+      "at": [
+        2.882,
+        -0.0058,
+        0.3253
+      ],
+      "classification": "A",
+      "reason": "The two halves of the coupling mouth.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "drawbar_stowed",
+      "a": "cpl_mouth",
+      "b": "cpl_mouth",
+      "count": 1,
+      "worstMm": 9.75,
+      "example": "cpl_mouth36 / cpl_mouth26",
+      "at": [
+        1.3953,
+        0.0162,
+        2.025
+      ],
+      "classification": "A",
+      "reason": "As above.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "drawbar",
+      "a": "leg_y-",
+      "b": "brace",
+      "count": 1,
+      "worstMm": 9.31,
+      "example": "leg_y-1 / brace",
+      "at": [
+        1.8845,
+        -0.6641,
+        0.2152
+      ],
+      "classification": "A",
+      "reason": "Cross brace welded between the legs.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "drawbar",
+      "a": "leg_y",
+      "b": "brace",
+      "count": 1,
+      "worstMm": 9.31,
+      "example": "leg_y1 / brace",
+      "at": [
+        1.8395,
+        0.6641,
+        0.1702
+      ],
+      "classification": "A",
+      "reason": "As above.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "nest_lever",
+      "a": "pivot",
+      "b": "rod",
+      "count": 1,
+      "worstMm": 8.75,
+      "example": "pivot / rod",
+      "at": [
+        -0.02,
+        -0.7162,
+        1.4478
+      ],
+      "classification": "B",
+      "reason": "Rod into the pivot.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "kotrost",
+      "a": "rail_y-",
+      "b": "slat_x",
+      "count": 1,
+      "worstMm": 8.0,
+      "example": "rail_y-1 / slat_x0",
+      "at": [
+        -1.115,
+        -0.443,
+        0.535
+      ],
+      "classification": "A",
+      "reason": "Slats housed into the rails.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "kotrost",
+      "a": "rail_y",
+      "b": "slat_x",
+      "count": 1,
+      "worstMm": 8.0,
+      "example": "rail_y1 / slat_x31",
+      "at": [
+        0.215,
+        1.073,
+        0.535
+      ],
+      "classification": "A",
+      "reason": "As above.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "windows",
+      "a": "win_l_t",
+      "b": "win_l_rev_y-",
+      "count": 1,
+      "worstMm": 8.0,
+      "example": "win_l_t / win_l_rev_y-1",
+      "at": [
+        -1.2,
+        -0.845,
+        1.87
+      ],
+      "classification": "A",
+      "reason": "Window frame into its reveal.",
+      "status": "INTENTIONAL_CONNECTION"
+    },
+    {
+      "part": "windows",
+      "a": "win_l_t",
+      "b": "win_l_rev_y",
+      "count": 1,
+      "worstMm": 8.0,
+      "example": "win_l_t / win_l_rev_y1",
+      "at": [
+        -1.2,
+        0.535,
+        1.87
+      ],
+      "classification": "A",
+      "reason": "As above.",
+      "status": "INTENTIONAL_CONNECTION"
+    }
+  ],
+  "unreviewedGroups": [
+    {
+      "part": "windows",
+      "a": "win_l_t",
+      "b": "win_l_rev_z",
+      "count": 1,
+      "worstMm": 8.0,
+      "example": "win_l_t / win_l_rev_z1",
+      "at": [
+        -1.2,
+        -0.835,
+        1.87
+      ]
+    },
+    {
+      "part": "windows",
+      "a": "win_l_b",
+      "b": "win_l_rev_y-",
+      "count": 1,
+      "worstMm": 8.0,
+      "example": "win_l_b / win_l_rev_y-1",
+      "at": [
+        -1.2,
+        -0.845,
+        1.27
+      ]
+    },
+    {
+      "part": "windows",
+      "a": "win_l_b",
+      "b": "win_l_rev_y",
+      "count": 1,
+      "worstMm": 8.0,
+      "example": "win_l_b / win_l_rev_y1",
+      "at": [
+        -1.2,
+        0.535,
+        1.27
+      ]
+    },
+    {
+      "part": "windows",
+      "a": "win_l_b",
+      "b": "win_l_rev_z-",
+      "count": 1,
+      "worstMm": 8.0,
+      "example": "win_l_b / win_l_rev_z-1",
+      "at": [
+        -1.2,
+        -0.835,
+        1.27
+      ]
+    },
+    {
+      "part": "windows",
+      "a": "win_r_t",
+      "b": "win_r_rev_y-",
+      "count": 1,
+      "worstMm": 8.0,
+      "example": "win_r_t / win_r_rev_y-1",
+      "at": [
+        1.2,
+        -0.845,
+        1.87
+      ]
+    },
+    {
+      "part": "windows",
+      "a": "win_r_t",
+      "b": "win_r_rev_y",
+      "count": 1,
+      "worstMm": 8.0,
+      "example": "win_r_t / win_r_rev_y1",
+      "at": [
+        1.2,
+        0.535,
+        1.87
+      ]
+    },
+    {
+      "part": "windows",
+      "a": "win_r_t",
+      "b": "win_r_rev_z",
+      "count": 1,
+      "worstMm": 8.0,
+      "example": "win_r_t / win_r_rev_z1",
+      "at": [
+        1.2,
+        -0.835,
+        1.87
+      ]
+    },
+    {
+      "part": "windows",
+      "a": "win_r_b",
+      "b": "win_r_rev_y-",
+      "count": 1,
+      "worstMm": 8.0,
+      "example": "win_r_b / win_r_rev_y-1",
+      "at": [
+        1.2,
+        -0.845,
+        1.27
+      ]
+    },
+    {
+      "part": "windows",
+      "a": "win_r_b",
+      "b": "win_r_rev_y",
+      "count": 1,
+      "worstMm": 8.0,
+      "example": "win_r_b / win_r_rev_y1",
+      "at": [
+        1.2,
+        0.535,
+        1.27
+      ]
+    },
+    {
+      "part": "windows",
+      "a": "win_r_b",
+      "b": "win_r_rev_z-",
+      "count": 1,
+      "worstMm": 8.0,
+      "example": "win_r_b / win_r_rev_z-1",
+      "at": [
+        1.2,
+        -0.835,
+        1.27
+      ]
+    },
+    {
+      "part": "door_large_leaf",
+      "a": "dframe_l",
+      "b": "df_latch",
+      "count": 1,
+      "worstMm": 7.5,
+      "example": "dframe_l / df_latch",
+      "at": [
+        0.0495,
+        -1.1545,
+        1.285
+      ]
+    },
+    {
+      "part": "door_leaf",
+      "a": "dframe_l",
+      "b": "df_latch",
+      "count": 1,
+      "worstMm": 7.5,
+      "example": "dframe_l / df_latch",
+      "at": [
+        0.3495,
+        -1.1545,
+        1.285
+      ]
+    },
+    {
+      "part": "perches",
+      "a": "stringer_x-",
+      "b": "bkt",
+      "count": 5,
+      "worstMm": 7.5,
+      "example": "stringer_x-1 / bkt_-11",
+      "at": [
+        -1.005,
+        0.0325,
+        0.9425
+      ]
+    },
+    {
+      "part": "perches",
+      "a": "stringer_x",
+      "b": "bkt",
+      "count": 5,
+      "worstMm": 7.5,
+      "example": "stringer_x1 / bkt_11",
+      "at": [
+        0.125,
+        0.0325,
+        0.9425
+      ]
+    },
+    {
+      "part": "wheels",
+      "a": "tyre_y-",
+      "b": "rim_y-",
+      "count": 1,
+      "worstMm": 7.07,
+      "example": "tyre_y-1 / rim_y-1",
+      "at": [
+        -0.5745,
+        -1.516,
+        0.2395
+      ]
+    },
+    {
+      "part": "wheels",
+      "a": "tyre_y",
+      "b": "rim_y",
+      "count": 1,
+      "worstMm": 7.07,
+      "example": "tyre_y1 / rim_y1",
+      "at": [
+        -0.5745,
+        1.436,
+        0.2395
+      ]
+    },
+    {
+      "part": "door_large_leaf",
+      "a": "dframe_l",
+      "b": "df_dead",
+      "count": 1,
+      "worstMm": 7.0,
+      "example": "dframe_l / df_dead",
+      "at": [
+        0.053,
+        -1.154,
+        1.197
+      ]
+    },
+    {
+      "part": "door_leaf",
+      "a": "dframe_l",
+      "b": "df_dead",
+      "count": 1,
+      "worstMm": 7.0,
+      "example": "dframe_l / df_dead",
+      "at": [
+        0.353,
+        -1.154,
+        1.197
+      ]
+    },
+    {
+      "part": "power",
+      "a": "case",
+      "b": "backbox",
+      "count": 1,
+      "worstMm": 7.0,
+      "example": "case / backbox",
+      "at": [
+        1.224,
+        0.958,
+        1.7095
+      ]
+    },
+    {
+      "part": "feeder",
+      "a": "pan",
+      "b": "div",
+      "count": 6,
+      "worstMm": 6.72,
+      "example": "pan / div_1",
+      "at": [
+        0.8798,
+        -0.1498,
+        0.437
+      ]
+    },
+    {
+      "part": "door_large_leaf",
+      "a": "leaf",
+      "b": "hinge_0_plate",
+      "count": 1,
+      "worstMm": 6.5,
+      "example": "leaf / hinge_0_plate",
+      "at": [
+        1.121,
+        -1.178,
+        0.543
+      ]
+    },
+    {
+      "part": "door_large_leaf",
+      "a": "leaf",
+      "b": "hinge_1_plate",
+      "count": 1,
+      "worstMm": 6.5,
+      "example": "leaf / hinge_1_plate",
+      "at": [
+        1.121,
+        -1.178,
+        1.263
+      ]
+    },
+    {
+      "part": "door_large_leaf",
+      "a": "leaf",
+      "b": "hinge_2_plate",
+      "count": 1,
+      "worstMm": 6.5,
+      "example": "leaf / hinge_2_plate",
+      "at": [
+        1.121,
+        -1.178,
+        1.907
+      ]
+    },
+    {
+      "part": "door_leaf",
+      "a": "leaf",
+      "b": "hinge_0_plate",
+      "count": 1,
+      "worstMm": 6.5,
+      "example": "leaf / hinge_0_plate",
+      "at": [
+        1.121,
+        -1.178,
+        0.543
+      ]
+    },
+    {
+      "part": "door_leaf",
+      "a": "leaf",
+      "b": "hinge_1_plate",
+      "count": 1,
+      "worstMm": 6.5,
+      "example": "leaf / hinge_1_plate",
+      "at": [
+        1.121,
+        -1.178,
+        1.263
+      ]
+    },
+    {
+      "part": "door_leaf",
+      "a": "leaf",
+      "b": "hinge_2_plate",
+      "count": 1,
+      "worstMm": 6.5,
+      "example": "leaf / hinge_2_plate",
+      "at": [
+        1.121,
+        -1.178,
+        1.907
+      ]
+    },
+    {
+      "part": "feeder",
+      "a": "hopper",
+      "b": "level",
+      "count": 1,
+      "worstMm": 6.41,
+      "example": "hopper / level",
+      "at": [
+        0.815,
+        -0.452,
+        0.595
+      ]
+    },
+    {
+      "part": "drawbar",
+      "a": "eye",
+      "b": "cpl_lever",
+      "count": 1,
+      "worstMm": 6.16,
+      "example": "eye / cpl_lever",
+      "at": [
+        2.839,
+        0.013,
+        0.3356
+      ]
+    },
+    {
+      "part": "windows",
+      "a": "win_l_hood",
+      "b": "win_l_jamb-",
+      "count": 1,
+      "worstMm": 6.12,
+      "example": "win_l_hood / win_l_jamb-1",
+      "at": [
+        -1.2071,
+        -0.88,
+        1.9253
+      ]
+    },
+    {
+      "part": "windows",
+      "a": "win_l_hood",
+      "b": "win_l_jamb",
+      "count": 1,
+      "worstMm": 6.12,
+      "example": "win_l_hood / win_l_jamb1",
+      "at": [
+        -1.2071,
+        0.58,
+        1.9253
+      ]
+    },
+    {
+      "part": "windows",
+      "a": "win_r_hood",
+      "b": "win_r_jamb-",
+      "count": 1,
+      "worstMm": 6.12,
+      "example": "win_r_hood / win_r_jamb-1",
+      "at": [
+        1.2071,
+        -0.88,
+        1.9253
+      ]
+    },
+    {
+      "part": "windows",
+      "a": "win_r_hood",
+      "b": "win_r_jamb",
+      "count": 1,
+      "worstMm": 6.12,
+      "example": "win_r_hood / win_r_jamb1",
+      "at": [
+        1.2071,
+        0.58,
+        1.9253
+      ]
+    },
+    {
+      "part": "door",
+      "a": "infill",
+      "b": "seal_z",
+      "count": 1,
+      "worstMm": 6.0,
+      "example": "infill / seal_z",
+      "at": [
+        0.354,
+        -1.135,
+        2.198
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "front",
+      "b": "shutter",
+      "count": 2,
+      "worstMm": 6.0,
+      "example": "front / shutter_-1",
+      "at": [
+        -0.615,
+        -0.545,
+        1.295
+      ]
+    },
+    {
+      "part": "roof",
+      "a": "roof_drip_f",
+      "b": "fascia_s",
+      "count": 7,
+      "worstMm": 5.5,
+      "example": "roof_drip_f / fascia_s_0",
+      "at": [
+        -0.9919,
+        -1.3045,
+        2.3983
+      ]
+    },
+    {
+      "part": "water_tank",
+      "a": "hose_drop",
+      "b": "hose_run",
+      "count": 1,
+      "worstMm": 5.2,
+      "example": "hose_drop / hose_run",
+      "at": [
+        0.61,
+        0.266,
+        2.045
+      ]
+    },
+    {
+      "part": "water_tank",
+      "a": "hose_run",
+      "b": "hose_cross",
+      "count": 1,
+      "worstMm": 5.2,
+      "example": "hose_run / hose_cross",
+      "at": [
+        0.604,
+        0.54,
+        2.045
+      ]
+    },
+    {
+      "part": "drawbar_stowed",
+      "a": "leg_y-",
+      "b": "brace",
+      "count": 1,
+      "worstMm": 5.07,
+      "example": "leg_y-1 / brace",
+      "at": [
+        1.37,
+        -0.67,
+        0.695
+      ]
+    },
+    {
+      "part": "drawbar_stowed",
+      "a": "leg_y",
+      "b": "brace",
+      "count": 1,
+      "worstMm": 5.07,
+      "example": "leg_y1 / brace",
+      "at": [
+        1.37,
+        0.67,
+        0.695
+      ]
+    },
+    {
+      "part": "drawbar",
+      "a": "hitch_block",
+      "b": "cpl_lever",
+      "count": 1,
+      "worstMm": 5.03,
+      "example": "hitch_block / cpl_lever",
+      "at": [
+        2.825,
+        -0.013,
+        0.3244
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "wall_front",
+      "b": "corner_rf_a",
+      "count": 1,
+      "worstMm": 5.0,
+      "example": "wall_front / corner_rf_a",
+      "at": [
+        1.1434,
+        -1.155,
+        2.2
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "wall_left",
+      "b": "corner_lf_b",
+      "count": 1,
+      "worstMm": 5.0,
+      "example": "wall_left / corner_lf_b",
+      "at": [
+        -1.205,
+        -1.0934,
+        2.3406
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "wall_right",
+      "b": "corner_rf_b",
+      "count": 1,
+      "worstMm": 5.0,
+      "example": "wall_right / corner_rf_b",
+      "at": [
+        1.205,
+        -1.0934,
+        2.3406
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "end_x-",
+      "b": "curtain",
+      "count": 1,
+      "worstMm": 4.5,
+      "example": "end_x-1 / curtain_0",
+      "at": [
+        -1.1555,
+        -0.5665,
+        1.425
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "end_x",
+      "b": "curtain",
+      "count": 1,
+      "worstMm": 4.5,
+      "example": "end_x1 / curtain_19",
+      "at": [
+        -0.0445,
+        -0.5665,
+        1.425
+      ]
+    },
+    {
+      "part": "egg_hatch_leaf",
+      "a": "leaf_in",
+      "b": "chain",
+      "count": 1,
+      "worstMm": 4.39,
+      "example": "leaf_in / chain_0",
+      "at": [
+        -0.9575,
+        -1.1656,
+        1.4391
+      ]
+    },
+    {
+      "part": "water_tank",
+      "a": "outlet",
+      "b": "hose_feed",
+      "count": 1,
+      "worstMm": 4.2,
+      "example": "outlet / hose_feed",
+      "at": [
+        0.4148,
+        0.543,
+        0.86
+      ]
+    },
+    {
+      "part": "skirt",
+      "a": "nut_-1_0_hub",
+      "b": "nut_-1_0_w",
+      "count": 3,
+      "worstMm": 4.16,
+      "example": "nut_-1_0_hub / nut_-1_0_w0",
+      "at": [
+        -1.0,
+        -1.3928,
+        0.1035
+      ]
+    },
+    {
+      "part": "skirt",
+      "a": "nut_-1_1_hub",
+      "b": "nut_-1_1_w",
+      "count": 3,
+      "worstMm": 4.16,
+      "example": "nut_-1_1_hub / nut_-1_1_w0",
+      "at": [
+        -0.5,
+        -1.3928,
+        0.1035
+      ]
+    },
+    {
+      "part": "skirt",
+      "a": "nut_-1_2_hub",
+      "b": "nut_-1_2_w",
+      "count": 3,
+      "worstMm": 4.16,
+      "example": "nut_-1_2_hub / nut_-1_2_w0",
+      "at": [
+        0.0,
+        -1.3928,
+        0.1035
+      ]
+    },
+    {
+      "part": "skirt",
+      "a": "nut_-1_3_hub",
+      "b": "nut_-1_3_w",
+      "count": 3,
+      "worstMm": 4.16,
+      "example": "nut_-1_3_hub / nut_-1_3_w0",
+      "at": [
+        0.5,
+        -1.3928,
+        0.1035
+      ]
+    },
+    {
+      "part": "skirt",
+      "a": "nut_-1_4_hub",
+      "b": "nut_-1_4_w",
+      "count": 3,
+      "worstMm": 4.16,
+      "example": "nut_-1_4_hub / nut_-1_4_w0",
+      "at": [
+        1.0,
+        -1.3928,
+        0.1035
+      ]
+    },
+    {
+      "part": "skirt",
+      "a": "nut_1_0_hub",
+      "b": "nut_1_0_w",
+      "count": 3,
+      "worstMm": 4.16,
+      "example": "nut_1_0_hub / nut_1_0_w0",
+      "at": [
+        -1.0,
+        1.3928,
+        0.1035
+      ]
+    },
+    {
+      "part": "skirt",
+      "a": "nut_1_1_hub",
+      "b": "nut_1_1_w",
+      "count": 3,
+      "worstMm": 4.16,
+      "example": "nut_1_1_hub / nut_1_1_w0",
+      "at": [
+        -0.5,
+        1.3928,
+        0.1035
+      ]
+    },
+    {
+      "part": "skirt",
+      "a": "nut_1_2_hub",
+      "b": "nut_1_2_w",
+      "count": 3,
+      "worstMm": 4.16,
+      "example": "nut_1_2_hub / nut_1_2_w0",
+      "at": [
+        0.0,
+        1.3928,
+        0.1035
+      ]
+    },
+    {
+      "part": "skirt",
+      "a": "nut_1_3_hub",
+      "b": "nut_1_3_w",
+      "count": 3,
+      "worstMm": 4.16,
+      "example": "nut_1_3_hub / nut_1_3_w0",
+      "at": [
+        0.5,
+        1.3928,
+        0.1035
+      ]
+    },
+    {
+      "part": "skirt",
+      "a": "nut_1_4_hub",
+      "b": "nut_1_4_w",
+      "count": 3,
+      "worstMm": 4.16,
+      "example": "nut_1_4_hub / nut_1_4_w0",
+      "at": [
+        1.0,
+        1.3928,
+        0.1035
+      ]
+    },
+    {
+      "part": "door",
+      "a": "infill",
+      "b": "seal_x-",
+      "count": 1,
+      "worstMm": 4.0,
+      "example": "infill / seal_x-1",
+      "at": [
+        0.35,
+        -1.135,
+        0.244
+      ]
+    },
+    {
+      "part": "door",
+      "a": "rev_x-",
+      "b": "seal_z",
+      "count": 1,
+      "worstMm": 4.0,
+      "example": "rev_x-1 / seal_z",
+      "at": [
+        0.354,
+        -1.135,
+        2.198
+      ]
+    },
+    {
+      "part": "door",
+      "a": "rev_x",
+      "b": "seal_z",
+      "count": 1,
+      "worstMm": 4.0,
+      "example": "rev_x1 / seal_z",
+      "at": [
+        1.166,
+        -1.135,
+        2.198
+      ]
+    },
+    {
+      "part": "door_large",
+      "a": "rev_x-",
+      "b": "seal_z",
+      "count": 1,
+      "worstMm": 4.0,
+      "example": "rev_x-1 / seal_z",
+      "at": [
+        0.054,
+        -1.135,
+        2.198
+      ]
+    },
+    {
+      "part": "door_large",
+      "a": "rev_x",
+      "b": "seal_z",
+      "count": 1,
+      "worstMm": 4.0,
+      "example": "rev_x1 / seal_z",
+      "at": [
+        1.166,
+        -1.135,
+        2.198
+      ]
+    },
+    {
+      "part": "egg_hatch_leaf",
+      "a": "leaf_out",
+      "b": "hhinge_-1_plate",
+      "count": 1,
+      "worstMm": 4.0,
+      "example": "leaf_out / hhinge_-1_plate",
+      "at": [
+        -0.9305,
+        -1.174,
+        1.306
+      ]
+    },
+    {
+      "part": "egg_hatch_leaf",
+      "a": "leaf_out",
+      "b": "hhinge_1_plate",
+      "count": 1,
+      "worstMm": 4.0,
+      "example": "leaf_out / hhinge_1_plate",
+      "at": [
+        -0.1095,
+        -1.174,
+        1.306
+      ]
+    },
+    {
+      "part": "egg_hatch_leaf",
+      "a": "hframe_b",
+      "b": "hhinge_-1_plate",
+      "count": 1,
+      "worstMm": 4.0,
+      "example": "hframe_b / hhinge_-1_plate",
+      "at": [
+        -0.9305,
+        -1.174,
+        1.264
+      ]
+    },
+    {
+      "part": "egg_hatch_leaf",
+      "a": "hframe_b",
+      "b": "hhinge_1_plate",
+      "count": 1,
+      "worstMm": 4.0,
+      "example": "hframe_b / hhinge_1_plate",
+      "at": [
+        -0.1705,
+        -1.174,
+        1.264
+      ]
+    },
+    {
+      "part": "feeder",
+      "a": "lid_grip",
+      "b": "lid_post",
+      "count": 2,
+      "worstMm": 4.0,
+      "example": "lid_grip / lid_post_-1",
+      "at": [
+        0.725,
+        -0.3,
+        0.93
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "lid_x-",
+      "b": "hinge",
+      "count": 1,
+      "worstMm": 3.97,
+      "example": "lid_x-1 / hinge",
+      "at": [
+        -0.615,
+        -0.4923,
+        1.6963
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "lin_left",
+      "b": "ceiling",
+      "count": 1,
+      "worstMm": 3.91,
+      "example": "lin_left / ceiling",
+      "at": [
+        -1.152,
+        0.8467,
+        2.0151
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "lin_right",
+      "b": "ceiling",
+      "count": 1,
+      "worstMm": 3.91,
+      "example": "lin_right / ceiling",
+      "at": [
+        1.152,
+        0.8467,
+        2.0151
+      ]
+    },
+    {
+      "part": "egg_hatch",
+      "a": "hhinge_-1_barrel",
+      "b": "hhinge_-1_bkt",
+      "count": 1,
+      "worstMm": 3.85,
+      "example": "hhinge_-1_barrel / hhinge_-1_bkt",
+      "at": [
+        -0.8715,
+        -1.182,
+        1.255
+      ]
+    },
+    {
+      "part": "egg_hatch",
+      "a": "hhinge_1_barrel",
+      "b": "hhinge_1_bkt",
+      "count": 1,
+      "worstMm": 3.85,
+      "example": "hhinge_1_barrel / hhinge_1_bkt",
+      "at": [
+        -0.1115,
+        -1.182,
+        1.255
+      ]
+    },
+    {
+      "part": "nest_lever",
+      "a": "lever",
+      "b": "grip",
+      "count": 1,
+      "worstMm": 3.83,
+      "example": "lever / grip",
+      "at": [
+        -0.0212,
+        -0.5804,
+        1.75
+      ]
+    },
+    {
+      "part": "power",
+      "a": "rcd",
+      "b": "rcd_toggle",
+      "count": 1,
+      "worstMm": 3.5,
+      "example": "rcd / rcd_toggle",
+      "at": [
+        1.3085,
+        0.9775,
+        1.82
+      ]
+    },
+    {
+      "part": "power",
+      "a": "mcb",
+      "b": "mcb_toggle",
+      "count": 1,
+      "worstMm": 3.5,
+      "example": "mcb / mcb_toggle",
+      "at": [
+        1.3085,
+        1.0135,
+        1.82
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "tray_turf",
+      "b": "front",
+      "count": 1,
+      "worstMm": 3.0,
+      "example": "tray_turf / front",
+      "at": [
+        -0.043,
+        -0.5492,
+        1.3316
+      ]
+    },
+    {
+      "part": "pop_hole",
+      "a": "pframe_t",
+      "b": "prev_x-",
+      "count": 1,
+      "worstMm": 3.0,
+      "example": "pframe_t / prev_x-1",
+      "at": [
+        0.475,
+        1.15,
+        0.76
+      ]
+    },
+    {
+      "part": "pop_hole",
+      "a": "pframe_t",
+      "b": "prev_x",
+      "count": 1,
+      "worstMm": 3.0,
+      "example": "pframe_t / prev_x1",
+      "at": [
+        0.835,
+        1.15,
+        0.76
+      ]
+    },
+    {
+      "part": "pop_hole",
+      "a": "pframe_t",
+      "b": "prev_z",
+      "count": 1,
+      "worstMm": 3.0,
+      "example": "pframe_t / prev_z1",
+      "at": [
+        0.825,
+        1.15,
+        0.76
+      ]
+    },
+    {
+      "part": "pop_hole",
+      "a": "pframe_b",
+      "b": "prev_x-",
+      "count": 1,
+      "worstMm": 3.0,
+      "example": "pframe_b / prev_x-1",
+      "at": [
+        0.475,
+        1.15,
+        0.24
+      ]
+    },
+    {
+      "part": "pop_hole",
+      "a": "pframe_b",
+      "b": "prev_x",
+      "count": 1,
+      "worstMm": 3.0,
+      "example": "pframe_b / prev_x1",
+      "at": [
+        0.835,
+        1.15,
+        0.24
+      ]
+    },
+    {
+      "part": "pop_hole",
+      "a": "pframe_b",
+      "b": "prev_z-",
+      "count": 1,
+      "worstMm": 3.0,
+      "example": "pframe_b / prev_z-1",
+      "at": [
+        0.825,
+        1.15,
+        0.24
+      ]
+    },
+    {
+      "part": "drawbar",
+      "a": "leg_y-",
+      "b": "leg_y",
+      "count": 1,
+      "worstMm": 2.84,
+      "example": "leg_y-1 / leg_y1",
+      "at": [
+        2.7748,
+        -0.026,
+        0.2701
+      ]
+    },
+    {
+      "part": "nest_slider",
+      "a": "drive",
+      "b": "rod",
+      "count": 1,
+      "worstMm": 2.81,
+      "example": "drive / rod",
+      "at": [
+        -0.005,
+        -0.7162,
+        1.4478
+      ]
+    },
+    {
+      "part": "windows",
+      "a": "win_l_hood",
+      "b": "win_l_hs",
+      "count": 5,
+      "worstMm": 2.77,
+      "example": "win_l_hood / win_l_hs_0",
+      "at": [
+        -1.2185,
+        -0.7004,
+        1.9198
+      ]
+    },
+    {
+      "part": "windows",
+      "a": "win_r_hood",
+      "b": "win_r_hs",
+      "count": 5,
+      "worstMm": 2.77,
+      "example": "win_r_hood / win_r_hs_0",
+      "at": [
+        1.2185,
+        -0.6956,
+        1.9198
+      ]
+    },
+    {
+      "part": "water_tank",
+      "a": "hose_cross",
+      "b": "hose_feed",
+      "count": 1,
+      "worstMm": 2.6,
+      "example": "hose_cross / hose_feed",
+      "at": [
+        0.4252,
+        0.537,
+        2.045
+      ]
+    },
+    {
+      "part": "perches",
+      "a": "stringer_x-",
+      "b": "foot_f-",
+      "count": 1,
+      "worstMm": 2.5,
+      "example": "stringer_x-1 / foot_f-1",
+      "at": [
+        -1.04,
+        -0.2,
+        0.85
+      ]
+    },
+    {
+      "part": "perches",
+      "a": "stringer_x-",
+      "b": "foot_b-",
+      "count": 1,
+      "worstMm": 2.5,
+      "example": "stringer_x-1 / foot_b-1",
+      "at": [
+        -1.04,
+        0.88,
+        1.29
+      ]
+    },
+    {
+      "part": "perches",
+      "a": "stringer_x",
+      "b": "foot_f",
+      "count": 1,
+      "worstMm": 2.5,
+      "example": "stringer_x1 / foot_f1",
+      "at": [
+        0.12,
+        -0.2,
+        0.85
+      ]
+    },
+    {
+      "part": "perches",
+      "a": "stringer_x",
+      "b": "foot_b",
+      "count": 1,
+      "worstMm": 2.5,
+      "example": "stringer_x1 / foot_b1",
+      "at": [
+        0.12,
+        0.88,
+        1.29
+      ]
+    },
+    {
+      "part": "door",
+      "a": "hinge_0_barrel",
+      "b": "hinge_0_bkt",
+      "count": 1,
+      "worstMm": 2.47,
+      "example": "hinge_0_barrel / hinge_0_bkt",
+      "at": [
+        1.188,
+        -1.192,
+        0.541
+      ]
+    },
+    {
+      "part": "door",
+      "a": "hinge_1_barrel",
+      "b": "hinge_1_bkt",
+      "count": 1,
+      "worstMm": 2.47,
+      "example": "hinge_1_barrel / hinge_1_bkt",
+      "at": [
+        1.188,
+        -1.192,
+        1.261
+      ]
+    },
+    {
+      "part": "door",
+      "a": "hinge_2_barrel",
+      "b": "hinge_2_bkt",
+      "count": 1,
+      "worstMm": 2.47,
+      "example": "hinge_2_barrel / hinge_2_bkt",
+      "at": [
+        1.188,
+        -1.192,
+        1.981
+      ]
+    },
+    {
+      "part": "door_large",
+      "a": "hinge_0_barrel",
+      "b": "hinge_0_bkt",
+      "count": 1,
+      "worstMm": 2.47,
+      "example": "hinge_0_barrel / hinge_0_bkt",
+      "at": [
+        1.188,
+        -1.192,
+        0.541
+      ]
+    },
+    {
+      "part": "door_large",
+      "a": "hinge_1_barrel",
+      "b": "hinge_1_bkt",
+      "count": 1,
+      "worstMm": 2.47,
+      "example": "hinge_1_barrel / hinge_1_bkt",
+      "at": [
+        1.188,
+        -1.192,
+        1.261
+      ]
+    },
+    {
+      "part": "door_large",
+      "a": "hinge_2_barrel",
+      "b": "hinge_2_bkt",
+      "count": 1,
+      "worstMm": 2.47,
+      "example": "hinge_2_barrel / hinge_2_bkt",
+      "at": [
+        1.188,
+        -1.192,
+        1.981
+      ]
+    },
+    {
+      "part": "roof",
+      "a": "gutter_lip",
+      "b": "downpipe_head",
+      "count": 1,
+      "worstMm": 2.47,
+      "example": "gutter_lip / downpipe_head",
+      "at": [
+        1.084,
+        1.34,
+        1.9435
+      ]
+    },
+    {
+      "part": "roof",
+      "a": "roof_deck",
+      "b": "roof_drip_x-",
+      "count": 1,
+      "worstMm": 2.45,
+      "example": "roof_deck / roof_drip_x-1",
+      "at": [
+        -1.234,
+        -1.3076,
+        2.4062
+      ]
+    },
+    {
+      "part": "roof",
+      "a": "roof_deck",
+      "b": "roof_drip_x",
+      "count": 1,
+      "worstMm": 2.45,
+      "example": "roof_deck / roof_drip_x1",
+      "at": [
+        1.234,
+        -1.3076,
+        2.4062
+      ]
+    },
+    {
+      "part": "door",
+      "a": "rev_z-",
+      "b": "seal_x-",
+      "count": 1,
+      "worstMm": 2.0,
+      "example": "rev_z-1 / seal_x-1",
+      "at": [
+        0.362,
+        -1.135,
+        0.244
+      ]
+    },
+    {
+      "part": "door",
+      "a": "rev_z-",
+      "b": "seal_x",
+      "count": 1,
+      "worstMm": 2.0,
+      "example": "rev_z-1 / seal_x1",
+      "at": [
+        1.158,
+        -1.135,
+        0.244
+      ]
+    },
+    {
+      "part": "door",
+      "a": "rev_z",
+      "b": "seal_x-",
+      "count": 1,
+      "worstMm": 2.0,
+      "example": "rev_z1 / seal_x-1",
+      "at": [
+        0.362,
+        -1.135,
+        2.206
+      ]
+    },
+    {
+      "part": "door",
+      "a": "rev_z",
+      "b": "seal_x",
+      "count": 1,
+      "worstMm": 2.0,
+      "example": "rev_z1 / seal_x1",
+      "at": [
+        1.158,
+        -1.135,
+        2.206
+      ]
+    },
+    {
+      "part": "door_large",
+      "a": "rev_z-",
+      "b": "seal_x-",
+      "count": 1,
+      "worstMm": 2.0,
+      "example": "rev_z-1 / seal_x-1",
+      "at": [
+        0.062,
+        -1.135,
+        0.244
+      ]
+    },
+    {
+      "part": "door_large",
+      "a": "rev_z-",
+      "b": "seal_x",
+      "count": 1,
+      "worstMm": 2.0,
+      "example": "rev_z-1 / seal_x1",
+      "at": [
+        1.158,
+        -1.135,
+        0.244
+      ]
+    },
+    {
+      "part": "door_large",
+      "a": "rev_z",
+      "b": "seal_x-",
+      "count": 1,
+      "worstMm": 2.0,
+      "example": "rev_z1 / seal_x-1",
+      "at": [
+        0.062,
+        -1.135,
+        2.206
+      ]
+    },
+    {
+      "part": "door_large",
+      "a": "rev_z",
+      "b": "seal_x",
+      "count": 1,
+      "worstMm": 2.0,
+      "example": "rev_z1 / seal_x1",
+      "at": [
+        1.158,
+        -1.135,
+        2.206
+      ]
+    },
+    {
+      "part": "drawbar",
+      "a": "eye",
+      "b": "cpl_mouth",
+      "count": 1,
+      "worstMm": 2.0,
+      "example": "eye / cpl_mouth36",
+      "at": [
+        2.864,
+        0.0226,
+        0.2774
+      ]
+    },
+    {
+      "part": "egg_hatch_leaf",
+      "a": "leaf_in",
+      "b": "hhinge_-1_plate",
+      "count": 1,
+      "worstMm": 2.0,
+      "example": "leaf_in / hhinge_-1_plate",
+      "at": [
+        -0.8695,
+        -1.168,
+        1.306
+      ]
+    },
+    {
+      "part": "egg_hatch_leaf",
+      "a": "leaf_in",
+      "b": "hhinge_1_plate",
+      "count": 1,
+      "worstMm": 2.0,
+      "example": "leaf_in / hhinge_1_plate",
+      "at": [
+        -0.1095,
+        -1.168,
+        1.306
+      ]
+    },
+    {
+      "part": "light",
+      "a": "batten_base",
+      "b": "batten_cap-",
+      "count": 1,
+      "worstMm": 2.0,
+      "example": "batten_base / batten_cap-1",
+      "at": [
+        -0.55,
+        0.259,
+        2.0774
+      ]
+    },
+    {
+      "part": "light",
+      "a": "batten_base",
+      "b": "batten_cap",
+      "count": 1,
+      "worstMm": 2.0,
+      "example": "batten_base / batten_cap1",
+      "at": [
+        0.55,
+        0.259,
+        2.0774
+      ]
+    },
+    {
+      "part": "light",
+      "a": "batten_tube",
+      "b": "batten_cap-",
+      "count": 1,
+      "worstMm": 2.0,
+      "example": "batten_tube / batten_cap-1",
+      "at": [
+        -0.52,
+        0.263,
+        2.0554
+      ]
+    },
+    {
+      "part": "light",
+      "a": "batten_tube",
+      "b": "batten_cap",
+      "count": 1,
+      "worstMm": 2.0,
+      "example": "batten_tube / batten_cap1",
+      "at": [
+        0.52,
+        0.263,
+        2.0554
+      ]
+    },
+    {
+      "part": "pop_hole_auto",
+      "a": "actrl",
+      "b": "abtn",
+      "count": 3,
+      "worstMm": 2.0,
+      "example": "actrl / abtn0",
+      "at": [
+        1.286,
+        0.3885,
+        0.7713
+      ]
+    },
+    {
+      "part": "power",
+      "a": "latch",
+      "b": "latch_slot",
+      "count": 1,
+      "worstMm": 2.0,
+      "example": "latch / latch_slot",
+      "at": [
+        1.31,
+        1.0,
+        1.7415
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "wall_left",
+      "b": "corner_lb_b",
+      "count": 1,
+      "worstMm": 2.0,
+      "example": "wall_left / corner_lb_b",
+      "at": [
+        -1.198,
+        1.0655,
+        1.97
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "wall_right",
+      "b": "corner_rb_b",
+      "count": 1,
+      "worstMm": 2.0,
+      "example": "wall_right / corner_rb_b",
+      "at": [
+        1.198,
+        1.0655,
+        1.97
+      ]
+    },
+    {
+      "part": "roof",
+      "a": "downpipe",
+      "b": "downpipe_head",
+      "count": 1,
+      "worstMm": 1.98,
+      "example": "downpipe / downpipe_head",
+      "at": [
+        1.11,
+        1.231,
+        1.9735
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "lin_back",
+      "b": "ceiling",
+      "count": 1,
+      "worstMm": 1.87,
+      "example": "lin_back / ceiling",
+      "at": [
+        0.0054,
+        1.107,
+        1.97
+      ]
+    },
+    {
+      "part": "wheels",
+      "a": "rim_y-",
+      "b": "rim_d-1_bolt",
+      "count": 5,
+      "worstMm": 1.85,
+      "example": "rim_y-1 / rim_d-1_bolt2",
+      "at": [
+        -0.5087,
+        -1.528,
+        0.1237
+      ]
+    },
+    {
+      "part": "wheels",
+      "a": "rim_y",
+      "b": "rim_d1_bolt",
+      "count": 5,
+      "worstMm": 1.85,
+      "example": "rim_y1 / rim_d1_bolt2",
+      "at": [
+        -0.5087,
+        1.52,
+        0.1237
+      ]
+    },
+    {
+      "part": "windows",
+      "a": "win_l_t",
+      "b": "win_l_mesh_h",
+      "count": 1,
+      "worstMm": 1.82,
+      "example": "win_l_t / win_l_mesh_h10",
+      "at": [
+        -1.2132,
+        -0.155,
+        1.8618
+      ]
+    },
+    {
+      "part": "windows",
+      "a": "win_l_b",
+      "b": "win_l_mesh_h",
+      "count": 1,
+      "worstMm": 1.82,
+      "example": "win_l_b / win_l_mesh_h0",
+      "at": [
+        -1.2132,
+        -0.155,
+        1.2782
+      ]
+    },
+    {
+      "part": "windows",
+      "a": "win_r_t",
+      "b": "win_r_mesh_h",
+      "count": 1,
+      "worstMm": 1.82,
+      "example": "win_r_t / win_r_mesh_h10",
+      "at": [
+        1.2132,
+        -0.155,
+        1.8618
+      ]
+    },
+    {
+      "part": "windows",
+      "a": "win_r_b",
+      "b": "win_r_mesh_h",
+      "count": 1,
+      "worstMm": 1.82,
+      "example": "win_r_b / win_r_mesh_h0",
+      "at": [
+        1.2132,
+        -0.155,
+        1.2782
+      ]
+    },
+    {
+      "part": "windows",
+      "a": "win_l_mesh_v",
+      "b": "win_l_mesh_h",
+      "count": 44,
+      "worstMm": 1.72,
+      "example": "win_l_mesh_v0 / win_l_mesh_h1",
+      "at": [
+        -1.2121,
+        -0.83,
+        1.338
+      ]
+    },
+    {
+      "part": "windows",
+      "a": "win_r_mesh_v",
+      "b": "win_r_mesh_h",
+      "count": 44,
+      "worstMm": 1.72,
+      "example": "win_r_mesh_v0 / win_r_mesh_h1",
+      "at": [
+        1.2121,
+        -0.83,
+        1.338
+      ]
+    },
+    {
+      "part": "light",
+      "a": "pir",
+      "b": "pir_lens",
+      "count": 1,
+      "worstMm": 1.5,
+      "example": "pir / pir_lens",
+      "at": [
+        -0.294,
+        -1.2285,
+        2.066
+      ]
+    },
+    {
+      "part": "perches",
+      "a": "perch",
+      "b": "bkt",
+      "count": 10,
+      "worstMm": 1.5,
+      "example": "perch_0 / bkt_-10",
+      "at": [
+        -1.005,
+        -0.2475,
+        0.8325
+      ]
+    },
+    {
+      "part": "power",
+      "a": "window",
+      "b": "rcd",
+      "count": 1,
+      "worstMm": 1.5,
+      "example": "window / rcd",
+      "at": [
+        1.3045,
+        0.974,
+        1.809
+      ]
+    },
+    {
+      "part": "power",
+      "a": "window",
+      "b": "mcb",
+      "count": 1,
+      "worstMm": 1.5,
+      "example": "window / mcb",
+      "at": [
+        1.3045,
+        1.01,
+        1.809
+      ]
+    },
+    {
+      "part": "windows",
+      "a": "win_l_jamb-",
+      "b": "win_l_js-",
+      "count": 3,
+      "worstMm": 1.5,
+      "example": "win_l_jamb-1 / win_l_js-1_0",
+      "at": [
+        -1.2135,
+        -0.8974,
+        1.3275
+      ]
+    },
+    {
+      "part": "windows",
+      "a": "win_l_jamb",
+      "b": "win_l_js",
+      "count": 3,
+      "worstMm": 1.5,
+      "example": "win_l_jamb1 / win_l_js1_0",
+      "at": [
+        -1.2135,
+        0.5926,
+        1.3275
+      ]
+    },
+    {
+      "part": "windows",
+      "a": "win_r_jamb-",
+      "b": "win_r_js-",
+      "count": 3,
+      "worstMm": 1.5,
+      "example": "win_r_jamb-1 / win_r_js-1_0",
+      "at": [
+        1.2135,
+        -0.8926,
+        1.3275
+      ]
+    },
+    {
+      "part": "windows",
+      "a": "win_r_jamb",
+      "b": "win_r_js",
+      "count": 3,
+      "worstMm": 1.5,
+      "example": "win_r_jamb1 / win_r_js1_0",
+      "at": [
+        1.2135,
+        0.5974,
+        1.3275
+      ]
+    },
+    {
+      "part": "windows",
+      "a": "win_l_slider",
+      "b": "win_l_rib",
+      "count": 32,
+      "worstMm": 1.25,
+      "example": "win_l_slider / win_l_rib0",
+      "at": [
+        -1.2268,
+        -0.13,
+        1.3
+      ]
+    },
+    {
+      "part": "windows",
+      "a": "win_r_slider",
+      "b": "win_r_rib",
+      "count": 32,
+      "worstMm": 1.25,
+      "example": "win_r_slider / win_r_rib0",
+      "at": [
+        1.2268,
+        -0.13,
+        1.84
+      ]
+    },
+    {
+      "part": "wheels",
+      "a": "axle_brace_f",
+      "b": "axle_brace_b",
+      "count": 1,
+      "worstMm": 1.23,
+      "example": "axle_brace_f / axle_brace_b",
+      "at": [
+        0.0762,
+        -0.0138,
+        0.0825
+      ]
+    },
+    {
+      "part": "drawbar_stowed",
+      "a": "leg_y-",
+      "b": "leg_y",
+      "count": 1,
+      "worstMm": 1.01,
+      "example": "leg_y-1 / leg_y1",
+      "at": [
+        1.338,
+        0.0245,
+        1.8164
+      ]
+    },
+    {
+      "part": "door_large_leaf",
+      "a": "leaf_lining",
+      "b": "df_plate_i",
+      "count": 1,
+      "worstMm": 1.0,
+      "example": "leaf_lining / df_plate_i",
+      "at": [
+        0.183,
+        -1.139,
+        1.145
+      ]
+    },
+    {
+      "part": "door_large_leaf",
+      "a": "leaf_lining",
+      "b": "df_neck_i",
+      "count": 1,
+      "worstMm": 1.0,
+      "example": "leaf_lining / df_neck_i",
+      "at": [
+        0.1558,
+        -1.139,
+        1.2828
+      ]
+    },
+    {
+      "part": "door_large_leaf",
+      "a": "leaf_lining",
+      "b": "df_cyl_i",
+      "count": 1,
+      "worstMm": 1.0,
+      "example": "leaf_lining / df_cyl_i",
+      "at": [
+        0.1568,
+        -1.139,
+        1.195
+      ]
+    },
+    {
+      "part": "door_leaf",
+      "a": "leaf_lining",
+      "b": "df_plate_i",
+      "count": 1,
+      "worstMm": 1.0,
+      "example": "leaf_lining / df_plate_i",
+      "at": [
+        0.437,
+        -1.139,
+        1.145
+      ]
+    },
+    {
+      "part": "door_leaf",
+      "a": "leaf_lining",
+      "b": "df_neck_i",
+      "count": 1,
+      "worstMm": 1.0,
+      "example": "leaf_lining / df_neck_i",
+      "at": [
+        0.4558,
+        -1.139,
+        1.2828
+      ]
+    },
+    {
+      "part": "door_leaf",
+      "a": "leaf_lining",
+      "b": "df_cyl_i",
+      "count": 1,
+      "worstMm": 1.0,
+      "example": "leaf_lining / df_cyl_i",
+      "at": [
+        0.4515,
+        -1.139,
+        1.1912
+      ]
+    },
+    {
+      "part": "egg_hatch_leaf",
+      "a": "leaf_in",
+      "b": "arm",
+      "count": 2,
+      "worstMm": 1.0,
+      "example": "leaf_in / arm_-1",
+      "at": [
+        -0.92,
+        -1.169,
+        1.39
+      ]
+    },
+    {
+      "part": "egg_hatch_leaf",
+      "a": "bar",
+      "b": "arm",
+      "count": 2,
+      "worstMm": 1.0,
+      "example": "bar / arm_-1",
+      "at": [
+        -0.92,
+        -1.213,
+        1.41
+      ]
+    },
+    {
+      "part": "light",
+      "a": "plate",
+      "b": "dome",
+      "count": 1,
+      "worstMm": 1.0,
+      "example": "plate / dome",
+      "at": [
+        -0.2706,
+        -1.165,
+        2.2444
+      ]
+    },
+    {
+      "part": "light",
+      "a": "plate",
+      "b": "seam",
+      "count": 1,
+      "worstMm": 1.0,
+      "example": "plate / seam",
+      "at": [
+        -0.188,
+        -1.165,
+        2.175
+      ]
+    },
+    {
+      "part": "light",
+      "a": "pir_lens",
+      "b": "pir_rib",
+      "count": 3,
+      "worstMm": 1.0,
+      "example": "pir_lens / pir_rib0",
+      "at": [
+        -0.295,
+        -1.236,
+        2.0687
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "tray_turf",
+      "b": "end_x-",
+      "count": 1,
+      "worstMm": 0.78,
+      "example": "tray_turf / end_x-1",
+      "at": [
+        -1.157,
+        -0.5508,
+        1.3404
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "tray_turf",
+      "b": "end_x",
+      "count": 1,
+      "worstMm": 0.78,
+      "example": "tray_turf / end_x1",
+      "at": [
+        -0.043,
+        -0.5508,
+        1.3404
+      ]
+    },
+    {
+      "part": "door_large_leaf",
+      "a": "leaf",
+      "b": "df_forend",
+      "count": 1,
+      "worstMm": 0.75,
+      "example": "leaf / df_forend",
+      "at": [
+        0.0658,
+        -1.149,
+        1.3925
+      ]
+    },
+    {
+      "part": "door_large_leaf",
+      "a": "df_forend",
+      "b": "df_dead",
+      "count": 1,
+      "worstMm": 0.75,
+      "example": "df_forend / df_dead",
+      "at": [
+        0.063,
+        -1.154,
+        1.219
+      ]
+    },
+    {
+      "part": "door_leaf",
+      "a": "leaf",
+      "b": "df_forend",
+      "count": 1,
+      "worstMm": 0.75,
+      "example": "leaf / df_forend",
+      "at": [
+        0.3658,
+        -1.149,
+        1.3925
+      ]
+    },
+    {
+      "part": "door_leaf",
+      "a": "df_forend",
+      "b": "df_dead",
+      "count": 1,
+      "worstMm": 0.75,
+      "example": "df_forend / df_dead",
+      "at": [
+        0.363,
+        -1.154,
+        1.219
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "wall_back",
+      "b": "wall_left",
+      "count": 1,
+      "worstMm": 0.75,
+      "example": "wall_back / wall_left",
+      "at": [
+        -1.2,
+        1.11,
+        1.97
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "wall_back",
+      "b": "wall_right",
+      "count": 1,
+      "worstMm": 0.75,
+      "example": "wall_back / wall_right",
+      "at": [
+        1.2,
+        1.11,
+        1.97
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "wall_left",
+      "b": "base_trim_x-",
+      "count": 1,
+      "worstMm": 0.58,
+      "example": "wall_left / base_trim_x-1",
+      "at": [
+        -1.205,
+        0.3934,
+        0.1
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "wall_right",
+      "b": "base_trim_x",
+      "count": 1,
+      "worstMm": 0.58,
+      "example": "wall_right / base_trim_x1",
+      "at": [
+        1.205,
+        -0.3934,
+        0.1
+      ]
+    },
+    {
+      "part": "door_large_leaf",
+      "a": "leaf",
+      "b": "leaf_lining",
+      "count": 1,
+      "worstMm": 0.5,
+      "example": "leaf / leaf_lining",
+      "at": [
+        0.075,
+        -1.14,
+        2.185
+      ]
+    },
+    {
+      "part": "door_leaf",
+      "a": "leaf",
+      "b": "leaf_lining",
+      "count": 1,
+      "worstMm": 0.5,
+      "example": "leaf / leaf_lining",
+      "at": [
+        0.375,
+        -1.14,
+        2.185
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "wall_front",
+      "b": "base_trim_y-",
+      "count": 1,
+      "worstMm": 0.5,
+      "example": "wall_front / base_trim_y-1",
+      "at": [
+        0.439,
+        -1.15,
+        0.1
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "wall_front",
+      "b": "base_trim_x-",
+      "count": 1,
+      "worstMm": 0.5,
+      "example": "wall_front / base_trim_x-1",
+      "at": [
+        -1.2,
+        -1.11,
+        0.1
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "wall_front",
+      "b": "base_trim_x",
+      "count": 1,
+      "worstMm": 0.5,
+      "example": "wall_front / base_trim_x1",
+      "at": [
+        1.2,
+        -1.11,
+        0.1
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "wall_back",
+      "b": "base_trim_y",
+      "count": 1,
+      "worstMm": 0.5,
+      "example": "wall_back / base_trim_y1",
+      "at": [
+        -0.439,
+        1.15,
+        0.1
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "wall_back",
+      "b": "base_trim_x-",
+      "count": 1,
+      "worstMm": 0.5,
+      "example": "wall_back / base_trim_x-1",
+      "at": [
+        -1.2,
+        1.11,
+        0.1
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "wall_back",
+      "b": "base_trim_x",
+      "count": 1,
+      "worstMm": 0.5,
+      "example": "wall_back / base_trim_x1",
+      "at": [
+        1.2,
+        1.11,
+        0.1
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "wall_left",
+      "b": "base_trim_y-",
+      "count": 1,
+      "worstMm": 0.5,
+      "example": "wall_left / base_trim_y-1",
+      "at": [
+        -1.2,
+        -1.15,
+        0.1
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "wall_left",
+      "b": "base_trim_y",
+      "count": 1,
+      "worstMm": 0.5,
+      "example": "wall_left / base_trim_y1",
+      "at": [
+        -1.2,
+        1.15,
+        0.1
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "wall_right",
+      "b": "base_trim_y-",
+      "count": 1,
+      "worstMm": 0.5,
+      "example": "wall_right / base_trim_y-1",
+      "at": [
+        1.2,
+        -1.15,
+        0.1
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "wall_right",
+      "b": "base_trim_y",
+      "count": 1,
+      "worstMm": 0.5,
+      "example": "wall_right / base_trim_y1",
+      "at": [
+        1.2,
+        1.15,
+        0.1
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "floor",
+      "b": "corner_lf_a",
+      "count": 1,
+      "worstMm": 0.5,
+      "example": "floor / corner_lf_a",
+      "at": [
+        -1.2,
+        -1.15,
+        0.232
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "floor",
+      "b": "corner_lf_b",
+      "count": 1,
+      "worstMm": 0.5,
+      "example": "floor / corner_lf_b",
+      "at": [
+        -1.2,
+        -1.15,
+        0.232
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "floor",
+      "b": "corner_lb_a",
+      "count": 1,
+      "worstMm": 0.5,
+      "example": "floor / corner_lb_a",
+      "at": [
+        -1.2,
+        1.15,
+        0.25
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "floor",
+      "b": "corner_lb_b",
+      "count": 1,
+      "worstMm": 0.5,
+      "example": "floor / corner_lb_b",
+      "at": [
+        -1.2,
+        1.15,
+        0.25
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "floor",
+      "b": "corner_rf_a",
+      "count": 1,
+      "worstMm": 0.5,
+      "example": "floor / corner_rf_a",
+      "at": [
+        1.2,
+        -1.15,
+        0.232
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "floor",
+      "b": "corner_rf_b",
+      "count": 1,
+      "worstMm": 0.5,
+      "example": "floor / corner_rf_b",
+      "at": [
+        1.2,
+        -1.15,
+        0.232
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "floor",
+      "b": "corner_rb_a",
+      "count": 1,
+      "worstMm": 0.5,
+      "example": "floor / corner_rb_a",
+      "at": [
+        1.2,
+        1.15,
+        0.25
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "floor",
+      "b": "corner_rb_b",
+      "count": 1,
+      "worstMm": 0.5,
+      "example": "floor / corner_rb_b",
+      "at": [
+        1.2,
+        1.15,
+        0.25
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "corner_lf_a",
+      "b": "base_trim_y-",
+      "count": 1,
+      "worstMm": 0.5,
+      "example": "corner_lf_a / base_trim_y-1",
+      "at": [
+        -1.2005,
+        -1.16,
+        0.1
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "corner_lf_a",
+      "b": "base_trim_x-",
+      "count": 1,
+      "worstMm": 0.5,
+      "example": "corner_lf_a / base_trim_x-1",
+      "at": [
+        -1.2005,
+        -1.16,
+        0.1
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "corner_lf_a",
+      "b": "cs_lf_a",
+      "count": 6,
+      "worstMm": 0.5,
+      "example": "corner_lf_a / cs_lf_a_0",
+      "at": [
+        -1.1628,
+        -1.1595,
+        0.3375
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "corner_lf_b",
+      "b": "base_trim_y-",
+      "count": 1,
+      "worstMm": 0.5,
+      "example": "corner_lf_b / base_trim_y-1",
+      "at": [
+        -1.21,
+        -1.1505,
+        0.1
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "corner_lf_b",
+      "b": "base_trim_x-",
+      "count": 1,
+      "worstMm": 0.5,
+      "example": "corner_lf_b / base_trim_x-1",
+      "at": [
+        -1.21,
+        -1.0655,
+        0.1
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "corner_lf_b",
+      "b": "cs_lf_b",
+      "count": 6,
+      "worstMm": 0.5,
+      "example": "corner_lf_b / cs_lf_b_0",
+      "at": [
+        -1.2095,
+        -1.1032,
+        0.3375
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "corner_lb_a",
+      "b": "base_trim_y",
+      "count": 1,
+      "worstMm": 0.5,
+      "example": "corner_lb_a / base_trim_y1",
+      "at": [
+        -1.1155,
+        1.16,
+        0.1
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "corner_lb_a",
+      "b": "base_trim_x-",
+      "count": 1,
+      "worstMm": 0.5,
+      "example": "corner_lb_a / base_trim_x-1",
+      "at": [
+        -1.2005,
+        1.148,
+        0.1
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "corner_lb_a",
+      "b": "cs_lb_a",
+      "count": 5,
+      "worstMm": 0.5,
+      "example": "corner_lb_a / cs_lb_a_0",
+      "at": [
+        -1.1556,
+        1.1595,
+        0.3308
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "corner_lb_b",
+      "b": "base_trim_y",
+      "count": 1,
+      "worstMm": 0.5,
+      "example": "corner_lb_b / base_trim_y1",
+      "at": [
+        -1.198,
+        1.1505,
+        0.1
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "corner_lb_b",
+      "b": "base_trim_x-",
+      "count": 1,
+      "worstMm": 0.5,
+      "example": "corner_lb_b / base_trim_x-1",
+      "at": [
+        -1.21,
+        1.0655,
+        0.1
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "corner_lb_b",
+      "b": "cs_lb_b",
+      "count": 5,
+      "worstMm": 0.5,
+      "example": "corner_lb_b / cs_lb_b_0",
+      "at": [
+        -1.2095,
+        1.1104,
+        0.3308
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "corner_rf_a",
+      "b": "base_trim_y-",
+      "count": 1,
+      "worstMm": 0.5,
+      "example": "corner_rf_a / base_trim_y-1",
+      "at": [
+        1.1155,
+        -1.16,
+        0.1
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "corner_rf_a",
+      "b": "base_trim_x",
+      "count": 1,
+      "worstMm": 0.5,
+      "example": "corner_rf_a / base_trim_x1",
+      "at": [
+        1.2005,
+        -1.16,
+        0.1
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "corner_rf_a",
+      "b": "cs_rf_a",
+      "count": 6,
+      "worstMm": 0.5,
+      "example": "corner_rf_a / cs_rf_a_0",
+      "at": [
+        1.1532,
+        -1.1595,
+        0.3375
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "corner_rf_b",
+      "b": "base_trim_y-",
+      "count": 1,
+      "worstMm": 0.5,
+      "example": "corner_rf_b / base_trim_y-1",
+      "at": [
+        1.198,
+        -1.1505,
+        0.1
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "corner_rf_b",
+      "b": "base_trim_x",
+      "count": 1,
+      "worstMm": 0.5,
+      "example": "corner_rf_b / base_trim_x1",
+      "at": [
+        1.21,
+        -1.0655,
+        0.1
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "corner_rf_b",
+      "b": "cs_rf_b",
+      "count": 6,
+      "worstMm": 0.5,
+      "example": "corner_rf_b / cs_rf_b_0",
+      "at": [
+        1.2095,
+        -1.1128,
+        0.3375
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "corner_rb_a",
+      "b": "base_trim_y",
+      "count": 1,
+      "worstMm": 0.5,
+      "example": "corner_rb_a / base_trim_y1",
+      "at": [
+        1.2005,
+        1.16,
+        0.1
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "corner_rb_a",
+      "b": "base_trim_x",
+      "count": 1,
+      "worstMm": 0.5,
+      "example": "corner_rb_a / base_trim_x1",
+      "at": [
+        1.2005,
+        1.16,
+        0.1
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "corner_rb_a",
+      "b": "cs_rb_a",
+      "count": 5,
+      "worstMm": 0.5,
+      "example": "corner_rb_a / cs_rb_a_0",
+      "at": [
+        1.1604,
+        1.1595,
+        0.3308
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "corner_rb_b",
+      "b": "base_trim_y",
+      "count": 1,
+      "worstMm": 0.5,
+      "example": "corner_rb_b / base_trim_y1",
+      "at": [
+        1.21,
+        1.1505,
+        0.1
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "corner_rb_b",
+      "b": "base_trim_x",
+      "count": 1,
+      "worstMm": 0.5,
+      "example": "corner_rb_b / base_trim_x1",
+      "at": [
+        1.21,
+        1.0655,
+        0.1
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "corner_rb_b",
+      "b": "cs_rb_b",
+      "count": 5,
+      "worstMm": 0.5,
+      "example": "corner_rb_b / cs_rb_b_0",
+      "at": [
+        1.2095,
+        1.1056,
+        0.3308
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "base_trim_y-",
+      "b": "bs_y-",
+      "count": 7,
+      "worstMm": 0.5,
+      "example": "base_trim_y-1 / bs_y-1_0",
+      "at": [
+        -0.9477,
+        -1.1695,
+        0.152
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "base_trim_y",
+      "b": "bs_y",
+      "count": 7,
+      "worstMm": 0.5,
+      "example": "base_trim_y1 / bs_y1_0",
+      "at": [
+        -0.9453,
+        1.1695,
+        0.1562
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "base_trim_x-",
+      "b": "bs_x-",
+      "count": 6,
+      "worstMm": 0.5,
+      "example": "base_trim_x-1 / bs_x-1_0",
+      "at": [
+        -1.2195,
+        -0.8774,
+        0.1478
+      ]
+    },
+    {
+      "part": "shell",
+      "a": "base_trim_x",
+      "b": "bs_x",
+      "count": 6,
+      "worstMm": 0.5,
+      "example": "base_trim_x1 / bs_x1_0",
+      "at": [
+        1.2195,
+        -0.8798,
+        0.152
+      ]
+    }
+  ]
+}

@@ -1,0 +1,251 @@
+"""Assemble GEOMETRY_ISSUES.json from what the instruments measured.
+
+    python -I geometry-audit/build_issues.py
+
+The register is generated so that no number in it is typed twice. Judgement
+- the classification and the reason - lives in CLASSIFIED below; everything
+else comes out of forensic.json, audit_deep.json and attachment.json.
+"""
+import json
+import os
+
+HERE = os.path.dirname(os.path.realpath(__file__))
+load = lambda n: json.load(open(os.path.join(HERE, n), encoding='utf-8'))
+forensic = load('forensic.json')
+deep = load('audit_deep.json')
+attach = load('attachment.json')
+
+# The brief's classification, with one addition it does not have a letter
+# for: a leaf that drifts AWAY from its host is a defect no collision test
+# can see, because separating is the opposite of colliding.
+CLASSES = {
+    'A': 'Intentional manufacturing connection',
+    'B': 'Intentional mechanical attachment',
+    'C': 'Hidden construction overlap, physically and visually acceptable',
+    'D': 'Unintended visible penetration',
+    'E': 'Unintended hidden penetration',
+    'F': 'Coplanar or duplicate surface artifact',
+    'G': 'Mechanical collision during movement',
+    'H': 'Unintended SEPARATION through travel (added by this audit)',
+}
+
+# part/a/b -> (class, reason). Everything named here has been looked at.
+CLASSIFIED = {
+    ('wheels', 'tyre_y-', 'tread'): ('C', 'Tread blocks are set into the carcass; the buried end is inside solid rubber and cannot be seen.'),
+    ('wheels', 'tyre_y', 'tread'): ('C', 'As above, the other wheel.'),
+    ('drawbar_stowed', 'hitch', 'eye'): ('A', 'The coupling eye is welded into the hitch body.'),
+    ('water_tank', 'bell_top', 'hose_drop'): ('B', 'The supply hose enters the bell drinker; a hose that stopped at the surface would read as cut off.'),
+    ('perches', 'perch', 'foot_f-'): ('A', 'Rung housed into its support, as a mortice.'),
+    ('perches', 'perch', 'foot_f'): ('A', 'Rung housed into its support.'),
+    ('perches', 'perch', 'foot_b-'): ('A', 'Rung housed into its support.'),
+    ('perches', 'perch', 'foot_b'): ('A', 'Rung housed into its support.'),
+    ('roof', 'roof_deck', 'downpipe'): ('A', 'The downpipe passes through the gutter it drains.'),
+    ('roof', 'roof_deck', 'downpipe_head'): ('A', 'As above, the head.'),
+    ('power', 'case', 'housing'): ('A', 'The CEE housing is let into the enclosure face.'),
+    ('power', 'housing', 'collar'): ('A', 'Collar seated on the housing.'),
+    ('drawbar', 'leg_y-', 'hitch_block'): ('A', 'Both legs are welded into the hitch block; that is what a drawbar is.'),
+    ('drawbar', 'leg_y', 'hitch_block'): ('A', 'As above.'),
+    ('drawbar', 'hitch_block', 'eye'): ('A', 'Coupling eye into the block.'),
+    ('drawbar', 'leg_y-', 'gusset_y-'): ('A', 'Gusset welded across the leg. These are the triangular plates the brief reports; they are real fittings and they belong there.'),
+    ('drawbar', 'leg_y', 'gusset_y'): ('A', 'As above.'),
+    ('drawbar', 'leg_y-', 'brace'): ('A', 'Cross brace welded between the legs.'),
+    ('drawbar', 'leg_y', 'brace'): ('A', 'As above.'),
+    ('drawbar', 'hitch_block', 'hgus'): ('A', 'Gusset at the hitch.'),
+    ('nest_lever', 'pivot', 'lever'): ('B', 'The lever turns on the pivot; they must share metal.'),
+    ('nest_lever', 'pivot', 'rod'): ('B', 'Rod into the pivot.'),
+    ('pop_hole_auto', 'actrl', 'adrum'): ('B', 'The drum sits in the drive housing.'),
+    ('wheels', 'rim_y-', 'rim_d-1_valve'): ('A', 'Valve stem through the rim, which is where a valve goes.'),
+    ('wheels', 'rim_y', 'rim_d1_valve'): ('A', 'As above.'),
+    ('wheels', 'axle', 'axle_brace_f'): ('A', 'Brace welded to the axle.'),
+    ('wheels', 'axle', 'axle_brace_b'): ('A', 'As above.'),
+    ('drawbar_stowed', 'eye', 'cpl_mouth'): ('A', 'Coupling mouth over the eye.'),
+    ('drawbar', 'cpl_mouth', 'cpl_mouth'): ('A', 'The two halves of the coupling mouth.'),
+    ('drawbar_stowed', 'cpl_mouth', 'cpl_mouth'): ('A', 'As above.'),
+    ('drawbar_stowed', 'leg_y-', 'hitch'): ('A', 'Leg into the hitch.'),
+    ('drawbar_stowed', 'leg_y', 'hitch'): ('A', 'Leg into the hitch.'),
+    ('light', 'dome', 'seam'): ('A', 'The seam is the dome\'s own equator, modelled as a tube on it.'),
+    ('light', 'batten_base', 'batten_tube'): ('A', 'The diffuser tube clips into its channel.'),
+    ('feeder', 'pan', 'hopper'): ('A', 'The hopper stands in the pan; that is how a gravity feeder works.'),
+    ('feeder', 'hopper', 'lid'): ('A', 'Lid seated on the hopper rim.'),
+    ('nest', 'approach', 'appbkt'): ('A', 'Approach board on its brackets.'),
+    ('nest', 'approach', 'appbkt_0-'): ('A', 'As above.'),
+    ('nest', 'approach', 'appbkt_1-'): ('A', 'As above.'),
+    ('nest', 'end_x-', 'front'): ('A', 'Carcass corner joint.'),
+    ('nest', 'end_x', 'front'): ('A', 'Carcass corner joint.'),
+    ('nest_lid', 'lid_x', 'lid_grip'): ('A', 'Grip let into the lid.'),
+    ('door_large_leaf', 'leaf', 'dwin_t'): ('A', 'Window frame bedded into the leaf it is screwed to.'),
+    ('door_large_leaf', 'leaf', 'dwin_b'): ('A', 'As above.'),
+    ('door_large_leaf', 'leaf', 'dwin_l'): ('A', 'As above.'),
+    ('door_large_leaf', 'leaf', 'dwin_r'): ('A', 'As above.'),
+    ('door_leaf', 'leaf', 'dwin_t'): ('A', 'As above.'),
+    ('door_leaf', 'leaf', 'dwin_b'): ('A', 'As above.'),
+    ('door_leaf', 'leaf', 'dwin_l'): ('A', 'As above.'),
+    ('door_leaf', 'leaf', 'dwin_r'): ('A', 'As above.'),
+    ('door_large_leaf', 'df_neck_o', 'df_arm_o'): ('A', 'Door handle: arm into its neck.'),
+    ('door_large_leaf', 'df_neck_i', 'df_arm_i'): ('A', 'As above, inside.'),
+    ('door_leaf', 'df_neck_o', 'df_arm_o'): ('A', 'As above.'),
+    ('door_leaf', 'df_neck_i', 'df_arm_i'): ('A', 'As above.'),
+    ('kotrost', 'rail_y-', 'slat_x'): ('A', 'Slats housed into the rails.'),
+    ('kotrost', 'rail_y', 'slat_x'): ('A', 'As above.'),
+    ('windows', 'win_l_t', 'win_l_rev_y-'): ('A', 'Window frame into its reveal.'),
+    ('windows', 'win_l_t', 'win_l_rev_y'): ('A', 'As above.'),
+}
+
+issues = []
+
+
+def add(**kw):
+    kw.setdefault('status', 'OPEN')
+    kw.setdefault('affectedConfigurations', 'all 192')
+    issues.append(kw)
+
+
+# ---- measured defects --------------------------------------------------
+pop = next(r for r in attach['rows'] if r['leaf'] == 'pop_hole_leaf')
+add(id='G-001', component='Manual pop hole', mesh='pop_hole_leaf against pop_hole',
+    classification='H', severity='HIGH',
+    summary='The flap drifts away from its frame as it opens, to %.1f mm at full travel.' % pop['worstGapMm'],
+    detail='Gap at each twelfth of travel, in mm: %s. It grows monotonically, which is the signature of a pivot that is not on the hinge line.' % pop['series'],
+    affectedAnimationStates='from about a quarter of travel onward; worst fully open',
+    evidence=['geometry-audit/attachment.json',
+              'qa/geometry/renders/f27-pop-hole-shut.png',
+              'qa/geometry/renders/f28-pop-hole-half.png',
+              'qa/geometry/renders/f29-pop-hole-open.png',
+              'qa/geometry/renders/f30-pop-hole-hinge.png'],
+    referenceEvidence='Hühnerbaron photo 86 shows the flap hinged at its top edge, hard against the frame through its swing.',
+    rootCause='The published pivot for pop_hole_leaf is not on the leaf\'s hinge edge. No test in the project has ever measured contact, only collision, and a leaf separating from its frame is the opposite of a collision.',
+    proposedCorrection='Move the hinge axis onto the leaf\'s hinge edge and republish the pivot. Category D: it changes the manifest, so it needs approval.',
+    verification='blender/check_attachment.py: the series must stay under 1 mm at every step, as door_leaf already does.')
+
+lid = next(r for r in attach['rows'] if r['leaf'] == 'nest_lid')
+add(id='G-002', component='Nest lid', mesh='nest_lid against nest',
+    classification='D', severity='LOW',
+    summary='The lid never touches the nest: a constant %.2f mm gap in every pose, shut included.' % lid['worstGapMm'],
+    detail='Unlike G-001 the gap does not grow - it is the same at every step - so this is a placement offset, not a hinge error.',
+    affectedAnimationStates='all, including shut',
+    evidence=['geometry-audit/attachment.json',
+              'qa/geometry/renders/f12-nest-lid-part-open.png',
+              'qa/geometry/renders/f13-nest-lid-open.png'],
+    referenceEvidence='Not needed: a lid that rests 2.5 mm above its box is wrong against any reference.',
+    rootCause='To be confirmed; the lid is positioned from the nest\'s top rail, and 2.47 mm is close to the 2.5 mm the rail stands proud.',
+    proposedCorrection='Seat the lid on the rail.',
+    verification='blender/check_attachment.py: shut must read 0.00.')
+
+add(id='G-003', component='Egg hatch', mesh='egg_hatch / egg_hatch_leaf',
+    classification='D', severity='MEDIUM',
+    summary='The whole galvanised surround is modelled on the LEAF, so when the hatch opens the opening is left with a 26 mm reveal and four loose blocks on bare panel.',
+    detail='part_egg_hatch puts frame(\'hframe\') on the leaf and gives the wall only reveal(\'hrev\') plus two hinges, two stays and a chain eye. Shut it reads correctly. Open it reads as an unframed hole with fittings floating beside it. The attachment test confirms the leaf itself stays on its hinges - worst gap 0.20 mm - so this is an assembly-design defect, not a mechanical one.',
+    affectedAnimationStates='every state in which the hatch is not shut',
+    evidence=['qa/geometry/renders/f05-hatch-part-open.png',
+              'qa/geometry/renders/f06-hatch-open.png',
+              'qa/geometry/renders/f25-hatch-hinge-end.png'],
+    referenceEvidence='UNRESOLVED. Photographs 86 and 89 show the hatch shut and nearly shut; neither shows the opening empty, so whether the real product has a wall-side frame is not established.',
+    rootCause='The surround was built as part of the leaf because the leaf is what is seen when the coop is shut.',
+    proposedCorrection='Split the surround: an outer flange that stays on the wall, an inner rim that travels with the leaf. Needs the reference question answered first.',
+    verification='Renders at 0, 0.25, 0.5, 0.75 and 1.0 of travel; the opening must read as framed at every one.',
+    status='INVESTIGATING')
+
+zero = [p for p in forensic['pieceQuality'] if p['zeroArea']]
+add(id='G-004', component='revolve() - lamp, driven pop hole, skids',
+    mesh=', '.join('%s/%s (%d)' % (p['part'], p['piece'], p['zeroArea']) for p in zero),
+    classification='F', severity='MEDIUM',
+    summary='%d zero-area faces before the join, from one cause.' % sum(p['zeroArea'] for p in zero),
+    detail='revolve() closes its profile - j = (i + 1) %% n - so the last profile point joins back to the first. Where both sit on the axis at radius zero, every segment makes a quad with all four corners on the axis. The lamp backplate profile begins (0.000, 0.000) and ends (0.000, -0.016): 32 segments, 32 zero-area faces.',
+    affectedAnimationStates='all',
+    evidence=['geometry-audit/forensic.json'],
+    referenceEvidence='n/a - this is a modelling fault, not a product question.',
+    rootCause='blender/parts.py revolve(): no guard on a profile edge whose two points are both at radius zero.',
+    proposedCorrection='Skip the quad when both profile points have r < 1e-6. Two lines, no change to any silhouette.',
+    verification='blender/forensic.py: pieceQuality must report 0 zero-area faces.',
+    status='READY_TO_FIX')
+
+add(id='G-005', component='join_part / bevel', mesh='all parts',
+    classification='F', severity='MEDIUM',
+    summary='The bevel multiplies degenerate faces by four: %d before the join, %d after.'
+            % (sum(p['zeroArea'] for p in zero),
+               sum(v['zeroAreaFaces'] for v in forensic['quality'].values())),
+    detail='bevel_part runs after join_part, so nothing between the builder and the export looks at the geometry it is given.',
+    affectedAnimationStates='all',
+    evidence=['geometry-audit/forensic.json'],
+    referenceEvidence='n/a',
+    rootCause='Degenerate input to the bevel modifier.',
+    proposedCorrection='Fix G-004 first; re-measure before deciding whether anything else is needed.',
+    verification='blender/forensic.py quality: zeroAreaFaces 0 across all parts.')
+
+add(id='G-006', component='all parts', mesh='joined meshes',
+    classification='F', severity='LOW',
+    summary='%d coplanar face-pair candidates after join and bevel, against 0 before it.'
+            % sum(v['coplanarFacePairs'] for v in forensic['quality'].values()),
+    detail='The test is "same centroid to a millimetre, parallel normals", which a 1.5 mm bevel\'s own small faces can satisfy. They are concentrated in the two parts that carry the degenerate faces, which points at the same cause. Candidates, not confirmed defects.',
+    affectedAnimationStates='all',
+    evidence=['geometry-audit/forensic.json'],
+    referenceEvidence='n/a',
+    rootCause='Unestablished.',
+    proposedCorrection='Sharpen the test first: same centroid, parallel normals AND equal area.',
+    verification='A sharper test reporting 0, or a named cause.',
+    status='INVESTIGATING')
+
+# ---- coverage gaps -----------------------------------------------------
+add(id='G-007', component='blender/audit.py', mesh='n/a',
+    classification='coverage', severity='HIGH',
+    summary='Nothing has ever tested inside a part: %d pieces across 31 parts, %d penetrations of 0.3 mm or deeper in %d groups.'
+            % (sum(forensic['parts'].values()), len(forensic['intra']), len(forensic['groups'])),
+    detail='Parts are joined before export and audit.py compares part to part. shell is 92 pieces, windows 160, wheels 111. Every fitting the photorealism phases added went into an existing part.',
+    affectedAnimationStates='all',
+    evidence=['geometry-audit/forensic.json', 'blender/audit.py docstring'],
+    referenceEvidence='n/a',
+    rootCause='By construction.',
+    proposedCorrection='Keep blender/forensic.py as a standing check beside audit.py.',
+    verification='It runs and its group count does not grow unexplained.')
+
+worst_exempt = max((r for r in deep['rows'] if r['expected'] and r['kind'] == 'swept'),
+                   key=lambda r: r['depthMm'])
+add(id='G-008', component='blender/audit.py EXPECTED', mesh='n/a',
+    classification='coverage', severity='MEDIUM',
+    summary='The exemptions are whole-pair, so a real penetration inside an exempt pair is silent. Deepest example: %s into %s, %.1f mm, at %s.'
+            % (worst_exempt['a'], worst_exempt['b'], worst_exempt['depthMm'], worst_exempt['at']),
+    detail='44 pairs are exempt. The brief asks for permitted contact regions or specific mesh-pair exemptions instead.',
+    affectedAnimationStates='as listed in audit_deep.json',
+    evidence=['geometry-audit/audit_deep.json'],
+    referenceEvidence='n/a',
+    rootCause='By construction.',
+    proposedCorrection='Give each exemption a depth ceiling, so a change inside it becomes visible without becoming a failure.',
+    verification='audit_deep.json rows stay under their ceilings.')
+
+add(id='G-009', component='intra-part groups not yet reviewed', mesh='various',
+    classification='unreviewed', severity='MEDIUM',
+    summary='%d of %d intra-part groups have been classified by hand; %d remain, all shallower than 8 mm.'
+            % (len(CLASSIFIED), len(forensic['groups']), len(forensic['groups']) - len(CLASSIFIED)),
+    detail='The classified ones are listed in this file with a reason each. The remainder are presumed joinery and are explicitly NOT cleared.',
+    affectedAnimationStates='all',
+    evidence=['geometry-audit/forensic.json'],
+    referenceEvidence='n/a',
+    rootCause='n/a',
+    proposedCorrection='Review in depth order; render any group that cannot be settled from its name.',
+    verification='Every group carries a classification and a reason.')
+
+classified = []
+for g in forensic['groups']:
+    key = (g['part'], g['a'], g['b'])
+    if key in CLASSIFIED:
+        cls, why = CLASSIFIED[key]
+        classified.append({**g, 'classification': cls, 'reason': why,
+                           'status': 'INTENTIONAL_CONNECTION'})
+
+out = {
+    'generated': 'geometry-audit/build_issues.py',
+    'baselineCommit': '2f8e1e4',
+    'classes': CLASSES,
+    'statuses': ['OPEN', 'INVESTIGATING', 'READY_TO_FIX', 'FIXED', 'VERIFIED',
+                 'BLOCKED', 'INTENTIONAL_CONNECTION'],
+    'issues': issues,
+    'intentionalIntersections': classified,
+    'unreviewedGroups': [g for g in forensic['groups']
+                         if (g['part'], g['a'], g['b']) not in CLASSIFIED],
+}
+with open(os.path.join(HERE, 'GEOMETRY_ISSUES.json'), 'w', encoding='utf-8') as f:
+    json.dump(out, f, indent=2)
+print('issues %d, intentional %d, unreviewed %d'
+      % (len(issues), len(classified), len(out['unreviewedGroups'])))
+for i in issues:
+    print('  %-6s %-10s %-8s %s' % (i['id'], i['classification'], i['severity'], i['summary'][:88]))
