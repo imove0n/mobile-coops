@@ -20,15 +20,15 @@
     {
       "a": "nest_lid",
       "b": "shell",
-      "depthMm": 701.57,
+      "depthMm": 721.6,
       "kind": "swept",
-      "at": "16/36 of travel",
+      "at": "13/36 of travel",
       "expected": true,
       "example": "starter.skids",
       "where": [
         -0.0415,
-        -0.3984,
-        1.4739
+        -0.3796,
+        1.4542
       ]
     },
     {
@@ -326,20 +326,6 @@
       ]
     },
     {
-      "a": "nest",
-      "b": "nest_lid",
-      "depthMm": 9.9,
-      "kind": "swept",
-      "at": "25/36 of travel",
-      "expected": true,
-      "example": "starter.skids",
-      "where": [
-        -1.1495,
-        -1.0935,
-        1.8807
-      ]
-    },
-    {
       "a": "pop_hole_leaf",
       "b": "shell",
       "depthMm": 8.83,
@@ -463,6 +449,20 @@
         -1.25,
         -1.32,
         0.0577
+      ]
+    },
+    {
+      "a": "nest",
+      "b": "nest_lid",
+      "depthMm": 3.96,
+      "kind": "swept",
+      "at": "28/36 of travel",
+      "expected": true,
+      "example": "starter.skids",
+      "where": [
+        -1.1495,
+        -0.9115,
+        1.8075
       ]
     },
     {

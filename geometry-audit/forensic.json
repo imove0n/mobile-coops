@@ -14,9 +14,9 @@
     "feeder": 32,
     "kotrost": 142,
     "light": 24,
-    "nest": 84,
+    "nest": 162,
     "nest_lever": 8,
-    "nest_lid": 8,
+    "nest_lid": 12,
     "nest_slider": 8,
     "perches": 42,
     "pop_hole": 34,
@@ -5369,7 +5369,7 @@
       "facePairs": 4,
       "depthMm": 10.83,
       "at": [
-        -0.6505,
+        -0.5405,
         -0.521,
         1.699
       ]
@@ -5381,7 +5381,7 @@
       "facePairs": 4,
       "depthMm": 10.83,
       "at": [
-        -0.6505,
+        -0.5405,
         -0.521,
         1.699
       ]
@@ -5393,7 +5393,7 @@
       "facePairs": 4,
       "depthMm": 10.83,
       "at": [
-        -0.6505,
+        -0.5405,
         -0.521,
         1.699
       ]
@@ -5405,9 +5405,1209 @@
       "facePairs": 4,
       "depthMm": 10.83,
       "at": [
-        -0.6505,
+        -0.5405,
         -0.521,
         1.699
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b1",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -1.1144,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b1",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -1.1144,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b2",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -1.0718,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b2",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -1.0718,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b3",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -1.0292,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b3",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -1.0292,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b4",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.9865,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b4",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.9865,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b5",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.9439,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b5",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.9439,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b6",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.9013,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b6",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.9013,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b7",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.8587,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b7",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.8587,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b8",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.8161,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b8",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.8161,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b9",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.7735,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b9",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.7735,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b10",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.7308,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b10",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.7308,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b11",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.6882,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b11",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.6882,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b12",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.6396,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b12",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.6396,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b13",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.603,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b13",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.603,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b14",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.5604,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b14",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.5604,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b15",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.5178,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b15",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.5178,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b16",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.4692,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b16",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.4692,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b17",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.4325,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b17",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.4325,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b18",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.3899,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b18",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.3899,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b19",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.3473,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b19",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.3473,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b20",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.3047,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b20",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.3047,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b21",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.2621,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b21",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.2621,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b22",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.2195,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b22",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.2195,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b23",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.1768,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b23",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.1768,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b24",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.1282,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b24",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.1282,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b25",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.0916,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b25",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.0916,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "front",
+      "b": "mesh_b1",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -1.1144,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "front",
+      "b": "mesh_b2",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -1.0718,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "front",
+      "b": "mesh_b3",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -1.0292,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "front",
+      "b": "mesh_b4",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.9865,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "front",
+      "b": "mesh_b5",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.9439,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "front",
+      "b": "mesh_b6",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.9013,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "front",
+      "b": "mesh_b7",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.8587,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "front",
+      "b": "mesh_b8",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.8161,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "front",
+      "b": "mesh_b9",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.7735,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "front",
+      "b": "mesh_b10",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.7308,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "front",
+      "b": "mesh_b11",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.6882,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "front",
+      "b": "mesh_b12",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.6396,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "front",
+      "b": "mesh_b13",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.603,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "front",
+      "b": "mesh_b14",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.5604,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "front",
+      "b": "mesh_b15",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.5178,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "front",
+      "b": "mesh_b16",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.4692,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "front",
+      "b": "mesh_b17",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.4325,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "front",
+      "b": "mesh_b18",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.3899,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "front",
+      "b": "mesh_b19",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.3473,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "front",
+      "b": "mesh_b20",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.3047,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "front",
+      "b": "mesh_b21",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.2621,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "front",
+      "b": "mesh_b22",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.2195,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "front",
+      "b": "mesh_b23",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.1768,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "front",
+      "b": "mesh_b24",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.1282,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "front",
+      "b": "mesh_b25",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.0916,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b1",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -1.1144,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b2",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -1.0718,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b3",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -1.0292,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b4",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.9865,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b5",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.9439,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b6",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.9013,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b7",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.8587,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b8",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.8161,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b9",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.7735,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b10",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.7308,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b11",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.6882,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b12",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.6396,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b13",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.603,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b14",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.5604,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b15",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.5178,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b16",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.4692,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b17",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.4325,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b18",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.3899,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b19",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.3473,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b20",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.3047,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b21",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.2621,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b22",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.2195,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b23",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.1768,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b24",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.1282,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b25",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 10.66,
+      "at": [
+        -0.0916,
+        -0.5497,
+        1.341
       ]
     },
     {
@@ -6416,6 +7616,102 @@
         1.8845,
         0.6641,
         0.2152
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b0",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 9.0,
+      "at": [
+        -1.151,
+        -0.5503,
+        1.345
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b0",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 9.0,
+      "at": [
+        -1.151,
+        -0.5503,
+        1.345
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b26",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 9.0,
+      "at": [
+        -0.049,
+        -0.5503,
+        1.345
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b26",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 9.0,
+      "at": [
+        -0.049,
+        -0.5503,
+        1.345
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "front",
+      "b": "mesh_b0",
+      "facePairs": 4,
+      "depthMm": 9.0,
+      "at": [
+        -1.151,
+        -0.5503,
+        1.345
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "front",
+      "b": "mesh_b26",
+      "facePairs": 4,
+      "depthMm": 9.0,
+      "at": [
+        -0.049,
+        -0.5503,
+        1.345
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b0",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 9.0,
+      "at": [
+        -1.151,
+        -0.5503,
+        1.345
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b26",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 9.0,
+      "at": [
+        -0.049,
+        -0.5503,
+        1.345
       ]
     },
     {
@@ -9107,6 +10403,870 @@
       ]
     },
     {
+      "part": "nest",
+      "a": "mesh_a1",
+      "b": "end_x-1",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -1.154,
+        -0.593,
+        1.33
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a1",
+      "b": "end_x1",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -0.046,
+        -0.593,
+        1.33
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a1",
+      "b": "end_x-1",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -1.154,
+        -0.593,
+        1.33
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a1",
+      "b": "end_x1",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -0.046,
+        -0.593,
+        1.33
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a2",
+      "b": "end_x-1",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -1.154,
+        -0.633,
+        1.327
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a2",
+      "b": "end_x1",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -0.046,
+        -0.627,
+        1.327
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a2",
+      "b": "end_x-1",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -1.154,
+        -0.633,
+        1.327
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a2",
+      "b": "end_x1",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -0.046,
+        -0.627,
+        1.327
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a3",
+      "b": "end_x-1",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -1.154,
+        -0.673,
+        1.316
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a3",
+      "b": "end_x1",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -0.046,
+        -0.667,
+        1.316
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a3",
+      "b": "end_x-1",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -1.154,
+        -0.673,
+        1.316
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a3",
+      "b": "end_x1",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -0.046,
+        -0.667,
+        1.316
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a4",
+      "b": "end_x-1",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -1.154,
+        -0.707,
+        1.309
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a4",
+      "b": "end_x1",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -0.046,
+        -0.713,
+        1.309
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a4",
+      "b": "end_x-1",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -1.154,
+        -0.707,
+        1.309
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a4",
+      "b": "end_x1",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -0.046,
+        -0.713,
+        1.309
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a5",
+      "b": "end_x-1",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -1.154,
+        -0.753,
+        1.306
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a5",
+      "b": "end_x1",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -0.046,
+        -0.753,
+        1.302
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a5",
+      "b": "end_x-1",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -1.154,
+        -0.753,
+        1.306
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a5",
+      "b": "end_x1",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -0.046,
+        -0.753,
+        1.302
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a6",
+      "b": "end_x-1",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -1.154,
+        -0.793,
+        1.295
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a6",
+      "b": "end_x1",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -0.046,
+        -0.793,
+        1.295
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a6",
+      "b": "end_x-1",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -1.154,
+        -0.793,
+        1.295
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a6",
+      "b": "end_x1",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -0.046,
+        -0.793,
+        1.295
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a7",
+      "b": "end_x-1",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -1.154,
+        -0.833,
+        1.288
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a7",
+      "b": "end_x1",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -0.046,
+        -0.833,
+        1.288
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a7",
+      "b": "end_x-1",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -1.154,
+        -0.833,
+        1.288
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a7",
+      "b": "end_x1",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -0.046,
+        -0.833,
+        1.288
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a8",
+      "b": "end_x-1",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -1.154,
+        -0.873,
+        1.281
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a8",
+      "b": "end_x1",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -0.046,
+        -0.873,
+        1.281
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a8",
+      "b": "end_x-1",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -1.154,
+        -0.873,
+        1.281
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a8",
+      "b": "end_x1",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -0.046,
+        -0.873,
+        1.281
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a9",
+      "b": "end_x-1",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -1.154,
+        -0.913,
+        1.278
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a9",
+      "b": "end_x1",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -0.046,
+        -0.907,
+        1.278
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a9",
+      "b": "end_x-1",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -1.154,
+        -0.913,
+        1.278
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a9",
+      "b": "end_x1",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -0.046,
+        -0.907,
+        1.278
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "end_x-1",
+      "b": "mesh_a1",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -1.154,
+        -0.593,
+        1.33
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "end_x-1",
+      "b": "mesh_a2",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -1.154,
+        -0.633,
+        1.327
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "end_x-1",
+      "b": "mesh_a3",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -1.154,
+        -0.673,
+        1.316
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "end_x-1",
+      "b": "mesh_a4",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -1.154,
+        -0.707,
+        1.309
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "end_x-1",
+      "b": "mesh_a5",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -1.154,
+        -0.753,
+        1.306
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "end_x-1",
+      "b": "mesh_a6",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -1.154,
+        -0.793,
+        1.295
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "end_x-1",
+      "b": "mesh_a7",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -1.154,
+        -0.833,
+        1.288
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "end_x-1",
+      "b": "mesh_a8",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -1.154,
+        -0.873,
+        1.281
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "end_x-1",
+      "b": "mesh_a9",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -1.154,
+        -0.913,
+        1.278
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "end_x1",
+      "b": "mesh_a1",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -0.046,
+        -0.593,
+        1.33
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "end_x1",
+      "b": "mesh_a2",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -0.046,
+        -0.627,
+        1.327
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "end_x1",
+      "b": "mesh_a3",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -0.046,
+        -0.667,
+        1.316
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "end_x1",
+      "b": "mesh_a4",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -0.046,
+        -0.713,
+        1.309
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "end_x1",
+      "b": "mesh_a5",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -0.046,
+        -0.753,
+        1.302
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "end_x1",
+      "b": "mesh_a6",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -0.046,
+        -0.793,
+        1.295
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "end_x1",
+      "b": "mesh_a7",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -0.046,
+        -0.833,
+        1.288
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "end_x1",
+      "b": "mesh_a8",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -0.046,
+        -0.873,
+        1.281
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "end_x1",
+      "b": "mesh_a9",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -0.046,
+        -0.907,
+        1.278
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a1",
+      "b": "end_x-1",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -1.154,
+        -0.593,
+        1.33
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a1",
+      "b": "end_x1",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -0.046,
+        -0.593,
+        1.33
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a2",
+      "b": "end_x-1",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -1.154,
+        -0.633,
+        1.327
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a2",
+      "b": "end_x1",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -0.046,
+        -0.627,
+        1.327
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a3",
+      "b": "end_x-1",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -1.154,
+        -0.673,
+        1.316
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a3",
+      "b": "end_x1",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -0.046,
+        -0.667,
+        1.316
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a4",
+      "b": "end_x-1",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -1.154,
+        -0.707,
+        1.309
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a4",
+      "b": "end_x1",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -0.046,
+        -0.713,
+        1.309
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a5",
+      "b": "end_x-1",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -1.154,
+        -0.753,
+        1.306
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a5",
+      "b": "end_x1",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -0.046,
+        -0.753,
+        1.302
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a6",
+      "b": "end_x-1",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -1.154,
+        -0.793,
+        1.295
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a6",
+      "b": "end_x1",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -0.046,
+        -0.793,
+        1.295
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a7",
+      "b": "end_x-1",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -1.154,
+        -0.833,
+        1.288
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a7",
+      "b": "end_x1",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -0.046,
+        -0.833,
+        1.288
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a8",
+      "b": "end_x-1",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -1.154,
+        -0.873,
+        1.281
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a8",
+      "b": "end_x1",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -0.046,
+        -0.873,
+        1.281
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a9",
+      "b": "end_x-1",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -1.154,
+        -0.913,
+        1.278
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a9",
+      "b": "end_x1",
+      "facePairs": 4,
+      "depthMm": 6.0,
+      "at": [
+        -0.046,
+        -0.907,
+        1.278
+      ]
+    },
+    {
       "part": "roof",
       "a": "roof_drip_f",
       "b": "fascia_s_0",
@@ -9876,14 +12036,98 @@
     },
     {
       "part": "nest",
-      "a": "end_x-1",
-      "b": "curtain_0",
+      "a": "mesh_b0",
+      "b": "end_x-1",
       "facePairs": 4,
-      "depthMm": 4.5,
+      "depthMm": 4.97,
       "at": [
-        -1.1555,
-        -0.5665,
-        1.425
+        -1.151,
+        -0.9503,
+        1.275
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b0",
+      "b": "end_x-1",
+      "facePairs": 4,
+      "depthMm": 4.97,
+      "at": [
+        -1.151,
+        -0.9503,
+        1.275
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b26",
+      "b": "end_x1",
+      "facePairs": 4,
+      "depthMm": 4.97,
+      "at": [
+        -0.049,
+        -0.9503,
+        1.275
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b26",
+      "b": "end_x1",
+      "facePairs": 4,
+      "depthMm": 4.97,
+      "at": [
+        -0.049,
+        -0.9503,
+        1.275
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "end_x-1",
+      "b": "mesh_b0",
+      "facePairs": 4,
+      "depthMm": 4.97,
+      "at": [
+        -1.151,
+        -0.9503,
+        1.275
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "end_x1",
+      "b": "mesh_b26",
+      "facePairs": 4,
+      "depthMm": 4.97,
+      "at": [
+        -0.049,
+        -0.9503,
+        1.275
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b0",
+      "b": "end_x-1",
+      "facePairs": 4,
+      "depthMm": 4.97,
+      "at": [
+        -1.151,
+        -0.9503,
+        1.275
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b26",
+      "b": "end_x1",
+      "facePairs": 4,
+      "depthMm": 4.97,
+      "at": [
+        -0.049,
+        -0.9503,
+        1.275
       ]
     },
     {
@@ -9894,8 +12138,20 @@
       "depthMm": 4.5,
       "at": [
         -1.1555,
-        -0.5665,
-        1.425
+        -0.5615,
+        1.665
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "end_x-1",
+      "b": "curtain_0",
+      "facePairs": 4,
+      "depthMm": 4.5,
+      "at": [
+        -1.1555,
+        -0.5615,
+        1.665
       ]
     },
     {
@@ -9930,8 +12186,8 @@
       "depthMm": 4.5,
       "at": [
         -1.1555,
-        -0.5665,
-        1.425
+        -0.5615,
+        1.665
       ]
     },
     {
@@ -9954,8 +12210,8 @@
       "depthMm": 4.5,
       "at": [
         -1.1555,
-        -0.5665,
-        1.425
+        -0.5615,
+        1.665
       ]
     },
     {
@@ -12709,13 +14965,121 @@
     {
       "part": "nest",
       "a": "tray_turf",
-      "b": "front",
+      "b": "mesh_a1",
       "facePairs": 4,
       "depthMm": 3.0,
       "at": [
-        -0.043,
-        -0.5508,
-        1.3404
+        -1.154,
+        -0.587,
+        1.33
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "tray_turf",
+      "b": "mesh_a2",
+      "facePairs": 4,
+      "depthMm": 3.0,
+      "at": [
+        -1.154,
+        -0.627,
+        1.323
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "tray_turf",
+      "b": "mesh_a3",
+      "facePairs": 4,
+      "depthMm": 3.0,
+      "at": [
+        -1.154,
+        -0.667,
+        1.316
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "tray_turf",
+      "b": "mesh_a4",
+      "facePairs": 4,
+      "depthMm": 3.0,
+      "at": [
+        -1.154,
+        -0.707,
+        1.309
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "tray_turf",
+      "b": "mesh_a5",
+      "facePairs": 4,
+      "depthMm": 3.0,
+      "at": [
+        -1.154,
+        -0.747,
+        1.302
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "tray_turf",
+      "b": "mesh_a6",
+      "facePairs": 4,
+      "depthMm": 3.0,
+      "at": [
+        -1.154,
+        -0.787,
+        1.295
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "tray_turf",
+      "b": "mesh_a7",
+      "facePairs": 4,
+      "depthMm": 3.0,
+      "at": [
+        -1.154,
+        -0.827,
+        1.288
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "tray_turf",
+      "b": "mesh_a8",
+      "facePairs": 4,
+      "depthMm": 3.0,
+      "at": [
+        -1.154,
+        -0.867,
+        1.281
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "tray_turf",
+      "b": "mesh_a9",
+      "facePairs": 4,
+      "depthMm": 3.0,
+      "at": [
+        -1.154,
+        -0.907,
+        1.274
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "tray_turf",
+      "b": "mesh_a10",
+      "facePairs": 6,
+      "depthMm": 3.0,
+      "at": [
+        -1.154,
+        -0.947,
+        1.267
       ]
     },
     {
@@ -12728,6 +15092,330 @@
         -0.043,
         -0.5508,
         1.3404
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "tray_turf",
+      "b": "mesh_a1",
+      "facePairs": 4,
+      "depthMm": 3.0,
+      "at": [
+        -1.154,
+        -0.587,
+        1.33
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "tray_turf",
+      "b": "mesh_a2",
+      "facePairs": 4,
+      "depthMm": 3.0,
+      "at": [
+        -1.154,
+        -0.627,
+        1.323
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "tray_turf",
+      "b": "mesh_a3",
+      "facePairs": 4,
+      "depthMm": 3.0,
+      "at": [
+        -1.154,
+        -0.667,
+        1.316
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "tray_turf",
+      "b": "mesh_a4",
+      "facePairs": 4,
+      "depthMm": 3.0,
+      "at": [
+        -1.154,
+        -0.707,
+        1.309
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "tray_turf",
+      "b": "mesh_a5",
+      "facePairs": 4,
+      "depthMm": 3.0,
+      "at": [
+        -1.154,
+        -0.747,
+        1.302
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "tray_turf",
+      "b": "mesh_a6",
+      "facePairs": 4,
+      "depthMm": 3.0,
+      "at": [
+        -1.154,
+        -0.787,
+        1.295
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "tray_turf",
+      "b": "mesh_a7",
+      "facePairs": 4,
+      "depthMm": 3.0,
+      "at": [
+        -1.154,
+        -0.827,
+        1.288
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "tray_turf",
+      "b": "mesh_a8",
+      "facePairs": 4,
+      "depthMm": 3.0,
+      "at": [
+        -1.154,
+        -0.867,
+        1.281
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "tray_turf",
+      "b": "mesh_a9",
+      "facePairs": 4,
+      "depthMm": 3.0,
+      "at": [
+        -1.154,
+        -0.907,
+        1.274
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "tray_turf",
+      "b": "mesh_a10",
+      "facePairs": 6,
+      "depthMm": 3.0,
+      "at": [
+        -1.154,
+        -0.947,
+        1.267
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "tray_turf",
+      "b": "front",
+      "facePairs": 4,
+      "depthMm": 3.0,
+      "at": [
+        -0.043,
+        -0.5508,
+        1.3404
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a0",
+      "b": "end_x-1",
+      "facePairs": 6,
+      "depthMm": 3.0,
+      "at": [
+        -1.154,
+        -0.553,
+        1.337
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a0",
+      "b": "end_x1",
+      "facePairs": 6,
+      "depthMm": 3.0,
+      "at": [
+        -0.046,
+        -0.553,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a0",
+      "b": "end_x-1",
+      "facePairs": 6,
+      "depthMm": 3.0,
+      "at": [
+        -1.154,
+        -0.553,
+        1.337
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a0",
+      "b": "end_x1",
+      "facePairs": 6,
+      "depthMm": 3.0,
+      "at": [
+        -0.046,
+        -0.553,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a1",
+      "b": "tray_turf",
+      "facePairs": 4,
+      "depthMm": 3.0,
+      "at": [
+        -1.154,
+        -0.587,
+        1.33
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a2",
+      "b": "tray_turf",
+      "facePairs": 4,
+      "depthMm": 3.0,
+      "at": [
+        -1.154,
+        -0.627,
+        1.323
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a3",
+      "b": "tray_turf",
+      "facePairs": 4,
+      "depthMm": 3.0,
+      "at": [
+        -1.154,
+        -0.667,
+        1.316
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a4",
+      "b": "tray_turf",
+      "facePairs": 4,
+      "depthMm": 3.0,
+      "at": [
+        -1.154,
+        -0.707,
+        1.309
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a5",
+      "b": "tray_turf",
+      "facePairs": 4,
+      "depthMm": 3.0,
+      "at": [
+        -1.154,
+        -0.747,
+        1.302
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a6",
+      "b": "tray_turf",
+      "facePairs": 4,
+      "depthMm": 3.0,
+      "at": [
+        -1.154,
+        -0.787,
+        1.295
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a7",
+      "b": "tray_turf",
+      "facePairs": 4,
+      "depthMm": 3.0,
+      "at": [
+        -1.154,
+        -0.827,
+        1.288
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a8",
+      "b": "tray_turf",
+      "facePairs": 4,
+      "depthMm": 3.0,
+      "at": [
+        -1.154,
+        -0.867,
+        1.281
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a9",
+      "b": "tray_turf",
+      "facePairs": 4,
+      "depthMm": 3.0,
+      "at": [
+        -1.154,
+        -0.907,
+        1.274
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a10",
+      "b": "tray_turf",
+      "facePairs": 6,
+      "depthMm": 3.0,
+      "at": [
+        -1.154,
+        -0.947,
+        1.267
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "end_x-1",
+      "b": "mesh_a0",
+      "facePairs": 6,
+      "depthMm": 3.0,
+      "at": [
+        -1.154,
+        -0.553,
+        1.337
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "end_x1",
+      "b": "mesh_a0",
+      "facePairs": 6,
+      "depthMm": 3.0,
+      "at": [
+        -0.046,
+        -0.553,
+        1.341
       ]
     },
     {
@@ -12745,6 +15433,126 @@
     {
       "part": "nest",
       "a": "tray_turf",
+      "b": "mesh_a1",
+      "facePairs": 4,
+      "depthMm": 3.0,
+      "at": [
+        -1.154,
+        -0.587,
+        1.33
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "tray_turf",
+      "b": "mesh_a2",
+      "facePairs": 4,
+      "depthMm": 3.0,
+      "at": [
+        -1.154,
+        -0.627,
+        1.323
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "tray_turf",
+      "b": "mesh_a3",
+      "facePairs": 4,
+      "depthMm": 3.0,
+      "at": [
+        -1.154,
+        -0.667,
+        1.316
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "tray_turf",
+      "b": "mesh_a4",
+      "facePairs": 4,
+      "depthMm": 3.0,
+      "at": [
+        -1.154,
+        -0.707,
+        1.309
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "tray_turf",
+      "b": "mesh_a5",
+      "facePairs": 4,
+      "depthMm": 3.0,
+      "at": [
+        -1.154,
+        -0.747,
+        1.302
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "tray_turf",
+      "b": "mesh_a6",
+      "facePairs": 4,
+      "depthMm": 3.0,
+      "at": [
+        -1.154,
+        -0.787,
+        1.295
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "tray_turf",
+      "b": "mesh_a7",
+      "facePairs": 4,
+      "depthMm": 3.0,
+      "at": [
+        -1.154,
+        -0.827,
+        1.288
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "tray_turf",
+      "b": "mesh_a8",
+      "facePairs": 4,
+      "depthMm": 3.0,
+      "at": [
+        -1.154,
+        -0.867,
+        1.281
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "tray_turf",
+      "b": "mesh_a9",
+      "facePairs": 4,
+      "depthMm": 3.0,
+      "at": [
+        -1.154,
+        -0.907,
+        1.274
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "tray_turf",
+      "b": "mesh_a10",
+      "facePairs": 6,
+      "depthMm": 3.0,
+      "at": [
+        -1.154,
+        -0.947,
+        1.267
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "tray_turf",
       "b": "front",
       "facePairs": 4,
       "depthMm": 3.0,
@@ -12752,6 +15560,30 @@
         -0.043,
         -0.5508,
         1.3404
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a0",
+      "b": "end_x-1",
+      "facePairs": 6,
+      "depthMm": 3.0,
+      "at": [
+        -1.154,
+        -0.553,
+        1.337
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a0",
+      "b": "end_x1",
+      "facePairs": 6,
+      "depthMm": 3.0,
+      "at": [
+        -0.046,
+        -0.553,
+        1.341
       ]
     },
     {
@@ -13184,6 +16016,54 @@
         -0.005,
         -0.7162,
         1.4478
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "tray_turf",
+      "b": "mesh_a0",
+      "facePairs": 6,
+      "depthMm": 2.78,
+      "at": [
+        -0.046,
+        -0.553,
+        1.337
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "tray_turf",
+      "b": "mesh_a0",
+      "facePairs": 6,
+      "depthMm": 2.78,
+      "at": [
+        -0.046,
+        -0.553,
+        1.337
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a0",
+      "b": "tray_turf",
+      "facePairs": 6,
+      "depthMm": 2.78,
+      "at": [
+        -0.046,
+        -0.553,
+        1.337
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "tray_turf",
+      "b": "mesh_a0",
+      "facePairs": 6,
+      "depthMm": 2.78,
+      "at": [
+        -0.046,
+        -0.553,
+        1.337
       ]
     },
     {
@@ -14336,6 +17216,102 @@
         1.234,
         -1.3076,
         2.4062
+      ]
+    },
+    {
+      "part": "nest_lid",
+      "a": "lid",
+      "b": "shutter_fold_-1",
+      "facePairs": 5,
+      "depthMm": 2.26,
+      "at": [
+        -0.6105,
+        -0.531,
+        1.693
+      ]
+    },
+    {
+      "part": "nest_lid",
+      "a": "lid",
+      "b": "shutter_fold_1",
+      "facePairs": 5,
+      "depthMm": 2.26,
+      "at": [
+        -0.5805,
+        -0.531,
+        1.693
+      ]
+    },
+    {
+      "part": "nest_lid",
+      "a": "lid",
+      "b": "shutter_fold_-1",
+      "facePairs": 5,
+      "depthMm": 2.26,
+      "at": [
+        -0.6105,
+        -0.531,
+        1.693
+      ]
+    },
+    {
+      "part": "nest_lid",
+      "a": "lid",
+      "b": "shutter_fold_1",
+      "facePairs": 5,
+      "depthMm": 2.26,
+      "at": [
+        -0.5805,
+        -0.531,
+        1.693
+      ]
+    },
+    {
+      "part": "nest_lid",
+      "a": "shutter_fold_-1",
+      "b": "lid",
+      "facePairs": 5,
+      "depthMm": 2.26,
+      "at": [
+        -0.6105,
+        -0.531,
+        1.693
+      ]
+    },
+    {
+      "part": "nest_lid",
+      "a": "shutter_fold_1",
+      "b": "lid",
+      "facePairs": 5,
+      "depthMm": 2.26,
+      "at": [
+        -0.5805,
+        -0.531,
+        1.693
+      ]
+    },
+    {
+      "part": "nest_lid",
+      "a": "lid",
+      "b": "shutter_fold_-1",
+      "facePairs": 5,
+      "depthMm": 2.26,
+      "at": [
+        -0.6105,
+        -0.531,
+        1.693
+      ]
+    },
+    {
+      "part": "nest_lid",
+      "a": "lid",
+      "b": "shutter_fold_1",
+      "facePairs": 5,
+      "depthMm": 2.26,
+      "at": [
+        -0.5805,
+        -0.531,
+        1.693
       ]
     },
     {
@@ -21203,6 +24179,102 @@
       ]
     },
     {
+      "part": "nest_lid",
+      "a": "lid",
+      "b": "shutter_-1",
+      "facePairs": 5,
+      "depthMm": 1.3,
+      "at": [
+        -0.6105,
+        -0.531,
+        1.692
+      ]
+    },
+    {
+      "part": "nest_lid",
+      "a": "lid",
+      "b": "shutter_1",
+      "facePairs": 5,
+      "depthMm": 1.3,
+      "at": [
+        -0.5805,
+        -0.531,
+        1.692
+      ]
+    },
+    {
+      "part": "nest_lid",
+      "a": "lid",
+      "b": "shutter_-1",
+      "facePairs": 5,
+      "depthMm": 1.3,
+      "at": [
+        -0.6105,
+        -0.531,
+        1.692
+      ]
+    },
+    {
+      "part": "nest_lid",
+      "a": "lid",
+      "b": "shutter_1",
+      "facePairs": 5,
+      "depthMm": 1.3,
+      "at": [
+        -0.5805,
+        -0.531,
+        1.692
+      ]
+    },
+    {
+      "part": "nest_lid",
+      "a": "shutter_-1",
+      "b": "lid",
+      "facePairs": 5,
+      "depthMm": 1.3,
+      "at": [
+        -0.6105,
+        -0.531,
+        1.692
+      ]
+    },
+    {
+      "part": "nest_lid",
+      "a": "shutter_1",
+      "b": "lid",
+      "facePairs": 5,
+      "depthMm": 1.3,
+      "at": [
+        -0.5805,
+        -0.531,
+        1.692
+      ]
+    },
+    {
+      "part": "nest_lid",
+      "a": "lid",
+      "b": "shutter_-1",
+      "facePairs": 5,
+      "depthMm": 1.3,
+      "at": [
+        -0.6105,
+        -0.531,
+        1.692
+      ]
+    },
+    {
+      "part": "nest_lid",
+      "a": "lid",
+      "b": "shutter_1",
+      "facePairs": 5,
+      "depthMm": 1.3,
+      "at": [
+        -0.5805,
+        -0.531,
+        1.692
+      ]
+    },
+    {
       "part": "windows",
       "a": "win_l_slider",
       "b": "win_l_rib0",
@@ -25668,6 +28740,102 @@
     },
     {
       "part": "nest",
+      "a": "mesh_a10",
+      "b": "end_x-1",
+      "facePairs": 6,
+      "depthMm": 1.0,
+      "at": [
+        -1.154,
+        -0.953,
+        1.271
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a10",
+      "b": "end_x1",
+      "facePairs": 6,
+      "depthMm": 1.0,
+      "at": [
+        -0.046,
+        -0.953,
+        1.271
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a10",
+      "b": "end_x-1",
+      "facePairs": 6,
+      "depthMm": 1.0,
+      "at": [
+        -1.154,
+        -0.953,
+        1.271
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a10",
+      "b": "end_x1",
+      "facePairs": 6,
+      "depthMm": 1.0,
+      "at": [
+        -0.046,
+        -0.953,
+        1.271
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "end_x-1",
+      "b": "mesh_a10",
+      "facePairs": 6,
+      "depthMm": 1.0,
+      "at": [
+        -1.154,
+        -0.953,
+        1.271
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "end_x1",
+      "b": "mesh_a10",
+      "facePairs": 6,
+      "depthMm": 1.0,
+      "at": [
+        -0.046,
+        -0.953,
+        1.271
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a10",
+      "b": "end_x-1",
+      "facePairs": 6,
+      "depthMm": 1.0,
+      "at": [
+        -1.154,
+        -0.953,
+        1.271
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a10",
+      "b": "end_x1",
+      "facePairs": 6,
+      "depthMm": 1.0,
+      "at": [
+        -0.046,
+        -0.953,
+        1.271
+      ]
+    },
+    {
+      "part": "nest",
       "a": "tray_turf",
       "b": "end_x-1",
       "facePairs": 10,
@@ -26144,6 +29312,966 @@
         1.205,
         -0.3934,
         0.1
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a0",
+      "b": "mesh_b0",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -1.154,
+        -0.553,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a0",
+      "b": "mesh_b26",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -0.046,
+        -0.553,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a0",
+      "b": "mesh_b0",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -1.154,
+        -0.553,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a0",
+      "b": "mesh_b26",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -0.046,
+        -0.553,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a1",
+      "b": "mesh_b0",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -1.154,
+        -0.593,
+        1.334
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a1",
+      "b": "mesh_b26",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -0.046,
+        -0.593,
+        1.334
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a1",
+      "b": "mesh_b0",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -1.154,
+        -0.593,
+        1.334
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a1",
+      "b": "mesh_b26",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -0.046,
+        -0.593,
+        1.334
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a2",
+      "b": "mesh_b0",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -1.154,
+        -0.633,
+        1.327
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a2",
+      "b": "mesh_b26",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -0.046,
+        -0.633,
+        1.327
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a2",
+      "b": "mesh_b0",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -1.154,
+        -0.633,
+        1.327
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a2",
+      "b": "mesh_b26",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -0.046,
+        -0.633,
+        1.327
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a3",
+      "b": "mesh_b0",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -1.154,
+        -0.673,
+        1.32
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a3",
+      "b": "mesh_b26",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -0.046,
+        -0.673,
+        1.32
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a3",
+      "b": "mesh_b0",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -1.154,
+        -0.673,
+        1.32
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a3",
+      "b": "mesh_b26",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -0.046,
+        -0.673,
+        1.32
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a4",
+      "b": "mesh_b0",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -1.154,
+        -0.713,
+        1.313
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a4",
+      "b": "mesh_b26",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -0.046,
+        -0.713,
+        1.313
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a4",
+      "b": "mesh_b0",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -1.154,
+        -0.713,
+        1.313
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a4",
+      "b": "mesh_b26",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -0.046,
+        -0.713,
+        1.313
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a5",
+      "b": "mesh_b0",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -1.154,
+        -0.753,
+        1.306
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a5",
+      "b": "mesh_b26",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -0.046,
+        -0.753,
+        1.306
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a5",
+      "b": "mesh_b0",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -1.154,
+        -0.753,
+        1.306
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a5",
+      "b": "mesh_b26",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -0.046,
+        -0.753,
+        1.306
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a6",
+      "b": "mesh_b0",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -1.154,
+        -0.793,
+        1.299
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a6",
+      "b": "mesh_b26",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -0.046,
+        -0.793,
+        1.299
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a6",
+      "b": "mesh_b0",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -1.154,
+        -0.793,
+        1.299
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a6",
+      "b": "mesh_b26",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -0.046,
+        -0.793,
+        1.299
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a7",
+      "b": "mesh_b0",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -1.154,
+        -0.833,
+        1.292
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a7",
+      "b": "mesh_b26",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -0.046,
+        -0.833,
+        1.292
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a7",
+      "b": "mesh_b0",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -1.154,
+        -0.833,
+        1.292
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a7",
+      "b": "mesh_b26",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -0.046,
+        -0.833,
+        1.292
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a8",
+      "b": "mesh_b0",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -1.154,
+        -0.873,
+        1.285
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a8",
+      "b": "mesh_b26",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -0.046,
+        -0.873,
+        1.285
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a8",
+      "b": "mesh_b0",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -1.154,
+        -0.873,
+        1.285
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a8",
+      "b": "mesh_b26",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -0.046,
+        -0.873,
+        1.285
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a9",
+      "b": "mesh_b0",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -1.154,
+        -0.913,
+        1.278
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a9",
+      "b": "mesh_b26",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -0.046,
+        -0.913,
+        1.278
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a9",
+      "b": "mesh_b0",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -1.154,
+        -0.913,
+        1.278
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a9",
+      "b": "mesh_b26",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -0.046,
+        -0.913,
+        1.278
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b0",
+      "b": "mesh_a0",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -1.154,
+        -0.553,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b0",
+      "b": "mesh_a1",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -1.154,
+        -0.593,
+        1.334
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b0",
+      "b": "mesh_a2",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -1.154,
+        -0.633,
+        1.327
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b0",
+      "b": "mesh_a3",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -1.154,
+        -0.673,
+        1.32
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b0",
+      "b": "mesh_a4",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -1.154,
+        -0.713,
+        1.313
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b0",
+      "b": "mesh_a5",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -1.154,
+        -0.753,
+        1.306
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b0",
+      "b": "mesh_a6",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -1.154,
+        -0.793,
+        1.299
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b0",
+      "b": "mesh_a7",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -1.154,
+        -0.833,
+        1.292
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b0",
+      "b": "mesh_a8",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -1.154,
+        -0.873,
+        1.285
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b0",
+      "b": "mesh_a9",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -1.154,
+        -0.913,
+        1.278
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b26",
+      "b": "mesh_a0",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -0.046,
+        -0.553,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b26",
+      "b": "mesh_a1",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -0.046,
+        -0.593,
+        1.334
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b26",
+      "b": "mesh_a2",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -0.046,
+        -0.633,
+        1.327
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b26",
+      "b": "mesh_a3",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -0.046,
+        -0.673,
+        1.32
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b26",
+      "b": "mesh_a4",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -0.046,
+        -0.713,
+        1.313
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b26",
+      "b": "mesh_a5",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -0.046,
+        -0.753,
+        1.306
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b26",
+      "b": "mesh_a6",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -0.046,
+        -0.793,
+        1.299
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b26",
+      "b": "mesh_a7",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -0.046,
+        -0.833,
+        1.292
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b26",
+      "b": "mesh_a8",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -0.046,
+        -0.873,
+        1.285
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b26",
+      "b": "mesh_a9",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -0.046,
+        -0.913,
+        1.278
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a0",
+      "b": "mesh_b0",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -1.154,
+        -0.553,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a0",
+      "b": "mesh_b26",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -0.046,
+        -0.553,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a1",
+      "b": "mesh_b0",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -1.154,
+        -0.593,
+        1.334
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a1",
+      "b": "mesh_b26",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -0.046,
+        -0.593,
+        1.334
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a2",
+      "b": "mesh_b0",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -1.154,
+        -0.633,
+        1.327
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a2",
+      "b": "mesh_b26",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -0.046,
+        -0.633,
+        1.327
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a3",
+      "b": "mesh_b0",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -1.154,
+        -0.673,
+        1.32
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a3",
+      "b": "mesh_b26",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -0.046,
+        -0.673,
+        1.32
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a4",
+      "b": "mesh_b0",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -1.154,
+        -0.713,
+        1.313
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a4",
+      "b": "mesh_b26",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -0.046,
+        -0.713,
+        1.313
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a5",
+      "b": "mesh_b0",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -1.154,
+        -0.753,
+        1.306
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a5",
+      "b": "mesh_b26",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -0.046,
+        -0.753,
+        1.306
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a6",
+      "b": "mesh_b0",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -1.154,
+        -0.793,
+        1.299
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a6",
+      "b": "mesh_b26",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -0.046,
+        -0.793,
+        1.299
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a7",
+      "b": "mesh_b0",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -1.154,
+        -0.833,
+        1.292
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a7",
+      "b": "mesh_b26",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -0.046,
+        -0.833,
+        1.292
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a8",
+      "b": "mesh_b0",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -1.154,
+        -0.873,
+        1.285
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a8",
+      "b": "mesh_b26",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -0.046,
+        -0.873,
+        1.285
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a9",
+      "b": "mesh_b0",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -1.154,
+        -0.913,
+        1.278
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a9",
+      "b": "mesh_b26",
+      "facePairs": 5,
+      "depthMm": 0.55,
+      "at": [
+        -0.046,
+        -0.913,
+        1.278
       ]
     },
     {
@@ -31373,8 +35501,8 @@
       "edgesUsedByThreeOrMoreFaces": 0,
       "boundaryEdges": 0,
       "coplanarFacePairs": 1,
-      "faces": 1224,
-      "verts": 1140
+      "faces": 2262,
+      "verts": 2100
     },
     "nest_lever": {
       "zeroAreaFaces": 0,
@@ -31393,8 +35521,8 @@
       "edgesUsedByThreeOrMoreFaces": 0,
       "boundaryEdges": 0,
       "coplanarFacePairs": 0,
-      "faces": 104,
-      "verts": 96
+      "faces": 156,
+      "verts": 144
     },
     "nest_slider": {
       "zeroAreaFaces": 0,
@@ -32466,7 +36594,7 @@
       "worstMm": 10.83,
       "example": "lid / lid_grip",
       "at": [
-        -0.6505,
+        -0.5405,
         -0.521,
         1.699
       ]
@@ -32479,9 +36607,35 @@
       "worstMm": 10.83,
       "example": "lid_grip / lid",
       "at": [
-        -0.6505,
+        -0.5405,
         -0.521,
         1.699
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b",
+      "b": "front",
+      "count": 81,
+      "worstMm": 10.66,
+      "example": "mesh_b1 / front",
+      "at": [
+        -1.1144,
+        -0.5497,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "front",
+      "b": "mesh_b",
+      "count": 27,
+      "worstMm": 10.66,
+      "example": "front / mesh_b1",
+      "at": [
+        -1.1144,
+        -0.5497,
+        1.341
       ]
     },
     {
@@ -33941,6 +38095,58 @@
       ]
     },
     {
+      "part": "nest",
+      "a": "mesh_a",
+      "b": "end_x-",
+      "count": 33,
+      "worstMm": 6.0,
+      "example": "mesh_a1 / end_x-1",
+      "at": [
+        -1.154,
+        -0.593,
+        1.33
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a",
+      "b": "end_x",
+      "count": 33,
+      "worstMm": 6.0,
+      "example": "mesh_a1 / end_x1",
+      "at": [
+        -0.046,
+        -0.593,
+        1.33
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "end_x-",
+      "b": "mesh_a",
+      "count": 11,
+      "worstMm": 6.0,
+      "example": "end_x-1 / mesh_a1",
+      "at": [
+        -1.154,
+        -0.593,
+        1.33
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "end_x",
+      "b": "mesh_a",
+      "count": 11,
+      "worstMm": 6.0,
+      "example": "end_x1 / mesh_a1",
+      "at": [
+        -0.046,
+        -0.593,
+        1.33
+      ]
+    },
+    {
       "part": "roof",
       "a": "roof_drip_f",
       "b": "fascia_s",
@@ -34202,6 +38408,58 @@
     },
     {
       "part": "nest",
+      "a": "mesh_b",
+      "b": "end_x-",
+      "count": 3,
+      "worstMm": 4.97,
+      "example": "mesh_b0 / end_x-1",
+      "at": [
+        -1.151,
+        -0.9503,
+        1.275
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b",
+      "b": "end_x",
+      "count": 3,
+      "worstMm": 4.97,
+      "example": "mesh_b26 / end_x1",
+      "at": [
+        -0.049,
+        -0.9503,
+        1.275
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "end_x-",
+      "b": "mesh_b",
+      "count": 1,
+      "worstMm": 4.97,
+      "example": "end_x-1 / mesh_b0",
+      "at": [
+        -1.151,
+        -0.9503,
+        1.275
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "end_x",
+      "b": "mesh_b",
+      "count": 1,
+      "worstMm": 4.97,
+      "example": "end_x1 / mesh_b26",
+      "at": [
+        -0.049,
+        -0.9503,
+        1.275
+      ]
+    },
+    {
+      "part": "nest",
       "a": "end_x-",
       "b": "curtain",
       "count": 3,
@@ -34209,8 +38467,8 @@
       "example": "end_x-1 / curtain_0",
       "at": [
         -1.1555,
-        -0.5665,
-        1.425
+        -0.5615,
+        1.665
       ]
     },
     {
@@ -34235,8 +38493,8 @@
       "example": "curtain_0 / end_x-1",
       "at": [
         -1.1555,
-        -0.5665,
-        1.425
+        -0.5615,
+        1.665
       ]
     },
     {
@@ -35035,6 +39293,19 @@
     {
       "part": "nest",
       "a": "tray_turf",
+      "b": "mesh_a",
+      "count": 33,
+      "worstMm": 3.0,
+      "example": "tray_turf / mesh_a1",
+      "at": [
+        -1.154,
+        -0.587,
+        1.33
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "tray_turf",
       "b": "front",
       "count": 3,
       "worstMm": 3.0,
@@ -35043,6 +39314,19 @@
         -0.043,
         -0.5508,
         1.3404
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a",
+      "b": "tray_turf",
+      "count": 11,
+      "worstMm": 3.0,
+      "example": "mesh_a1 / tray_turf",
+      "at": [
+        -1.154,
+        -0.587,
+        1.33
       ]
     },
     {
@@ -35706,6 +39990,32 @@
         1.234,
         -1.3076,
         2.4062
+      ]
+    },
+    {
+      "part": "nest_lid",
+      "a": "lid",
+      "b": "shutter_fold",
+      "count": 6,
+      "worstMm": 2.26,
+      "example": "lid / shutter_fold_-1",
+      "at": [
+        -0.6105,
+        -0.531,
+        1.693
+      ]
+    },
+    {
+      "part": "nest_lid",
+      "a": "shutter_fold",
+      "b": "lid",
+      "count": 2,
+      "worstMm": 2.26,
+      "example": "shutter_fold_-1 / lid",
+      "at": [
+        -0.6105,
+        -0.531,
+        1.693
       ]
     },
     {
@@ -36723,6 +41033,32 @@
       ]
     },
     {
+      "part": "nest_lid",
+      "a": "lid",
+      "b": "shutter",
+      "count": 6,
+      "worstMm": 1.3,
+      "example": "lid / shutter_-1",
+      "at": [
+        -0.6105,
+        -0.531,
+        1.692
+      ]
+    },
+    {
+      "part": "nest_lid",
+      "a": "shutter",
+      "b": "lid",
+      "count": 2,
+      "worstMm": 1.3,
+      "example": "shutter_-1 / lid",
+      "at": [
+        -0.6105,
+        -0.531,
+        1.692
+      ]
+    },
+    {
       "part": "windows",
       "a": "win_l_slider",
       "b": "win_l_rib",
@@ -37370,6 +41706,32 @@
         1.205,
         -0.3934,
         0.1
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_a",
+      "b": "mesh_b",
+      "count": 60,
+      "worstMm": 0.55,
+      "example": "mesh_a0 / mesh_b0",
+      "at": [
+        -1.154,
+        -0.553,
+        1.341
+      ]
+    },
+    {
+      "part": "nest",
+      "a": "mesh_b",
+      "b": "mesh_a",
+      "count": 20,
+      "worstMm": 0.55,
+      "example": "mesh_b0 / mesh_a0",
+      "at": [
+        -1.154,
+        -0.553,
+        1.341
       ]
     },
     {

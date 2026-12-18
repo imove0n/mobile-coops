@@ -1,7 +1,7 @@
 {
   "touchMm": 0.3,
   "floatMm": 2.0,
-  "pieces": 867,
+  "pieces": 908,
   "parts": 31,
   "floating": [],
   "duplicate": [],
@@ -20,6 +20,6 @@
   ],
   "coVisiblePairs": 456,
   "sharedByAlternatives": 13,
-  "measured": 867,
-  "attached": 862
+  "measured": 908,
+  "attached": 903
 }
