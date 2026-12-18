@@ -70,6 +70,8 @@ when 2.24 × 2.14 is **4.79 m²**, which is what both tables elsewhere say.
 - Roll-away family nest (*Abroll-Familienlegenest*) — eggs roll to the rear
   and are taken from outside through the egg hatch. Two slats in front of
   the nest as a landing area. Nest roof half-opens inside for cleaning.
+  (See the Nest lid row below: "half-opens" does **not** mean two leaves.
+  No German original was recorded for this phrase.)
 - Manual nest ejector (*Nestaustrieb*) — side lever tilts the nest floor so
   hens cannot roost in it overnight
 - CLUCK-O-MATIC 6 feeder, galvanised, 6 feed openings, level indicator
@@ -311,6 +313,7 @@ had wrong or missing. All six are now built.
 | Pop hole | Hinged at the **head**, swinging up and out like an awning. The opening is clearly **taller than wide**; the flap is a white panel on a galvanised backing plate **wider than the hole**. | `08-Q40--Tuer.jpg` |
 | Nest tray | Matted with dark **artificial grass**, which is most of what the photograph shows. A bare slope reads as a chute. | `07-Q40-Eierklappe.jpg` |
 | Nest entrance | A slitted **green PVC curtain** hangs over it, so the nest is dark enough to be used. The eggs roll away from it, towards the trough — which is how we know the curtain is on the room side. | `07-Q40-Eierklappe.jpg` |
+| Nest lid | ~~Two leaves on a centre hinge, folding sideways~~ **SUPERSEDED 2026-12-18.** That came from the Fittings line below, *"Nest roof half-opens inside for cleaning"*, read as "splits in half" — the one entry in that list with **no German original recorded beside it**. A manufacturer photograph of the nest **open** shows **one galvanised slab**, hinged along its **wall edge**, standing up and back, with the **red shutters fixed to its free edge** so they go over with it. Grey sheet, not brown board. | manufacturer product-page photograph of the nest open (not held in this repository) |
 | Window | ~~The slid-across half is a piece of the same **ribbed panel**~~ **SUPERSEDED 2026-12-13.** That reading came from a distant shot. `15-Q-Fenster.jpg` is a close-up of this sash and it is **clear corrugated polycarbonate** - the yard is legible through it. The flutes are right and finer than a wall rib; the material was wrong. The same close-up gives the predator guard as **round welded wire at roughly a 60 mm aperture**, not 26 mm square bar. | `15-Q-Fenster.jpg` (supersedes `13-Q40-Deichsel.jpg`) |
 | Door furniture | A **green lever each side** of a brass lock case. The inner one only ever shows on an open door, which is why it was never missed. | `17-Q40-grosse-Tuer.jpg` |
 | Exterior light | An oval bulkhead lamp (*Ovalleuchte*): flat oval backplate, a shallow dome proud of it, a dark seam straight across where the two shells meet, and the **PIR module slung underneath**. One squashed sphere read as a white egg on the wall - and the sensor, the whole reason the fitting is in the Pro pack, was absent. | `26-Q0040-SP-01-hauptbild.jpg` |

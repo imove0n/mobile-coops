@@ -18,6 +18,20 @@
       ]
     },
     {
+      "a": "nest_lid",
+      "b": "shell",
+      "depthMm": 721.6,
+      "kind": "swept",
+      "at": "13/36 of travel",
+      "expected": true,
+      "example": "starter.skids",
+      "where": [
+        -0.0415,
+        -0.3796,
+        1.4542
+      ]
+    },
+    {
       "a": "shell",
       "b": "water_tank",
       "depthMm": 597.62,
@@ -99,20 +113,6 @@
         0.9529,
         -1.1683,
         1.93
-      ]
-    },
-    {
-      "a": "nest_lid",
-      "b": "shell",
-      "depthMm": 31.48,
-      "kind": "swept",
-      "at": "6/36 of travel",
-      "expected": true,
-      "example": "starter.skids",
-      "where": [
-        -0.047,
-        -1.0705,
-        1.9575
       ]
     },
     {
@@ -424,20 +424,6 @@
       ]
     },
     {
-      "a": "nest",
-      "b": "nest_lid",
-      "depthMm": 6.56,
-      "kind": "swept",
-      "at": "10/36 of travel",
-      "expected": true,
-      "example": "starter.skids",
-      "where": [
-        -0.06,
-        -0.551,
-        1.849
-      ]
-    },
-    {
       "a": "chassis",
       "b": "skirt",
       "depthMm": 4.0,
@@ -463,6 +449,20 @@
         -1.25,
         -1.32,
         0.0577
+      ]
+    },
+    {
+      "a": "nest",
+      "b": "nest_lid",
+      "depthMm": 3.96,
+      "kind": "swept",
+      "at": "28/36 of travel",
+      "expected": true,
+      "example": "starter.skids",
+      "where": [
+        -1.1495,
+        -0.9115,
+        1.8075
       ]
     },
     {

@@ -420,6 +420,99 @@ cable). G-020 accepted after testing the claim that nobody can see it.
 192 configurations, 0 unexpected intersections, nothing added to
 `EXPECTED`, manifest byte-identical apart from `kitBytes`, Vitest 109.
 
+## G-021, found by eye after Phase 04
+
+The user looked at the nest from inside the coop and asked whether the shape
+was right. It was not. The side cheeks were rectangles - flat-topped at
+z 1.850 across the full 560 mm depth - under a lid that falls 16.5 degrees,
+so each cheek stood **153.2 mm proud of the lid at the room side** and the
+lid's edge cut a diagonal across the cheek's face. The real part is a
+trapezoid: 580 mm at the wall, 414 mm at the front.
+
+Fixed with a new `plate_x()` helper that extrudes a `(y, z)` profile along x.
+Clearance under the lid is now **-12.6 mm at both ends**, where it was -12.6
+and +153.2. No researched dimension moved.
+
+**Four instruments pass this defect and always would.** A cheek that is too
+tall penetrates nothing, touches the lid correctly, and is a closed,
+correctly wound solid: `audit`, `audit_deep`, `audit_mount` and
+`check_attachment` are all satisfied by it. Dimensionally wrong,
+topologically perfect. See D-117.
+
+Re-verified after the change: audit 0 unexpected, audit_deep 35 / 0 outside
+`EXPECTED`, audit_mount 0 floating / 0 inside out / 0 duplicate with 868 of
+868 measured, check_attachment unchanged on all six leaves, forensic 653 rows
+in 275 groups unchanged, manifest changed in `kitBytes` only, Vitest 109,
+build clean.
+
+## G-022 and G-023, the nest lid
+
+The owner photographed the nest OPEN and said it was different. It was, in
+four ways at once: the lid was SPLIT with half of it welded into the static
+nest, it folded SIDEWAYS on a centre hinge, it was brown ply where the
+photographs show galvanised sheet, and the red shutters sat in the static
+part so they never moved. It is now one zinc_sheet slab hinged along its
+wall edge on a plain +X axis, with the shutters carried on it.
+
+All four rested on one unsourced paraphrase - "Nest roof half-opens inside
+for cleaning" - the only line in that list with no German original beside
+it. See D-118.
+
+**It swings 36.1 degrees, not the ~120 the photograph shows.** 248 mm of
+headroom over the hinge; `lid_grip` reaches the ceiling at 38.2, measured on
+the built mesh. Going further means lowering the nest, which is G-011 and
+not settled.
+
+**G-023 is open and deliberately unfixed.** Giving the lid its own part
+surfaced an 8 mm overlap with the left window's reveal that
+`('nest', 'windows')` in EXPECTED had been covering. The lid was held 9 mm
+clear rather than exempted; the carcass still passes through it, and the
+cure moves a researched position.
+
+Re-verified: audit 0 unexpected, **nothing added to EXPECTED**; audit_deep
+35 penetrations, 0 outside it; audit_mount 867 of 867 measured, 0 floating /
+0 inside out / 0 duplicate; check_attachment nest_lid **improved** - host
+gap 2.47 -> 0.00 flat at every pose, axis 8.02 -> 5.58; forensic 650 rows in
+273 groups; manifest still 6 openings; Vitest 112; build clean.
+
+## Phase 01 — the nesting assembly. COMPLETE, awaiting approval.
+
+**The reference images were in the repository the whole time.** 782 of
+them. `30-Q0040-SP-05-nestaustrieb.jpg` at full size settles in one look
+what two phases guessed at: the nest roof is **two panels**, a fixed rear
+one overhanging a moving front one.
+
+So "Nest roof half-opens inside for cleaning" was RIGHT, and D-118 was
+wrong to discard it. What was misread was which half: front/back, not
+left/right. See D-119.
+
+| | before Phase 01 | after |
+|---|---|---|
+| roof | one full-depth slab | **two panels**, rear fixed, front moving |
+| hinge | wall edge | **the seam**, y -0.9156 z 1.816, axis +X |
+| material | `zinc_sheet` | **`lid_board`**, grey-faced ply with a tan edge |
+| cheek top | straight slope | **stepped**, following both panels |
+| shutters | 98.5 mm below the lid | **reach it**, 400 mm, folded lip |
+| nest floor | dark matting | **green mesh lattice**, 38 bars |
+| swing | 36.1 deg | **54.4 deg** |
+
+Two bugs found and fixed en route, both mine: the legs loop uses `sy` as
+its iterator and **clobbered the seam variable**, building the leaf with
+its hinge edge a metre outside the coop; and a 30 mm step was not enough
+because the rear panel slopes as it overhangs, dipping 5 mm into the leaf.
+Now 42 mm with 9.1 mm measured clearance.
+
+Verified: audit **0 unexpected** with nothing added to `EXPECTED`;
+audit_deep 35 penetrations, **0 outside it**; audit_mount **908 of 908
+measured, 0 floating / 0 inside out / 0 duplicate**; check_attachment
+nest_lid gap to host **0.00 mm flat at every pose**; manifest still **6
+openings**; Vitest **117**, up from 112; build clean; 0 console errors.
+
+**Not matched, and recorded rather than faked:** the shutters are rigid,
+so with the leaf up they project forward instead of hanging (MV-009), and
+the leaf opens 54.4 deg where the photograph shows about 120 (MV-010,
+blocked on G-011).
+
 ## Next action
 
 Present Phase 04 and wait for release approval. Four things still need the

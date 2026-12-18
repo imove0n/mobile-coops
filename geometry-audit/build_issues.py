@@ -86,7 +86,8 @@ CLASSIFIED = {
     ('nest', 'approach', 'appbkt_1-'): ('A', 'As above.'),
     ('nest', 'end_x-', 'front'): ('A', 'Carcass corner joint.'),
     ('nest', 'end_x', 'front'): ('A', 'Carcass corner joint.'),
-    ('nest_lid', 'lid_x', 'lid_grip'): ('A', 'Grip let into the lid.'),
+    ('nest_lid', 'lid', 'lid_grip'): ('A', 'Grip let into the lid.'),
+    ('nest_lid', 'lid', 'shutter'): ('B', 'The red shutters hang on the lid\'s free edge. G-022.'),
     ('door_large_leaf', 'leaf', 'dwin_t'): ('A', 'Window frame bedded into the leaf it is screwed to.'),
     ('door_large_leaf', 'leaf', 'dwin_b'): ('A', 'As above.'),
     ('door_large_leaf', 'leaf', 'dwin_l'): ('A', 'As above.'),
@@ -421,6 +422,46 @@ add(id='G-020', component='Wheel hub stub', mesh='wheels / hub_arm_y-1, hub_arm_
     proposedCorrection='None. Fixing it would buy nothing visible and cost two intersections that would have to go into EXPECTED.',
     verification='The two browser frames above, taken at the lowest angle the controls allow.',
     status='INTENTIONAL_CONNECTION')
+
+add(id='G-021', component='Nest side cheeks', mesh='nest / end_x-1, end_x1',
+    classification='D', severity='HIGH',
+    summary='The cheeks were RECTANGLES under a lid that falls 16.5 degrees, so each one stood 153 mm proud of the lid at the room side and the lid cut a diagonal across its face.',
+    detail='box() gave each cheek a flat top at z 1.850 across the full 560 mm depth. The lid runs from z 1.874 at the wall down to z 1.708 at the room side. At the wall that is right - the lid laps 12.6 mm over the ply. At the front the cheek stood 153.2 mm ABOVE the lid underside, so a band of brown phenolic ran along above a sloping grey board, and from inside the coop the lid read as a bar slicing diagonally across the cheek. The real part in 30-Q0040-SP-05-nestaustrieb.jpg is a trapezoid cut to the board it carries.',
+    affectedConfigurations='all 192 - the nest is in every one',
+    affectedAnimationStates='all; the defect is static',
+    evidence=['qa/geometry/compare/nest-cheek-before.png', 'qa/geometry/compare/nest-cheek-after.png'],
+    referenceEvidence='30-Q0040-SP-05-nestaustrieb.jpg: the cheek is tall at the wall, short at the front, its top edge parallel to the lid.',
+    rootCause='A box where the part is a trapezoid. Nothing in the suite could find it: a cheek 153 mm too tall penetrates nothing, touches the lid correctly at the hinge end, and is a closed, correctly wound solid, so the intersection, attachment, winding and duplicate tests all pass it and would pass it at any height. It is dimensionally wrong while being topologically perfect.',
+    proposedCorrection='APPLIED. A new plate_x() helper extrudes a (y, z) profile along x; the cheek becomes a trapezoid 580 mm at the wall and 414 mm at the front, its top edge derived from NEST_LID_W/NEST_LID_R so it stays parallel to the lid if either moves. No researched dimension changes: tray, lid, legs, hinge and footprint are untouched.',
+    verification='Measured on the built mesh: clearance under the lid is -12.6 mm at BOTH ends, where it was -12.6 and +153.2. Signed volume positive, piece closed. audit 0 unexpected; audit_deep 35 penetrations, 0 outside EXPECTED; audit_mount 0 floating / 0 inside out / 0 duplicate; check_attachment nest_lid unchanged at 8.02 / 2.47 flat; forensic 653 rows in 275 groups, unchanged. Manifest changed in kitBytes only.',
+    status='FIXED')
+
+add(id='G-022', component='Nest lid', mesh='nest / hinge; nest_lid / lid, lid_grip, shutter_-1, shutter_1',
+    classification='D', severity='HIGH',
+    summary='The lid was two leaves of brown ply folding sideways on a centre hinge. It is one galvanised slab hinged along its wall edge, and the red shutters are fixed to it.',
+    detail='Four things were wrong at once. The lid was SPLIT, with the far leaf welded into the static nest so only half of it moved. It folded SIDEWAYS about a tilted front-to-back axis down the middle. It was built from nest_board, brown film-faced ply, where the photographs show galvanised sheet the same grey as the frame. And the two red shutters sat in the static part, so they never moved at all - in the photograph of the nest open they are fixed to the free edge and hang down the far side.',
+    affectedConfigurations='all 192 - the nest is in every one',
+    affectedAnimationStates='every pose of nestLid',
+    evidence=['qa/geometry/compare/nest-lid-open-before.png', 'qa/geometry/compare/nest-lid-open-after.png'],
+    referenceEvidence='Manufacturer product-page photograph of the nest OPEN, shown 2026-12-18 (not held in this repository). The closed shot shows the same thing: a narrow fixed strip along the lid\'s BACK edge with the hinge line under it.',
+    rootCause='One line of spec - "Nest roof half-opens inside for cleaning" - read as "splits in half". It is the only entry in that Fittings list with NO German original recorded beside it, where every neighbour keeps one (Schiebefenster mit Schutzgitter, Abroll-Familienlegenest, Nestaustrieb, Ausstiegsklappe, Sitzstangenleiter). The reading was never checked against a photograph of the lid open, because until now there was none.',
+    proposedCorrection='APPLIED. One zinc_sheet slab in nest_lid; the barrel moved to the wall edge and stays with the host, as a hinge pin does; axis is now plain +X and the sense positive; the shutters moved into the moving part. NEST_LID_SWING is 0.63 rad (36.1 deg), not the 50 the folding leaf had: there is 248 mm of headroom over the hinge and lid_grip on the free edge reaches the ceiling at 38.2, measured on the built mesh. The photograph shows it opening much further than that; the limit here is how high the nest sits, which is G-011 and not settled.',
+    verification='check_attachment: the gap to the host went from 2.47 mm to 0.00 and the series is flat at every pose, the hinge axis from 8.02 mm to 5.58. audit 0 unexpected; audit_deep 35 penetrations, 0 outside EXPECTED, with nothing added to EXPECTED; audit_mount 867 of 867 measured, 0 floating / 0 inside out / 0 duplicate; manifest still 6 openings. Vitest 112.',
+    status='FIXED')
+
+add(id='G-023', component='Nest carcass against the left window reveal',
+    mesh='nest / front, end_x-1 vs windows / win_l_rev_y-1, win_l_rev_z1',
+    classification='D', severity='MEDIUM',
+    summary='The nest is pushed hard against a wall that has a window in it, and the window reveal stands 8 mm proud of that wall face. The carcass occupies those 8 mm.',
+    detail='IN_X is 1.16 and the nest runs to NEST_X0 = -1.16, flush with the inner wall face. The left window reveal spans x -1.200..-1.152, so it protrudes 8 mm into the room. nest/front and nest/end_x-1 both run to -1.160 and pass through it. This is older than the lid work and is what ("nest", "windows") in EXPECTED has been covering; it surfaced only because the lid became its own part and brought the same overlap with it under a pair that was NOT exempt.',
+    affectedConfigurations='all 192',
+    affectedAnimationStates='static',
+    evidence=['geometry-audit/audit_deep.json: the ("nest", "windows") row'],
+    referenceEvidence='None yet. No photograph in the set shows the nest end against the window wall.',
+    rootCause='Either the nest should stand off the wall by the depth of the reveal, or the reveal should be flush. Both are placements, and the nest position is researched.',
+    proposedCorrection='NOT APPLIED - this is a researched position and the call is the owner\'s. The lid was held 9 mm clear of the reveal rather than exempted, so no moving part passes through it; the carcass still does. Deciding it needs a photograph of that corner, or a measurement.',
+    verification='n/a - open.',
+    status='OPEN')
 
 classified = []
 for g in forensic['groups']:

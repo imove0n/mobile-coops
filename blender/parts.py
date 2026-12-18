@@ -286,6 +286,28 @@ def box(name, size, centre, material=None):
     return mesh_obj(name, v, f, material)
 
 
+def plate_x(name, profile, x, t, material=None):
+    """A flat plate of thickness t facing along x, cut to a (y, z) profile.
+
+    The profile runs anticlockwise seen from +x - that is, +y before +z -
+    so the two caps and the rim all come out wound outward. box() builds
+    its faces in exactly this pattern, bottom reversed and top forward.
+
+    Handedness here is invisible in the outline, which is what makes it
+    dangerous: 163 pieces sat in precisely the right place with their
+    normals pointing into the solid until audit_mount.py measured the
+    signed volume of every closed piece in the kit.
+    """
+    n = len(profile)
+    verts = ([(x - t / 2, y, z) for y, z in profile] +
+             [(x + t / 2, y, z) for y, z in profile])
+    faces = [tuple(range(n - 1, -1, -1)), tuple(range(n, 2 * n))]
+    for i in range(n):
+        j = (i + 1) % n
+        faces.append((i, j, n + j, n + i))
+    return mesh_obj(name, verts, faces, material)
+
+
 def bar_between(name, p0, p1, w, h, material=None, up=(0.0, 0.0, 1.0)):
     """A box spanning p0..p1, built already oriented.
 
@@ -1828,6 +1850,36 @@ NEST_Y1 = -IN_Y + 0.56
 NEST_TRAY_R, NEST_TRAY_W = 1.07, 1.00   # room side, wall side
 NEST_LID_W, NEST_LID_R = 1.62, 1.44
 
+
+NEST_LID_SEAM = 0.30        # where the seam sits along the roof's run,
+                            # scaled off the cheek profile in
+                            # 30-Q0040-SP-05-nestaustrieb
+NEST_LID_STEP = 0.042       # how much higher the fixed rear panel rides.
+                            # 30 mm was not enough: the rear panel SLOPES as
+                            # it overhangs, so its front edge dipped 5 mm
+                            # into the leaf's top face at the seam.
+NEST_LID_SWING = 0.95       # 54.4 deg. Measured on the built mesh: 300 mm
+                            # of headroom over the seam and lid_grip, on the
+                            # leaf's free edge, reaches the ceiling at 56.6.
+                            # Same 2 deg margin the old leaf was given.
+                            # The photograph shows it folding back further
+                            # than this; that needs the nest to sit lower,
+                            # which is G-011 and not settled.
+
+
+def nest_roof():
+    """The roof centre-line's two ends and the seam on it, as (y, z) pairs.
+
+    part_nest() builds the panels from this and openings() hinges the front
+    one on it. One source, so the leaf cannot come off its own hinge line.
+    """
+    yw, yr = -IN_Y, NEST_Y1
+    a = (yw + 0.012, FLOOR_Z + NEST_LID_W)
+    b = (yr + 0.060, FLOOR_Z + NEST_LID_R)
+    return a, b, (a[0] + (b[0] - a[0]) * NEST_LID_SEAM,
+                  a[1] + (b[1] - a[1]) * NEST_LID_SEAM)
+
+
 # Droppings grid: the hatch half of the floor, clear of the door.
 GRID_X0, GRID_X1 = -IN_X, 0.26
 GRID_Y0, GRID_Y1 = -0.48, IN_Y
@@ -1876,6 +1928,26 @@ def part_nest(m):
     out.append(bar_between('tray_turf', (xc, yr, F + NEST_TRAY_R + 0.016),
                            (xc, yw + 0.16, F + NEST_TRAY_W + 0.016),
                            w - 0.006, 0.009, m['turf']))
+    # And the floor the hen actually sits on is GREEN MESH, not matting.
+    # 30 shows it through the gap between the red shutters; 29-Q0040-SP-04
+    # shows it straight on through the open egg hatch, with the eggs on it.
+    # A lattice over the dark tray, because a green rectangle is not a mesh.
+    ma = (yr, F + NEST_TRAY_R + 0.019)
+    mb = (yw + 0.16, F + NEST_TRAY_W + 0.019)
+    mrun = math.hypot(mb[0] - ma[0], mb[1] - ma[1])
+    na = max(2, int(round(mrun / 0.042)))
+    for i in range(na + 1):
+        t = i / na
+        out.append(box('mesh_a%d' % i, (w - 0.012, 0.006, 0.004),
+                       (xc, ma[0] + (mb[0] - ma[0]) * t,
+                        ma[1] + (mb[1] - ma[1]) * t), m['nest_mesh']))
+    nb = max(2, int(round((w - 0.012) / 0.042)))
+    for i in range(nb + 1):
+        mx = NEST_X0 + 0.006 + (w - 0.012) * i / nb
+        out.append(bar_between('mesh_b%d' % i, (mx, ma[0], ma[1] + 0.004),
+                               (mx, mb[0], mb[1] + 0.004), 0.006, 0.004,
+                               m['nest_mesh']))
+
     # The trough, and a lip each side of it so the egg stops where the hand
     # reaching through the hatch will be.
     out.append(box('trough', (w, 0.16, 0.018), (xc, yw + 0.08, F + 0.941), m['white']))
@@ -1886,13 +1958,58 @@ def part_nest(m):
     out.append(box('back_board', (w, 0.018, 0.230), (xc, yw + 0.009, F + 1.175), m['ply']))
     out.append(box('trough_lip', (w, 0.018, 0.050), (xc, yw + 0.160, F + 0.975), m['white']))
 
+    # THE ROOF IS TWO PANELS, and the seam between them is the hinge line.
+    #
+    # 30-Q0040-SP-05-nestaustrieb at full size shows it plainly: an upper
+    # REAR panel whose front edge overhangs a lower FRONT panel, with a
+    # shadow gap between them and a light tan plywood edge on both. The
+    # owner's open-state photograph has the FRONT one standing up and back
+    # with the red shutters carried over on it; the rear one never moves.
+    #
+    # So "Nest roof half-opens inside for cleaning" was RIGHT, and D-118 was
+    # wrong to treat it as a paraphrase that misled. It says half, and half
+    # of it opens. What was misread was WHICH half: the split is front to
+    # back, not left to right. See D-119.
+    LA, LB, (seam_y, seam_z) = nest_roof()
+    STEP = NEST_LID_STEP
+    CLEAR = 0.0236                         # cheek top below the panel centre-line
+
+    def roof(y, up=0.0):
+        return LA[1] + (LB[1] - LA[1]) * (y - LA[0]) / (LB[0] - LA[0]) + up
+
     # Dark film-faced PLYWOOD cheeks, not white steel. 30-...-nestaustrieb
     # is a close-up of this box: the sides are the same brown phenolic board
     # as the back panel behind the egg hatch, bolted at the corners, and the
     # ply edge shows light tan at every cut.
+    #
+    # And they are TRAPEZOIDS, not rectangles. The lid falls 16.5 degrees
+    # from the wall to the room side; a cheek with a flat top stands proud
+    # of it. At F + 1.60 the wall end is right - the lid laps 13 mm over
+    # the ply - but the room end stood 153 mm ABOVE the lid, so a band of
+    # brown board ran along above a sloping grey one and the lid's edge cut
+    # diagonally across the cheek's face. 30-...-nestaustrieb shows the
+    # cheek cut to the board it carries: 580 mm at the wall, 414 mm at the
+    # front, top edge parallel to the lid.
+    #
+    # Nothing in the audit suite was ever going to find this. A cheek that
+    # is 153 mm too tall penetrates nothing, touches the lid correctly at
+    # the hinge end, and is a closed, correctly wound solid - so the
+    # intersection, attachment, winding and duplicate tests all pass it,
+    # and would pass it at any height. It is dimensionally wrong while
+    # being topologically perfect, and only looking at it finds that.
+    # Its top edge is STEPPED, not a straight slope: it follows the lower
+    # panel to the seam, steps up by the thickness the rear panel rides
+    # proud, and follows that to the back. The step is visible on the cheek
+    # in 30 and is what G-021's straight trapezoid missed.
+    cz0 = F + 1.02
     for sx, x in ((-1, NEST_X0), (1, NEST_X1)):
-        out.append(box('end_x%d' % sx, (0.020, yr - yw, 0.58),
-                       (x - sx * 0.010, (yw + yr) / 2, F + 1.31), m['ply']))
+        out.append(plate_x('end_x%d' % sx,
+                           ((yw, cz0), (yr, cz0),
+                            (yr, roof(yr) - CLEAR),
+                            (seam_y, roof(seam_y) - CLEAR),
+                            (seam_y, roof(seam_y, STEP) - CLEAR),
+                            (yw, roof(yw, STEP) - CLEAR)),
+                           x - sx * 0.010, 0.020, m['ply']))
     out.append(box('front', (w, 0.022, 0.160), (xc, yr, F + 1.08), m['nest_board']))
     # A slitted green PVC curtain over the entrance, so the nest is dark
     # enough that a hen will use it. Hangs on the ROOM side: in the photo
@@ -1913,25 +2030,38 @@ def part_nest(m):
     # They are ADDED, not swapped for the fringe. The two are different
     # things doing different jobs and 30 shows the green mesh of the nest
     # floor through the gap between the red flaps.
-    for sx in (-1, 1):
-        out.append(box('shutter_%d' % sx, ((w - 0.030) / 2, 0.006, 0.300),
-                       (xc + sx * (w + 0.030) / 4, yr + 0.008, F + 1.195), m['red']))
+    # They are built with the LID, further down, not here: they are fixed to
+    # its free edge and go over with it when it opens.
 
-    # "Nest roof half-opens inside for cleaning": two leaves on a centre
-    # hinge, not one slab - and the door-side one is a part of its own, so
-    # the configurator can actually half-open it.
-    leaf = (w - 0.014) / 2
-    out.append(bar_between('lid_x-1', (xc - (leaf + 0.014) / 2, yw + 0.012, F + NEST_LID_W),
-                           (xc - (leaf + 0.014) / 2, yr + 0.060, F + NEST_LID_R),
-                           leaf, 0.022, m['nest_board']))
-    out.append(bar_between('hinge', (xc, yw + 0.012, F + NEST_LID_W + 0.014),
-                           (xc, yr + 0.060, F + NEST_LID_R + 0.014), 0.030, 0.016, m['zinc']))
+    # ONE galvanised slab on a hinge along its WALL edge, opening up and
+    # over. The barrel is part of the host, as a hinge pin is.
+    #
+    # This was two leaves of brown ply on a centre hinge until the
+    # photograph of the nest OPEN was looked at. That design rested on a
+    # single line of spec - "Nest roof half-opens inside for cleaning" -
+    # and "half-opens" was read as "splits in half". It is the only entry
+    # in that list with NO German original recorded beside it, where every
+    # neighbour keeps one: Schiebefenster mit Schutzgitter, Abroll-
+    # Familienlegenest, Nestaustrieb, Ausstiegsklappe, Sitzstangenleiter.
+    # The photograph shows one slab, grey sheet not brown board, standing
+    # up and back off a hinge line along the wall edge, with the red
+    # shutters fixed to its free edge and hanging down the far side.
+    # The REAR panel. Fixed, and it overhangs the seam by 45 mm so the
+    # moving one tucks under its lip exactly as the photograph shows.
+    ov = seam_y + 0.040
+    out.append(bar_between('roof_rear', (xc, LA[0], roof(LA[0], STEP)),
+                           (xc, ov, roof(ov, STEP)), w, 0.022, m['lid_board']))
+    # The hinge barrel, on the seam and in the moving panel's own mid-plane,
+    # so the pivot IS that panel's rear edge. It belongs to the host, as a
+    # hinge pin does.
+    out.append(detail.prism('hinge', (NEST_X0, seam_y, seam_z), (NEST_X1, seam_y, seam_z),
+                            0.014, m['zinc'], segs=10))
 
     # Round galvanised TUBE legs, as 30 shows - four of them, not posts.
     for sx in (-1, 1):
-        for sy, y in ((-1, yw + 0.10), (1, yr - 0.08)):
+        for ly, y in ((-1, yw + 0.10), (1, yr - 0.08)):
             lx = xc + sx * (w / 2 - 0.08)
-            out.append(detail.prism('leg_%d%d' % (sx, sy), (lx, y, F),
+            out.append(detail.prism('leg_%d%d' % (sx, ly), (lx, y, F),
                                     (lx, y, F + NEST_TRAY_W), 0.021, m['zinc'], segs=8))
     # On the BACK leg line, not half way between the two of them.
     #
@@ -1953,11 +2083,40 @@ def part_nest(m):
             out.append(box('appbkt_%d%d' % (i, sx), (0.040, 0.030, 0.090),
                            (xc + sx * (w / 2 - 0.10), yr + dy, F + 0.86), m['zinc']))
 
-    lx = xc + (leaf + 0.014) / 2
-    lid = [bar_between('lid_x1', (lx, yw + 0.012, F + NEST_LID_W),
-                       (lx, yr + 0.060, F + NEST_LID_R), leaf, 0.022, m['nest_board']),
-           box('lid_grip', (0.11, 0.022, 0.030), (lx + leaf / 2 - 0.09, yr + 0.040,
+    # The left window's REVEAL stands 8 mm proud of the wall face the nest is
+    # pushed against (x -1.200..-1.152 against IN_X 1.16), so the lid is held
+    # 9 mm off that end rather than built through it. The carcass's own share
+    # of that overlap - 'front' and 'end_x-1' both run to -1.160 - is older
+    # than this change and is what ('nest', 'windows') in EXPECTED covers;
+    # it is recorded as G-023 rather than quietly widened to cover the lid
+    # too. A moving part sweeping through a window reveal is not something
+    # to exempt.
+    lx0 = NEST_X0 + 0.009
+    lw, lxc = NEST_X1 - lx0, (lx0 + NEST_X1) / 2
+    # The FRONT panel - the leaf. It runs from the seam to the front edge,
+    # 70 per cent of the roof, and it is grey-faced BOARD: 30 shows a light
+    # tan plywood edge at every cut, which metal sheet does not have.
+    lid = [bar_between('lid', (lxc, seam_y, seam_z), (lxc, LB[0], LB[1]),
+                       lw, 0.022, m['lid_board']),
+           box('lid_grip', (0.11, 0.022, 0.030), (lxc, yr + 0.040,
                                                   F + NEST_LID_R + 0.024), m['zinc'])]
+    # The two RED shutters, and they REACH the panel now.
+    #
+    # They hung 98.5 mm below it with nothing in between: rigidly bound to
+    # the moving part, so they travelled with it, and visibly detached from
+    # it the whole way - which is the brief's issue 3 and MV-001. Their top
+    # is now the panel's underside at their own y and the bottom has not
+    # moved, so they grew 100 mm rather than sliding up. A folded lip runs
+    # along the top, clamped under the panel, as the photograph shows.
+    ysh = yr + 0.016
+    sh_top = roof(ysh) - 0.011
+    sh_bot = F + 1.045
+    for sxs in (-1, 1):
+        cx = lxc + sxs * (lw + 0.030) / 4
+        lid.append(box('shutter_%d' % sxs, ((lw - 0.030) / 2, 0.006, sh_top - sh_bot),
+                       (cx, ysh, (sh_top + sh_bot) / 2), m['red']))
+        lid.append(box('shutter_fold_%d' % sxs, ((lw - 0.030) / 2, 0.024, 0.010),
+                       (cx, ysh - 0.009, sh_top - 0.004), m['red']))
     return {'nest': join_part('nest', out),
             'nest_lid': join_part('nest_lid', lid)}
 
@@ -2304,23 +2463,21 @@ def openings():
     # set by the window above it, not by the hole below it.
     out.append(_slide('pop_hole_auto_leaf', 'pop_hole_auto',
                       (0.0, 0.0, AUTO_LIFT), 'popHole'))
-    # The nest lid hinges on a line that FALLS towards the room, so this one
-    # axis is not a Blender axis. Taking it off the geometry instead of
-    # rounding it to +Y is what keeps the leaf on its hinge as it lifts: a
-    # rounded axis would tear it 0.18 m clear at the far end.
-    y0, y1 = -IN_Y + 0.012, NEST_Y1 + 0.060
-    dy, dz = y1 - y0, NEST_LID_R - NEST_LID_W
-    n = math.hypot(dy, dz)
-    # Fifty degrees, not seventy-two. Past about 52 the lid runs into the
-    # roof - which the audit found, and which is simply true of the real
-    # one: the roof falls towards this corner and there is nowhere else for
-    # the lid to go. It went unnoticed because the interior view takes the
-    # roof OFF, so the only view the lid can be seen in is the one view
-    # where there is nothing for it to hit.
+    # ONE slab, hinged along its WALL edge and opening up and over, so this
+    # axis IS a Blender axis: +X. The sense is positive because the free
+    # edge lies at +Y of the pivot and a right-handed turn about +X carries
+    # +Y towards +Z. It was a tilted front-to-back axis through the middle
+    # while the lid was two leaves folding sideways; the photograph of the
+    # nest open settled that. See G-022.
+    #
+    # NEST_LID_SWING, not the 50 degrees the folding leaf had: the roof
+    # falls towards this corner and there is only 238 mm of headroom over
+    # the lid. Swinging a 608 mm slab up off its back edge spends that fast
+    # - the grip on the free edge is the first thing to reach the ceiling.
+    _, _, (seam_y, seam_z) = nest_roof()
     out.append(_hinge('nest_lid', 'nest',
-                      ((NEST_X0 + NEST_X1) / 2, (y0 + y1) / 2,
-                       FLOOR_Z + (NEST_LID_W + NEST_LID_R) / 2 + 0.014),
-                      (0.0, dy / n, dz / n), -0.87, 'nestLid'))
+                      ((NEST_X0 + NEST_X1) / 2, seam_y, seam_z),
+                      (1.0, 0.0, 0.0), NEST_LID_SWING, 'nestLid'))
     return out
 
 
