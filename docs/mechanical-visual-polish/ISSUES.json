@@ -1,0 +1,121 @@
+{
+  "phase": "00",
+  "baselineCommit": "463cb2b",
+  "branch": "mechanical/visual-polish",
+  "generated": "2026-12-18",
+  "issues": [
+    {
+      "id": "MV-001",
+      "title": "Red shutters hang 98.5 mm clear of the lid they are fixed to",
+      "severity": "HIGH",
+      "status": "OPEN",
+      "briefIssue": 3,
+      "evidence": [
+        "qa/mechanical/06-lids-open.png",
+        "measured on the built mesh"
+      ],
+      "measurement": "shutter top z 1.5950; lid underside at that y z 1.6935; gap 98.5 mm; shutter thickness 6 mm",
+      "rootCause": "The shutters were moved into the moving part in 463cb2b so they travel with the lid, but their POSITION was left alone deliberately - it is tied to a photograph-scaling note in parts.py that other geometry is derived from. Rigidly bound, visually detached.",
+      "proposed": "Join them to the lid's free edge. Touching the z extent touches the scale reference the nest lever was derived from, so it needs deciding, not assuming.",
+      "blocked": false
+    },
+    {
+      "id": "MV-002",
+      "title": "Vertical dashed columns drawn over everything, cutaway only",
+      "severity": "HIGH",
+      "status": "LOCALISED_NOT_IDENTIFIED",
+      "briefIssue": 5,
+      "evidence": [
+        "qa/mechanical/02-cutaway.png",
+        "qa/mechanical/dpr-2.png",
+        "qa/mechanical/angle-top.png",
+        "qa/mechanical/zoom-far.png",
+        "qa/mechanical/zoom-near.png"
+      ],
+      "measurement": "Constant pixel size under 6 zoom steps; unchanged character at dpr 2; absent in Exterior AND Step Inside; still vertical and still in front at the Top preset. Wall linings clear the clip planes by 0.5 mm on all four walls, so the obvious cause is ruled out.",
+      "rootCause": "UNKNOWN. Confined to the cutaway's clipping planes and drawn in front of all geometry.",
+      "proposed": "Raise CUT_MARGIN to ~5 mm and re-capture. If the columns go it is a clipped sliver at an unmeasured depth; if they stay, suspect clipShadows on the shadow pass.",
+      "blocked": false
+    },
+    {
+      "id": "MV-003",
+      "title": "Step Inside opens facing a wall at point-blank range",
+      "severity": "MEDIUM",
+      "status": "OPEN",
+      "briefIssue": 7,
+      "evidence": [
+        "qa/mechanical/03-stepinside.png"
+      ],
+      "measurement": "Default walk camera frames a white ribbed wall. The nest hotspot is in the DOM but reports visible:false, so it cannot be clicked there.",
+      "rootCause": "Default walk orientation. Markers additionally self-hide by occlusion raycast.",
+      "proposed": "Open facing the interior. Separate from the raw/ghosted view request.",
+      "blocked": false
+    },
+    {
+      "id": "MV-004",
+      "title": "Nest grid not yet compared to the reference",
+      "severity": "MEDIUM",
+      "status": "OPEN",
+      "briefIssue": 4,
+      "evidence": [],
+      "measurement": "Not measured in Phase 00.",
+      "rootCause": "Unknown.",
+      "proposed": "Compare the green mesh and its frame against the open-nest photograph.",
+      "blocked": false
+    },
+    {
+      "id": "MV-005",
+      "title": "Stuttering not reproducible here",
+      "severity": "MEDIUM",
+      "status": "NOT_REPRODUCED",
+      "briefIssue": 6,
+      "evidence": [
+        "qa/mechanical/baseline.json"
+      ],
+      "measurement": "240 frames in the cutaway: median 5.0 ms, p95 5.6 ms, worst 26.8 ms, 0 frames over 33 ms, 0 console errors.",
+      "rootCause": "Unknown. Not observed on this machine in headless Chrome.",
+      "proposed": "Needs the reporter's machine, browser and whether it is the wall hysteresis rather than frame rate. Do not 'fix' an unmeasured fault.",
+      "blocked": true
+    },
+    {
+      "id": "MV-006",
+      "title": "No raw interior view and no ghosted exterior view",
+      "severity": "MEDIUM",
+      "status": "OPEN",
+      "briefIssue": 7,
+      "evidence": [],
+      "measurement": "Three modes exist: Exterior, Cutaway, Step inside. Neither requested view is among them.",
+      "rootCause": "Not built.",
+      "proposed": "Design both before building either. The old ghosting was REMOVED in Phase 03 for good reasons recorded in DECISIONS; a ghosted exterior must not reintroduce them.",
+      "blocked": false
+    },
+    {
+      "id": "MV-007",
+      "title": "Playwright chromium missing - every QA harness was failing",
+      "severity": "HIGH",
+      "status": "FIXED",
+      "briefIssue": null,
+      "evidence": [
+        "npx playwright install chromium"
+      ],
+      "measurement": "Only firefox and ffmpeg were in the ms-playwright cache. All 20 harnesses call chromium.launch() bare.",
+      "rootCause": "Environment, not code.",
+      "proposed": "Done.",
+      "blocked": false
+    },
+    {
+      "id": "MV-008",
+      "title": "No renderer handle in the production build",
+      "severity": "MEDIUM",
+      "status": "BLOCKED",
+      "briefIssue": null,
+      "evidence": [
+        "qa/isolate_artifacts.mjs"
+      ],
+      "measurement": "canvas has only __reactFiber$/__reactProps$; no __r3f. A fiber walk did not reach the R3F store.",
+      "rootCause": "R3F 9 does not attach the store to the canvas element.",
+      "proposed": "Blocks draw-call counts and live toggles. Decide whether to expose a handle in dev builds only.",
+      "blocked": true
+    }
+  ]
+}

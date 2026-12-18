@@ -1,0 +1,59 @@
+{
+  "port": "4175",
+  "shots": [
+    "01-exterior",
+    "02-cutaway",
+    "03-stepinside",
+    "05-lids-opening",
+    "06-lids-open",
+    "07-lids-shut-again"
+  ],
+  "notes": [
+    "loaded",
+    "nest_lid opening in the served manifest: {\"part\":\"nest_lid\",\"host\":\"nest\",\"label\":\"nestLid\",\"pivot\":[-0.6,1.884,1.098],\"axis\":[1,0,0],\"angle\":0.63}",
+    "cutaway is holding walls: null",
+    "nest hotspot in WALK mode: {\"count\":1,\"visible\":false}",
+    "nest hotspot in CUTAWAY mode: {\"count\":1,\"visible\":false}",
+    "leaves opened and shut through Open all",
+    "cutaway walls (data-cut): x+ z+",
+    "frame ms median 5  p95 5.6  worst 10.9  frames over 33 ms: 0",
+    "renderer: null",
+    "console errors: 0"
+  ],
+  "nestLidOpening": {
+    "part": "nest_lid",
+    "host": "nest",
+    "label": "nestLid",
+    "pivot": [
+      -0.6,
+      1.884,
+      1.098
+    ],
+    "axis": [
+      1,
+      0,
+      0
+    ],
+    "angle": 0.63
+  },
+  "cutWalls": "x+ z+",
+  "nestHotspotInWalk": {
+    "count": 1,
+    "visible": false
+  },
+  "nestHotspotInCutaway": {
+    "count": 1,
+    "visible": false
+  },
+  "openAllFound": true,
+  "frameMs": {
+    "median": 5,
+    "p95": 5.6,
+    "p99": 9.9,
+    "worst": 10.9,
+    "over33ms": 0,
+    "samples": 239
+  },
+  "renderer": null,
+  "consoleErrors": []
+}
