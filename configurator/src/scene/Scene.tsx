@@ -691,7 +691,8 @@ type CoopProps = {
   parts: readonly string[]
   lift: number
   highlight: readonly string[]
-  ghost: readonly string[]
+  cut: readonly string[]
+  body: { x: number; y: number } | null
   fade: readonly string[]
   interior: boolean
   explode: number
@@ -771,6 +772,12 @@ export function Scene({
       onCreated={({ gl }) => {
         gl.toneMapping = AgXToneMapping
         gl.toneMappingExposure = STUDIO_EXPOSURE
+        // The cutaway takes the near walls away with clipping planes
+        // rather than making them see-through - scene/cut.ts. Switched on
+        // HERE, once, at creation: turning it on later rebuilds every
+        // shader in the scene, and the one frame that costs would land in
+        // the middle of the transition that needed it.
+        gl.localClippingEnabled = true
       }}
       data-testid="scene"
     >

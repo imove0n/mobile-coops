@@ -1,0 +1,25 @@
+{
+  "touchMm": 0.3,
+  "floatMm": 2.0,
+  "pieces": 868,
+  "parts": 31,
+  "floating": [],
+  "duplicate": [],
+  "winding": [],
+  "open": [
+    {
+      "part": "light",
+      "piece": "plate",
+      "faces": 160
+    },
+    {
+      "part": "pop_hole_auto",
+      "piece": "adrum",
+      "faces": 60
+    }
+  ],
+  "coVisiblePairs": 456,
+  "sharedByAlternatives": 13,
+  "measured": 868,
+  "attached": 863
+}

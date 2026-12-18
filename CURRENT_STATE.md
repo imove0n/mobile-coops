@@ -395,6 +395,33 @@ URL is public). **Nothing proceeds until approved.**
 - **Deployment.** Nothing is deployed. A Vercel preview is public to anyone
   holding the link and stays blocked pending an explicit instruction.
 
+## Where the work is, 18 December 2026
+
+Branch `geometry/forensic-polish`. Phase 03 `fcc9162`; Phase 04 run
+autonomously on the user's instruction of the same day.
+
+- **Phase 03** took the glass out of the cutaway. The near walls are cut
+  away with clipping planes and nothing is made see-through; the floor
+  stays opaque, so the running gear no longer shows through it.
+  `geometry-audit/PHASE03_REPORT.md`. Steps 1, 2, 3 and 6 of that brief
+  were not started and the report says so.
+- **Phase 04** added the instrument the harness never had —
+  `blender/audit_mount.py`, which asks whether a piece is attached to
+  anything, was built twice, or is wound inside out. First honest run:
+  **163 pieces inside out, 12 attached to nothing, a 58 mm hole through
+  the middle of each wheel.** All now zero.
+  `geometry-audit/PHASE04_QA.md`.
+
+Fixed and verified this round: G-012 (the nest lever, against the
+manufacturer's own close-up), G-015 (the winding), G-016 (the nest brace),
+G-017 (the egg hatch chain), G-018 (the wheel hub), G-019 (the slider
+cable). G-020 accepted after testing the claim that nobody can see it.
+
+192 configurations, 0 unexpected intersections, nothing added to
+`EXPECTED`, manifest byte-identical apart from `kitBytes`, Vitest 109.
+
 ## Next action
 
-Present the hotspot before/after and wait for approval.
+Present Phase 04 and wait for release approval. Four things still need the
+user: `transmission` for the window sash (G-010), whether the nest's
+proportion may move (G-011), BE-R01's skirt, and deployment.

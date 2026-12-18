@@ -1,0 +1,38 @@
+{
+  "tag": "cutaway-control",
+  "at": "2026-12-17T21:07:09.608Z",
+  "results": [
+    {
+      "label": "desktop 1440x900",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "msToPanel": 384,
+      "msToKit": 304,
+      "iso": 200,
+      "drawCallsPerFrame": 291,
+      "isoThrottled6x": 117.9,
+      "inside": 199,
+      "insideDrawCalls": 283,
+      "insideThrottled6x": 118.7,
+      "everythingOpen": 200
+    },
+    {
+      "label": "phone 390x844",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "msToPanel": 273,
+      "msToKit": 202,
+      "iso": 200,
+      "drawCallsPerFrame": 291,
+      "isoThrottled6x": 132.1,
+      "inside": 198.1,
+      "insideDrawCalls": 283,
+      "insideThrottled6x": 133.7,
+      "everythingOpen": 200
+    }
+  ]
+}

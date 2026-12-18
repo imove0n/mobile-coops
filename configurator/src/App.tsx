@@ -423,20 +423,20 @@ export default function App() {
   )
 
   // The interior view is a way of LOOKING, not a configuration: it takes
-  // the roof off and glasses the walls without changing what was ordered,
-  // so it is applied after resolveParts rather than inside it.
+  // the roof off and cuts away the near walls without changing what was
+  // ordered, so it is applied after resolveParts rather than inside it.
   //
   // Everything stays MOUNTED, including the roof. cutaway() still decides
-  // what is ghosted and what comes off - it is tested and unchanged - but the
-  // renderer fades the roof out over a few hundred milliseconds rather than
-  // dropping it between one frame and the next.
+  // which parts are the box and which come off - it is tested and unchanged -
+  // but the renderer fades the roof out over a few hundred milliseconds
+  // rather than dropping it between one frame and the next.
   // Three ways of looking, and only one at a time. `inside` is the CUTAWAY:
-  // the roof off and the walls ghosted, seen from outside. The first-person
+  // the roof off and the near walls cut away, seen from outside. The first-person
   // tour is `walk`, and it needs the shell whole, so the cutaway stands down
   // while it is running rather than the two fighting over the same walls.
   const inside = view === 'inside' && !walk
   const shown = parts
-  const ghost = useMemo(() => cutaway(parts, inside).ghost, [parts, inside])
+  const cut = useMemo(() => cutaway(parts, inside).cut, [parts, inside])
   const fade = useMemo(
     () => (inside ? parts.filter((p) => CUTAWAY_HIDE.includes(p)) : []),
     [parts, inside],
@@ -467,7 +467,7 @@ export default function App() {
   // Nor can one the view has stopped offering. Going inside puts away the
   // markers for everything bolted to the outside, and coming out puts away
   // the markers for the fittings - a panel left open about a wheel you
-  // cannot point at, with its outline drawn through a ghosted wall, is the
+  // cannot point at, with its outline drawn through a cut wall, is the
   // same broken state by a different route.
   useEffect(() => {
     if (!selected) return
@@ -507,7 +507,8 @@ export default function App() {
         parts={shown}
         lift={lift}
         highlight={highlight}
-        ghost={ghost}
+        cut={cut}
+        body={manifest?.body ?? null}
         fade={fade}
         interior={inside}
         explode={inside && exploded ? 1 : 0}

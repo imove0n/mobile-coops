@@ -100,6 +100,15 @@ interface AnchorStore {
    * so the two rigs cross-fade over exactly the move the customer can see.
    */
   inside01: number
+  /**
+   * Which walls the cutaway has taken away, space-separated, newest last -
+   * 'x+ z+' and so on, or '' for none.
+   *
+   * Written by Coop every time the set changes and put on the overlay as
+   * `data-cut`, so a harness can watch the hysteresis while the camera
+   * turns instead of guessing it from pixels. See scene/cut.ts.
+   */
+  cut: string
   /** The overlay's per-frame work, called from inside the render loop. */
   onFrame: (() => void) | null
   subscribe: (fn: () => void) => () => void
@@ -120,6 +129,7 @@ export const anchorStore: AnchorStore = {
   moving: false,
   walkReturn: null,
   inside01: 0,
+  cut: '',
   onFrame: null,
   subscribe(fn) {
     listeners.add(fn)

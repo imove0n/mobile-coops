@@ -106,7 +106,7 @@ describe('cutaway', () => {
 
   it('changes nothing when it is off', () => {
     const parts = base()
-    expect(cutaway(parts, false)).toEqual({ parts, ghost: [] })
+    expect(cutaway(parts, false)).toEqual({ parts, cut: [] })
   })
 
   it('takes the roof off, the way the product drawing does', () => {
@@ -131,24 +131,25 @@ describe('cutaway', () => {
   })
 
   /**
-   * Coop renders `parts` and ghosts `ghost`. A name in ghost but not in
-   * parts would be set see-through and never drawn - silent, and it would
-   * leave the real part opaque the next time it WAS drawn.
+   * Coop renders `parts` and cuts `cut`. A name in cut but not in parts
+   * would have a clipping plane set on a part that is never drawn -
+   * silent, and it would leave the real part whole the next time it WAS
+   * drawn.
    */
-  it('never ghosts a part it is not also showing', () => {
+  it('never cuts a part it is not also showing', () => {
     for (const pack of ['starter', 'pro', 'elite'] as const) {
       for (const running of ['skids', 'wheels'] as const) {
-        const { parts, ghost } = cutaway(base({ pack, running }), true)
-        for (const g of ghost) expect(parts).toContain(g)
+        const { parts, cut } = cutaway(base({ pack, running }), true)
+        for (const g of cut) expect(parts).toContain(g)
       }
     }
   })
 
-  it('ghosts the walls and the openings in them, not the running gear', () => {
-    const { ghost } = cutaway(base({ running: 'wheels' }), true)
-    expect(ghost).toContain('shell')
-    expect(ghost).toContain('door')
-    expect(ghost).not.toContain('wheels')
-    expect(ghost).not.toContain('chassis')
+  it('cuts the walls and the openings in them, not the running gear', () => {
+    const { cut } = cutaway(base({ running: 'wheels' }), true)
+    expect(cut).toContain('shell')
+    expect(cut).toContain('door')
+    expect(cut).not.toContain('wheels')
+    expect(cut).not.toContain('chassis')
   })
 })

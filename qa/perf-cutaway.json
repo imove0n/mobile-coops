@@ -1,0 +1,38 @@
+{
+  "tag": "cutaway",
+  "at": "2026-12-17T21:05:36.511Z",
+  "results": [
+    {
+      "label": "desktop 1440x900",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "msToPanel": 310,
+      "msToKit": 230,
+      "iso": 200,
+      "drawCallsPerFrame": 291,
+      "isoThrottled6x": 98.7,
+      "inside": 199,
+      "insideDrawCalls": 283,
+      "insideThrottled6x": 97.4,
+      "everythingOpen": 200.2
+    },
+    {
+      "label": "phone 390x844",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "msToPanel": 268,
+      "msToKit": 194,
+      "iso": 200.1,
+      "drawCallsPerFrame": 291,
+      "isoThrottled6x": 111.7,
+      "inside": 198,
+      "insideDrawCalls": 283,
+      "insideThrottled6x": 113.1,
+      "everythingOpen": 200
+    }
+  ]
+}

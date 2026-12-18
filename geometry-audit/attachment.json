@@ -1,0 +1,131 @@
+{
+  "steps": 12,
+  "rows": [
+    {
+      "leaf": "door_leaf",
+      "host": "door",
+      "worstGapMm": 1.06,
+      "axisToLeafMm": 11.72,
+      "series": [
+        0.0,
+        0.14,
+        0.26,
+        0.98,
+        0.0,
+        0.06,
+        0.83,
+        1.06,
+        1.05,
+        0.8,
+        0.79,
+        0.7,
+        1.0
+      ]
+    },
+    {
+      "leaf": "door_large_leaf",
+      "host": "door_large",
+      "worstGapMm": 1.06,
+      "axisToLeafMm": 11.72,
+      "series": [
+        0.0,
+        0.14,
+        0.26,
+        0.98,
+        0.0,
+        0.06,
+        0.83,
+        1.06,
+        1.05,
+        0.8,
+        0.79,
+        0.7,
+        1.0
+      ]
+    },
+    {
+      "leaf": "nest_lid",
+      "host": "nest",
+      "worstGapMm": 2.47,
+      "axisToLeafMm": 8.02,
+      "series": [
+        2.47,
+        2.47,
+        2.47,
+        2.47,
+        2.47,
+        2.47,
+        2.47,
+        2.47,
+        2.47,
+        2.47,
+        2.47,
+        2.47,
+        2.47
+      ]
+    },
+    {
+      "leaf": "pop_hole_leaf",
+      "host": "pop_hole",
+      "worstGapMm": 1.73,
+      "axisToLeafMm": 5.41,
+      "series": [
+        0.5,
+        0.33,
+        1.46,
+        1.63,
+        1.73,
+        1.71,
+        1.65,
+        1.64,
+        1.71,
+        1.73,
+        1.63,
+        1.66,
+        1.7
+      ]
+    },
+    {
+      "leaf": "egg_hatch_leaf",
+      "host": "egg_hatch",
+      "worstGapMm": 0.2,
+      "axisToLeafMm": 1.5,
+      "series": [
+        0.2,
+        0.03,
+        0.18,
+        0.05,
+        0.06,
+        0.01,
+        0.2,
+        0.13,
+        0.18,
+        0.05,
+        0.06,
+        0.01,
+        0.2
+      ]
+    },
+    {
+      "leaf": "pop_hole_auto_leaf",
+      "host": "pop_hole_auto",
+      "worstGapMm": 0.5,
+      "axisToLeafMm": 0.0,
+      "series": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.5,
+        0.5,
+        0.11,
+        0.08,
+        0.5,
+        0.5,
+        0.5,
+        0.0
+      ]
+    }
+  ]
+}

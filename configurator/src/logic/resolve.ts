@@ -69,9 +69,16 @@ export const isIncluded = (id: OptionId, pack: PackId): boolean =>
  *
  * It does what the product's own CAD cutaway does - takes the roof off and
  * looks down in - rather than exploding the model or cutting a hole in a
- * wall. The solar panel goes with the roof it is bolted to. The walls stay
- * but turn to glass, so the coop keeps its shape and the openings still
- * read; deleting them would leave the fittings floating in mid-air.
+ * wall. The solar panel goes with the roof it is bolted to.
+ *
+ * The walls stay in the scene. They used to stay and turn to glass; since
+ * Phase 03 the renderer instead CUTS AWAY whichever of them is between the
+ * camera and the inside, and leaves the rest solid - see scene/cut.ts for
+ * why, and qa/cutaway/before/ for what the glass looked like. Either way
+ * the names below are the same set: the parts the interior view is allowed
+ * to treat as the box rather than as its contents. Deleting them here
+ * would leave the fittings floating in mid-air and would take the openings
+ * out of the picture with them.
  */
 /**
  * Taken off in the interior view. Exported so the renderer can FADE them
@@ -79,7 +86,16 @@ export const isIncluded = (id: OptionId, pack: PackId): boolean =>
  * unchanged, and still returns the set without them.
  */
 export const CUTAWAY_HIDE = ['roof', 'solar']
-const CUTAWAY_GHOST = [
+/**
+ * The box, as opposed to its contents.
+ *
+ * Exported so the renderer can attach the cutaway's clipping planes to
+ * these parts ONCE, when the kit loads, instead of when the view opens.
+ * three.js keys a shader on how many clipping planes its material has, so
+ * attaching them on entry would rebuild every one of these materials in
+ * the first frame of the transition.
+ */
+export const CUTAWAY_CUT = [
   'shell',
   'door',
   'door_leaf',
@@ -98,14 +114,18 @@ const CUTAWAY_GHOST = [
 
 export interface Cutaway {
   parts: string[]
-  /** Shown, but see-through. Never contains a part that is not in `parts`. */
-  ghost: string[]
+  /**
+   * The box: walls, linings, floor, the openings through them and the
+   * skirt. Shown, and the only parts the cut may take away. Never contains
+   * a part that is not in `parts`.
+   */
+  cut: string[]
 }
 
 export function cutaway(parts: readonly string[], on: boolean): Cutaway {
-  if (!on) return { parts: [...parts], ghost: [] }
+  if (!on) return { parts: [...parts], cut: [] }
   const kept = parts.filter((p) => !CUTAWAY_HIDE.includes(p))
-  return { parts: kept, ghost: kept.filter((p) => CUTAWAY_GHOST.includes(p)) }
+  return { parts: kept, cut: kept.filter((p) => CUTAWAY_CUT.includes(p)) }
 }
 
 export interface Resolved {

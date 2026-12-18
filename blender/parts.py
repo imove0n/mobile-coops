@@ -131,6 +131,18 @@ WIN_W, WIN_H, WIN_Z, WIN_Y = 1.37, 0.58, 1.32, -0.15
 # pass had. No figure is published, so it is read against the known 0.35
 # width and rounded.
 POP_W, POP_H, POP_X = 0.35, 0.50, 0.65
+# The flap overhangs its frame by 42.5 mm all round - 34-Q0040-SP-09-
+# ausstiegsklappe.jpg shows exactly that, a panel noticeably larger than the
+# hole it covers - so the strap hinge's knuckle sits on the flap's own
+# top-outer arris, which is where that photograph puts it: a plate screwed
+# to the wall above the frame with the knuckle at the frame's head.
+#
+# It used to be 30 mm proud of the wall and 15.5 mm ABOVE the flap's top
+# edge, so the flap swung on an invisible arm and walked 33 mm away from its
+# frame on the way open. G-001; measured by blender/check_attachment.py.
+POP_FLAP_OH = POP_H + 0.085          # the flap's height, frame included
+POP_HINGE_Y = 0.048                  # proud of the wall: the flap's outer face
+POP_HINGE_Z = POP_H / 2 + POP_FLAP_OH / 2    # above FLOOR_Z: the flap's top edge
 
 # The two pop holes are NOT the same hole, and they are not even on the same
 # wall. The manual flap is on the BACK wall beside the downpipe (76); the
@@ -288,7 +300,16 @@ def bar_between(name, p0, p1, w, h, material=None, up=(0.0, 0.0, 1.0)):
     if abs(d.dot(u)) > 0.99:
         u = Vector((1.0, 0.0, 0.0))
     s = d.cross(u).normalized()
-    t = s.cross(d).normalized()
+    # d.cross(s), NOT s.cross(d). The frame (s, t, d) has to be right
+    # handed or every face built from it comes out wound inside out, and
+    # for a symmetric w x h section that is invisible in the outline: the
+    # box sits in exactly the same place with its normals pointing in.
+    # 163 pieces were built that way - every chain link, chamfer, drawbar
+    # leg, brace and coupling lever in the kit - until audit_mount.py
+    # measured the signed volume of each closed piece and found them all
+    # negative. Flipping t mirrors a section that is symmetric about it,
+    # so NO vertex moves; only the winding changes.
+    t = d.cross(s).normalized()
     verts = []
     for p in (a, b):
         for su, tu in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
@@ -330,6 +351,15 @@ def revolve(name, profile, centre, axis='y', segs=24, material=None, smooth=True
         s2 = (s + 1) % segs
         for i in range(n):
             j = (i + 1) % n
+            # A profile edge with BOTH ends on the axis sweeps nothing: all
+            # four corners of the quad land on the centre line and the face
+            # has no area. The lamp's backplate profile begins (0.000,
+            # 0.000) and ends (0.000, -0.016), so the closing edge joined
+            # two points at radius zero and every one of its 32 segments
+            # made one - 32 degenerate faces, which the bevel then turned
+            # into 128. Found by blender/forensic.py; G-004.
+            if profile[i][0] < 1e-6 and profile[j][0] < 1e-6:
+                continue
             faces.append((s * n + i, s * n + j, s2 * n + j, s2 * n + i))
     o = mesh_obj(name, verts, faces, material)
     recalc(o)
@@ -768,7 +798,7 @@ def part_shell(m):
           (-ix, -iy, cz0), (ix, -iy, cz0), (ix, iy, cz1), (-ix, iy, cz1)]
     out.append(mesh_obj('ceiling', cv,
                         [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4),
-                         (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], m['white']))
+                         (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], m['ceiling']))
 
     for sx in (-1, 1):
         for sy in (-1, 1):
@@ -1088,8 +1118,12 @@ def part_egg_hatch(m):
     d = Vector((0.0, 0.790, -0.613))          # the open diagonal, turned back
     n, run = 9, 0.316
     for i in range(n):
-        p0 = s + d * (run * i / n + 0.004)
-        p1 = s + d * (run * (i + 1) / n - 0.004)
+        # Links OVERLAP by 8 mm; they used to be shortened 4 mm at each
+        # end and so stood 8 mm apart, which is a dotted line rather than a
+        # chain - and five of them came out of audit_mount.py as pieces
+        # attached to nothing. Real links interlock.
+        p0 = s + d * (run * i / n - 0.004)
+        p1 = s + d * (run * (i + 1) / n + 0.004)
         w1, h1 = (0.004, 0.015) if i % 2 else (0.015, 0.004)
         leaf.append(bar_between('chain_%d' % i, tuple(p0), tuple(p1), w1, h1, m['zinc']))
 
@@ -1213,7 +1247,7 @@ def part_pop_hole(m):
     """
     hy = BODY_Y / 2
     z = FLOOR_Z + POP_H / 2
-    ow, oh = POP_W + 0.085, POP_H + 0.085
+    ow, oh = POP_W + 0.085, POP_FLAP_OH
     pw, ph = ow - 0.070, oh - 0.070
     # Inner skin, galvanised core, outer skin: stacked along y and butted,
     # not overlapping, so the core's rim is what shows all round from either
@@ -1222,9 +1256,29 @@ def part_pop_hole(m):
             box('flap_edge', (ow, 0.014, oh), (POP_X, hy + 0.019, z), m['zinc']),
             box('flap_out', (pw, 0.022, ph), (POP_X, hy + 0.037, z), m['green'])]
 
+    # The strap that bolts the flap to the knuckle, down its outer face.
+    # Without it the flap has nothing joining it to the hinge, which is the
+    # other half of why the assembly read as loose fittings on a wall.
+    ky = hy + POP_HINGE_Y
+    kz = FLOOR_Z + POP_HINGE_Z
+    leaf.append(box('flap_strap', (0.090, 0.005, 0.075),
+                    (POP_X, ky + 0.004, kz - 0.042), m['zinc']))
+
     fixed = _pop_surround(m, 'p')
-    fixed.append(box('hinge', (0.10, 0.030, 0.045),
-                     (POP_X, hy + 0.030, z + POP_H / 2 + 0.058), m['zinc']))
+    # The knuckle, on the flap's top-outer arris, and the plate that carries
+    # it screwed flat to the wall above the frame - as 34 shows it.
+    fixed.append(detail.prism('hinge_knuckle',
+                              (POP_X - 0.050, ky, kz), (POP_X + 0.050, ky, kz),
+                              0.011, m['zinc'], segs=10))
+    fixed.append(box('hinge_plate', (0.110, 0.005, 0.075),
+                     (POP_X, hy + 0.0105, kz + 0.040), m['zinc']))
+    fixed.append(box('hinge_arm', (0.090, POP_HINGE_Y - 0.013, 0.022),
+                     (POP_X, hy + 0.013 + (POP_HINGE_Y - 0.013) / 2, kz), m['zinc']))
+    for sx in (-1, 1):
+        fixed += detail.screw_run('hinge_screw_%d' % sx,
+                                  (POP_X + sx * 0.040, hy + 0.013, kz + 0.018),
+                                  (POP_X + sx * 0.040, hy + 0.013, kz + 0.062),
+                                  (0, 1, 0), m['zinc'], pitch=0.044)
     return {'pop_hole': join_part('pop_hole', fixed),
             'pop_hole_leaf': join_part('pop_hole_leaf', leaf)}
 
@@ -1357,13 +1411,19 @@ def part_skids(m):
     half, tip, rise, w, h = SKID_LEN / 2, 0.42, 0.11, 0.09, 0.055
     for sy in (-1, 1):
         y = sy * (FRAME_Y / 2 - 0.09)
+        # The tip curves stop one step SHORT of the flat, because the flat's
+        # own end point is the next entry. Running them to t = 1 repeated
+        # (-flat, 0) and (flat, 0), and a cross-section repeated is a ring of
+        # four faces with no area between it and its twin: 8 per skid, 16 in
+        # the kit. G-004's sibling, found by the same scan and a different
+        # cause - this one is not revolve(), it is a profile written twice.
         pts, n = [], 7
-        for i in range(n + 1):
+        flat = half - tip
+        for i in range(n):
             t = i / n
             pts.append((-half + tip * t, rise * (1 - t) ** 2))
-        flat = half - tip
         pts += [(-flat, 0.0), (flat, 0.0)]
-        for i in range(n + 1):
+        for i in range(1, n + 1):
             t = i / n
             pts.append((flat + tip * t, rise * t ** 2))
         verts, faces = [], []
@@ -1873,7 +1933,16 @@ def part_nest(m):
             lx = xc + sx * (w / 2 - 0.08)
             out.append(detail.prism('leg_%d%d' % (sx, sy), (lx, y, F),
                                     (lx, y, F + NEST_TRAY_W), 0.021, m['zinc'], segs=8))
-    out.append(box('rail', (w - 0.10, 0.040, 0.040), (xc, (yw + yr) / 2, F + 0.94), m['zinc']))
+    # On the BACK leg line, not half way between the two of them.
+    #
+    # At (yw + yr) / 2 this cross member sat 139 mm clear of the back legs
+    # and 159 mm clear of the front ones: a 40 mm galvanised tube hanging
+    # in the air under the tray, touching nothing in the kit. It spans the
+    # legs correctly in x and sits just under their tops in z, so the y was
+    # the only thing wrong with it. The back line, because the front one is
+    # the way in: the approach battens land there and a bar across them at
+    # this height would be in the hens' path.
+    out.append(box('rail', (w - 0.10, 0.040, 0.040), (xc, yw + 0.10, F + 0.94), m['zinc']))
     # Something to land on: the tray is a metre up. TWO battens - the spec
     # says so, and one is a perch, not a landing area. Rectangular, like the
     # ladder's rungs and for the same reason.
@@ -2042,17 +2111,40 @@ def part_nest_lever(m):
     Split out of part_nest for the same reason pop_hole and pop_hole_auto
     are two parts - the Nestschieber option replaces the lever with a drive,
     and a replacement needs something to replace.
+
+    Rebuilt in Phase 04 against 30-Q0040-SP-05-nestaustrieb.jpg, which
+    carries a hand's-length close-up of this exact fitting and disagrees
+    with what was here on two counts:
+
+      WHERE   it was at the top of the carcass - the grip stood at z 1.75
+              to 1.84, above the red shutters (1.595) and up by the lid.
+              Scaled off the photograph against the shutters, whose height
+              the model and the picture agree on, the pivot boss is at
+              z 1.30 and the grip at 1.35: at the TRAY, not the lid. This
+              is issue G-012, open since Phase 02.
+
+      WHAT    the grip was a post standing vertically off the end of the
+              arm. In the photograph it is a black rubber hand grip lying
+              HORIZONTAL, on the end of the arm and pointing out of the
+              nest - which is the only way a lever like this is pulled.
+
+    The arm runs back along the end panel and up, 225 mm of it, from a
+    round boss 90 mm behind the nest's front face. Both numbers are off
+    the photograph at the scale the shutters set.
     """
     F = FLOOR_Z
     x, yw, yr = NEST_X1 + 0.030, -IN_Y, NEST_Y1
-    out = [box('pivot', (0.060, 0.070, 0.070), (x, yr - 0.14, F + 1.22), m['zinc'])]
-    out.append(bar_between('lever', (x, yr - 0.14, F + 1.22), (x, yr - 0.02, F + 1.50),
-                           0.030, 0.030, m['zinc']))
-    # BLACK rubber, not green - 30-...-nestaustrieb has a hand's-length
-    # close-up of it.
-    out.append(detail.prism('grip', (x, yr - 0.015, F + 1.50),
-                            (x, yr - 0.015, F + 1.59), 0.019, m['dark'], segs=10))
-    out.append(bar_between('rod', (x, yr - 0.16, F + 1.19), (x, yw + 0.30, F + 1.11),
+    # The boss: a collar through the end panel, at tray height.
+    out = [detail.prism('pivot', (NEST_X1 + 0.004, yr - 0.09, F + 1.05),
+                        (x + 0.014, yr - 0.09, F + 1.05), 0.028, m['zinc'], segs=12)]
+    out.append(bar_between('lever', (x, yr - 0.09, F + 1.05),
+                           (x, yr - 0.315, F + 1.128), 0.030, 0.030, m['zinc']))
+    # BLACK rubber, not green, and lying along the nest's axis.
+    out.append(detail.prism('grip', (x + 0.012, yr - 0.315, F + 1.128),
+                            (x + 0.112, yr - 0.315, F + 1.128), 0.019, m['dark'], segs=10))
+    # The shaft back to the tray, starting AT the boss rather than 140 mm
+    # above it.
+    out.append(bar_between('rod', (x, yr - 0.09, F + 1.05), (x, yw + 0.30, F + 0.99),
                            0.020, 0.020, m['zinc']))
     return join_part('nest_lever', out)
 
@@ -2065,7 +2157,10 @@ def part_nest_slider(m):
     out.append(box('drive', (0.120, 0.170, 0.130), (x, yr - 0.14, F + 1.26), m['white']))
     out.append(bar_between('rod', (x - 0.03, yr - 0.16, F + 1.19), (x - 0.03, yw + 0.30, F + 1.11),
                            0.020, 0.020, m['zinc']))
-    out.append(box('cable', (0.010, 0.010, 0.24), (x, yr - 0.235, F + 1.40), m['zinc']))
+    # Against the drive's back face, not 5 mm behind it: the drive spans
+    # yr - 0.225 .. yr - 0.055, and at yr - 0.235 the cable hung clear of
+    # the box it comes out of.
+    out.append(box('cable', (0.010, 0.010, 0.24), (x, yr - 0.228, F + 1.40), m['zinc']))
     return join_part('nest_slider', out)
 
 
@@ -2203,7 +2298,7 @@ def openings():
     # 90 degrees you are still looking at its green outer face. Outward is
     # +Y now, so the hinge runs along X and the sense flips with it.
     out.append(_hinge('pop_hole_leaf', 'pop_hole',
-                      (POP_X, hy + 0.030, FLOOR_Z + POP_H + 0.058),
+                      (POP_X, hy + POP_HINGE_Y, FLOOR_Z + POP_HINGE_Z),
                       (1, 0, 0), 1.95, 'popHole'))
     # The driven one does not swing. It lifts, and AUTO_LIFT says how far -
     # set by the window above it, not by the hole below it.

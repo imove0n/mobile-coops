@@ -511,3 +511,28 @@ Evidence: `qa/stress/`, report `qa/stress/FINAL_QA.md`.
 | BL-R28 | Deploy to a Vercel preview | `[ ]` — **blocked**: `vercel whoami` reports *Logged out*, `vercel login` is interactive, and no deployment has been approved |
 | BL-R29 | Verify the deployed URL in a browser | `[ ]` — blocked by BL-R28 |
 | BL-R30 | Mark the enhancement complete | `[ ]` — **not marked**: BL-R28 and BL-R29 are unmet |
+
+## Block M — forensic geometry (Phases 00–04)
+
+| id | requirement | state |
+| --- | --- | --- |
+| GE-R01 | Forensic audit of what a clean collision test was not looking at | `[x]` — `geometry-audit/GEOMETRY_AUDIT.md`; 647 intra-part penetrations in 269 groups, 68 zero-area faces, coverage gaps tabulated |
+| GE-R02 | Exterior corrections | `[x]` — Phase 01: pop hole axis 16.45 → 5.41 mm, zero-area 68 → 0 by builder |
+| GE-R03 | Interior corrections | `[x]` — Phase 02: the nest inspected properly; G-002 and G-013 resolved as intentional |
+| GE-R04 | Cutaway redesign, camera-aware, no stacked transparency | `[x]` — Phase 03: clipping planes, 9° hysteresis, 56 % faster inside |
+| GE-R05 | Detect intra-component intersections | `[x]` — `forensic.py`, carried forward |
+| GE-R06 | Detect duplicate geometry | `[x]` — `audit_mount.py`, configuration-aware: 0 duplicates, 13 shared by alternatives |
+| GE-R07 | Detect incorrect mounting transforms | `[x]` — `audit_mount.py` floating check: 12 → **0** |
+| GE-R08 | Detect invalid normals | `[x]` — `audit_mount.py` winding check: 163 → **0**, two independent tests agreeing |
+| GE-R09 | Mechanical sweep collisions | `[x]` — `audit_deep.py` 36 steps, leaf-vs-leaf 12×12: 0 outside `EXPECTED` |
+| GE-R10 | Regression test for the exterior hatch defect | `[x]` — `geometry.test.ts`: axis < 6 mm and the gap flat, not climbing |
+| GE-R11 | Regression test for the nesting assembly defect | `[x]` — `geometry.test.ts`: the nest lid's gap constant at every pose |
+| GE-R12 | Close-up visual inspection of every fitting | `[x]` — 32 forensic renders, `qa/geometry/renders/` |
+| GE-R13 | Viewing-mode regression | `[x]` — 41 + 37 PASS, 0 FAIL |
+| GE-R14 | Mechanical animation regression | `[x]` — six leaves at 13 poses, plus 36-step sweeps |
+| GE-R15 | Existing application regression | `[x]` — share links, pricing, DE/EN, 192 configurations, all unchanged |
+| GE-R16 | Performance verification | `[x]` — `qa/perf-phase04.json`; +1,940 B, no extra draw calls |
+| GE-R17 | No unexplained collisions remain | `[x]` — 0 unexpected, nothing added to `EXPECTED` |
+| GE-R18 | Window sash reads correctly from inside | `[ ]` — **G-010, yours**: needs `transmission`, a performance decision |
+| GE-R19 | Nest carcass proportion | `[ ]` — **G-011, yours**: moving it moves the tray the egg hatch depends on |
+| GE-R20 | Coplanar candidates explained | `[ ]` — **G-006**: 45 remain, narrowed from 358, none observed as z-fighting |

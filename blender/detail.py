@@ -267,6 +267,20 @@ def rim_detail(name, cx, y, zc, m, sy=1, pcd=0.098, bolts=5):
     out = []
     face = y + sy * 0.044
     n = (0.0, float(sy), 0.0)
+    # The hub flange, added in Phase 04.
+    #
+    # The rim is a dish with a 58 mm hole through its middle, and nothing
+    # filled it: the bolt circle and the centre cap stood in mid-air over a
+    # dark annulus, with the square silhouette of the axle stub showing
+    # through the gap. qa/geometry/renders/f28-hub-cap.png is the wheel
+    # before this, and it is the first thing the eye lands on at close
+    # range. audit_mount.py had both of them as pieces attached to nothing.
+    #
+    # 62 mm so the bolt heads (outer edge 59.5 mm) sit on metal rather than
+    # overhang it, which also beds the flange 4 mm into the rim's throat -
+    # a joint, in the same sense as every frame bedded into its panel.
+    out.append(prism('%s_hub' % name, (cx, face, zc), (cx, face - sy * 0.070, zc),
+                     0.062, m['zinc_rim'], segs=24))
     for k in range(bolts):
         a = 2 * math.pi * k / bolts + math.pi / 7
         out.append(hex_head('%s_bolt%d' % (name, k),

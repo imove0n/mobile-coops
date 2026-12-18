@@ -1,0 +1,116 @@
+/**
+ * The geometry audit's conclusions, in the test suite.
+ *
+ * Every number here was measured by a Blender instrument and written to
+ * geometry-audit/*.json; this file asserts them, so that a correction made
+ * in one phase cannot quietly come undone in the next. Until now the only
+ * thing holding Phase 01's hinge fix in place was a report nobody runs.
+ *
+ * These assert the LAST RECORDED audit, not the current model: the JSON is
+ * a build artefact, and `blender/audit_mount.py` and
+ * `blender/check_attachment.py` have to be re-run when the geometry moves.
+ * That is the same arrangement as the manifest, and it fails the right way
+ * - a stale file keeps asserting the old numbers, and the next audit run
+ * writes the new ones and breaks the test if they got worse.
+ *
+ * Phase 04 Step 3 asks specifically for regression tests on the exterior
+ * hatch and the nesting assembly. Those are G-001 and G-002 below.
+ */
+import { describe, expect, it } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+const AUDIT = join(__dirname, '..', '..', '..', 'geometry-audit')
+const read = (name: string) =>
+  JSON.parse(readFileSync(join(AUDIT, name), 'utf8'))
+
+interface Attach {
+  leaf: string
+  host: string
+  worstGapMm: number
+  axisToLeafMm: number
+  series: number[]
+}
+const attachment = read('attachment.json') as { steps: number; rows: Attach[] }
+const mount = read('mount.json')
+const leaf = (name: string) => {
+  const row = attachment.rows.find((r) => r.leaf === name)
+  if (!row) throw new Error(`${name} is not in attachment.json any more`)
+  return row
+}
+
+describe('mounting: nothing floats, nothing is built twice, nothing is inside out', () => {
+  /**
+   * The check has to have had something to measure. This project has
+   * twice shipped a check that passed because it never ran (D-104), and
+   * audit_mount.py's own first run was one of them.
+   */
+  it('measured every piece', () => {
+    expect(mount.pieces).toBeGreaterThan(800)
+    expect(mount.measured).toBe(mount.pieces)
+    expect(mount.attached).toBeGreaterThan(mount.pieces * 0.9)
+  })
+
+  it('has no piece attached to nothing', () => {
+    expect(mount.floating).toEqual([])
+  })
+
+  it('has no piece built inside out', () => {
+    expect(mount.winding).toEqual([])
+  })
+
+  /**
+   * Pieces shared between `door` and `door_large` are two variants of one
+   * door, not duplication - no configuration has both. The count is
+   * pinned so that a real duplicate cannot hide inside it.
+   */
+  it('has no duplicate geometry in any reachable configuration', () => {
+    expect(mount.duplicate).toEqual([])
+    expect(mount.sharedByAlternatives).toBe(13)
+    expect(mount.coVisiblePairs).toBe(456)
+  })
+})
+
+describe('G-001 the exterior pop hole, after Phase 01', () => {
+  /**
+   * The flap used to hang 16.45 mm off its own hinge axis and open to a
+   * 33.24 mm gap that grew all the way through the travel - a leaf
+   * swinging about a line that was not its hinge. The correction put the
+   * axis on the flap's outer face.
+   */
+  it('hangs on its own hinge line', () => {
+    expect(leaf('pop_hole_leaf').axisToLeafMm).toBeLessThan(6)
+  })
+
+  it('and keeps a constant gap instead of a growing one', () => {
+    const s = leaf('pop_hole_leaf').series
+    expect(leaf('pop_hole_leaf').worstGapMm).toBeLessThan(2.5)
+    // Flat, not climbing: the last third no wider than the middle.
+    expect(Math.max(...s.slice(8))).toBeLessThan(Math.max(...s.slice(2, 8)) + 0.2)
+  })
+
+  it('and the egg hatch beside it is on its line too', () => {
+    expect(leaf('egg_hatch_leaf').axisToLeafMm).toBeLessThan(2)
+    expect(leaf('egg_hatch_leaf').worstGapMm).toBeLessThan(0.5)
+  })
+})
+
+describe('G-002 the nesting assembly', () => {
+  /**
+   * 8.02 mm is the hinge bar's own half-section and 2.47 mm is clearance,
+   * which is why the series is FLAT: a defect grows through the travel,
+   * and this does not move at all. Phase 00 ranked the number without
+   * asking what it was made of; the flatness is the argument, so it is
+   * the thing to hold on to.
+   */
+  it('turns on its bar: the gap does not change through the travel', () => {
+    const s = leaf('nest_lid').series
+    expect(Math.max(...s) - Math.min(...s)).toBeLessThan(0.01)
+    expect(leaf('nest_lid').worstGapMm).toBeCloseTo(2.47, 2)
+  })
+
+  it('and every leaf was swept over the whole travel, not just shut', () => {
+    expect(attachment.steps).toBeGreaterThanOrEqual(12)
+    expect(attachment.rows).toHaveLength(6)
+  })
+})

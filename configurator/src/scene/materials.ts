@@ -76,6 +76,9 @@ export const PROFILES: Record<string, Profile> = {
   // Matte interior surfaces. A white lining that mirrors the sky looks like
   // enamel, and the panels are not enamel.
   panel_white: { env: 0.35 },
+  // The ceiling: the same white as the linings, addressable on its
+  // own so the cutaway can take the lid off. See scene/cut.ts.
+  ceiling_white: { env: 0.35 },
   siebdruck: { env: 0.4 },
   kotrost: { env: 0.3 },
   perch_pine: { env: 0.25 },
@@ -109,6 +112,25 @@ export const PROFILES: Record<string, Profile> = {
   // the lit wall; the browser had it at 1.51 - five times too bright, a
   // flat white rectangle where Blender shows corrugation. env 1.0 -> 0.30,
   // roughness pinned at 0.24, and the tint below brings it to 0.33.
+  // The sliding sash: CLEAR corrugated polycarbonate, shipped OPAQUE, with
+  // its colour multiplied by 0.15 so its exterior reflection lands on the
+  // photograph. From inside the first-person tour that makes it a dark
+  // rectangle, which is G-010 and is a real defect.
+  //
+  // ALPHA IS NOT THE FIX, and Phase 02 measured why rather than assuming.
+  // Made transparent, the sash went from 0.33 of the lit wall to 1.65 -
+  // five times too bright - and lowering the opacity from 0.55 to 0.14
+  // barely moved it, 1.65 to 1.67. What is behind the sash from a
+  // three-quarter view is not the dark interior: it is the SKY, seen
+  // straight through the window on the far wall. Alpha hands you that sky.
+  //
+  // The real sheet is translucent, not clear - it scatters, so it transmits
+  // light without transmitting an image, and that is why the photograph
+  // shows it dark from outside and it is bright from within. three.js can
+  // do that with MeshPhysicalMaterial.transmission, which costs a render
+  // target per frame for one 0.4 x 0.44 m pane. That is a performance
+  // decision, not a modelling one, so it is written up and left for
+  // approval rather than slipped in. See G-010.
   window_poly: { env: 0.30, roughness: 0.24, tint: 0.15 },
   // The lock case and key barrel. The only warm metal on the coop, so it
   // wants a touch more environment than the galvanising around it.

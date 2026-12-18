@@ -18,7 +18,6 @@ import { useFrame, type ThreeEvent } from '@react-three/fiber'
 import {
   Box3,
   BoxGeometry,
-  DoubleSide,
   EdgesGeometry,
   Group,
   Mesh,
@@ -27,8 +26,10 @@ import {
   type Object3D,
 } from 'three'
 import { NO_HINGES, slides, type Hinges, type Slide, type Swing } from '../logic/openings'
+import { CUTAWAY_CUT } from '../logic/resolve'
 import { anchorStore, type Anchor } from './anchors'
 import { COMPONENTS, type Face } from './components'
+import { CEILING_MATERIAL, FLOOR_MATERIAL, WallCutter, innerFaces } from './cut'
 import { baseStateOf } from './materials'
 import { useKit } from './useKit'
 
@@ -37,8 +38,10 @@ interface Props {
   lift: number
   /** Parts to pick out while the customer hovers the option that adds them. */
   highlight?: readonly string[]
-  /** Parts to show see-through, so the fittings behind them read. */
-  ghost?: readonly string[]
+  /** The box: the parts the cutaway may take away. See scene/cut.ts. */
+  cut?: readonly string[]
+  /** The coop's body, from the manifest. Without it nothing is cut. */
+  body?: { x: number; y: number } | null
   /** Parts the interior view takes off - the roof, and the panel on it. */
   fade?: readonly string[]
   /** True while the interior view is on, which is what drives the fade. */
@@ -69,9 +72,6 @@ function faceOf(box: Box3, face: Face = 'centre'): Vector3 {
   return at
 }
 
-/** Faint enough to see the fittings through, solid enough to read as a wall. */
-const GHOST = 0.13
-
 /** How briskly a leaf swings: the fraction of what is left, per second. */
 const SWING = 7
 
@@ -95,8 +95,11 @@ interface Picked {
  * every solid part puts them all in the same depth-sorted list, and the
  * stopPropagation below means the nearest one wins.
  *
- * Ghosted parts are the deliberate exception: in the interior view the
- * walls are glass, so they should let a click through as well as a look.
+ * The box is the deliberate exception. In the cutaway the near walls have
+ * been taken out of the picture, and a Raycaster does not honour a
+ * clipping plane - a wall nobody can see would still catch every click
+ * aimed at the nest behind it. The far walls give up their clicks too, and
+ * that costs nothing: there is never anything to point at behind them.
  */
 function Pickable({ leaf, onToggle, onPoint, children }: Picked & { children: ReactNode }) {
   return (
@@ -252,7 +255,8 @@ export function Coop({
   parts,
   lift,
   highlight = [],
-  ghost = [],
+  cut = [],
+  body = null,
   fade = [],
   interior = false,
   explode = 0,
@@ -343,22 +347,27 @@ export function Coop({
 
   // The interior view, as a transition rather than a cut.
   //
-  // Four properties have to move together for the ghosting: opacity alone
-  // leaves the walls writing depth, so the fittings behind them are culled
-  // and the inside looks empty; and a single-sided wall seen from within is
-  // invisible, so the far walls would vanish rather than turn to glass.
+  // Only the roof fades now. The walls used to fade with it, to 0.13, and
+  // that is what made the cutaway read as an X-ray: eight see-through
+  // surfaces on one line of sight, the green washed out, the running gear
+  // showing through the floor. They are taken away instead - see cut.ts and
+  // qa/cutaway/before/ - which leaves this doing one job.
   //
   // Leaving the view RESTORES each material to what it was, which is not the
   // same as making it opaque - see qa/materials/MATERIAL_ENHANCEMENT.md M-01.
   // materials.ts records the original state when the kit is cloned.
-  const ghosted = useMemo(() => new Set(ghost), [ghost])
+  const isCut = useMemo(() => new Set(cut), [cut])
+  const cutter = useMemo(() => new WallCutter(), [])
+  // No manifest yet means no body dimensions, and a cut guessed from a
+  // bounding box would be 4 mm out: the corner trims stand proud of the
+  // panel. Until it arrives, nothing is cut.
+  const faces = useMemo(() => (body ? innerFaces(body) : null), [body])
   const faded = useMemo(() => new Set(fade), [fade])
   const inside = useRef(0)
 
   const applyInterior = useCallback(
     (k: number) => {
       for (const [name, node] of kit.nodes) {
-        const isGhost = ghosted.has(name)
         const isFade = faded.has(name)
         node.traverse((o) => {
           if (!(o instanceof Mesh)) return
@@ -373,11 +382,6 @@ export function Coop({
               m.opacity = base.opacity * (1 - k)
               m.depthWrite = k > 0.01 ? false : base.depthWrite
               m.side = base.side
-            } else if (isGhost) {
-              m.transparent = k > 0.01 || base.transparent
-              m.opacity = base.opacity + (GHOST - base.opacity) * k
-              m.depthWrite = k > 0.5 ? false : base.depthWrite
-              m.side = k > 0.5 ? DoubleSide : base.side
             } else {
               m.transparent = base.transparent
               m.opacity = base.opacity
@@ -387,7 +391,7 @@ export function Coop({
             m.needsUpdate = true
             anyTransparent = anyTransparent || m.transparent
           }
-          o.renderOrder = isGhost && k > 0.01 ? 2 : 0
+          o.renderOrder = 0
           // Glass casting a solid shadow is worse than glass casting none.
           o.castShadow = !anyTransparent
           // Fully faded: stop drawing it at all.
@@ -395,7 +399,7 @@ export function Coop({
         })
       }
     },
-    [kit, ghosted, faded],
+    [kit, faded],
   )
 
   // Apply the current state whenever the sets change - a configuration can
@@ -404,17 +408,87 @@ export function Coop({
     applyInterior(inside.current)
   }, [applyInterior])
 
-  useFrame((_, dt) => {
+  /**
+   * The cutaway's two clipping planes, and who carries them.
+   *
+   * Attached to the BOX parts and to nothing else, once, when the kit
+   * loads - not when the view opens. three.js keys a shader on the number
+   * of clipping planes its material has, so attaching them on entry would
+   * rebuild fourteen parts' materials in the first frame of the
+   * transition, which is the half second the interior lights cost before
+   * they were mounted at zero instead. Parked planes cost a compare.
+   *
+   * The floor is the exception, and it is the whole reason this is done
+   * per material rather than per part: `floor` is a piece of `shell`, so a
+   * part-wide cut would take the near half of the floor with the near wall
+   * and leave the customer looking at the chassis through the gap. It is
+   * the only thing in the box built from the Siebdruck material, which is
+   * what cut.test.ts pins.
+   */
+  const lid = useRef<{ min: number; max: number } | null>(null)
+  useEffect(() => {
+    const box = new Set(CUTAWAY_CUT)
+    const ceiling = new Box3()
+    for (const [name, node] of kit.nodes) {
+      node.traverse((o) => {
+        if (!(o instanceof Mesh)) return
+        const mats = Array.isArray(o.material) ? o.material : [o.material]
+        for (const m of mats) {
+          if (!(m instanceof MeshStandardMaterial)) continue
+          if (!box.has(name) || m.name === FLOOR_MATERIAL) {
+            m.clippingPlanes = null
+            m.clipShadows = false
+            m.needsUpdate = true
+            continue
+          }
+          if (m.name === CEILING_MATERIAL) {
+            m.clippingPlanes = [cutter.ceiling]
+            o.geometry.computeBoundingBox()
+            if (o.geometry.boundingBox) ceiling.union(o.geometry.boundingBox)
+          } else {
+            m.clippingPlanes = cutter.planes
+          }
+          // Without this the wall is gone from the picture and its shadow
+          // is not: a removed wall goes on throwing a dark band across the
+          // floor it used to stand on.
+          m.clipShadows = true
+          m.needsUpdate = true
+        }
+      })
+    }
+    // Measured off the ceiling's own geometry rather than written down.
+    // The roofline is not in the manifest, and the one number this needs
+    // is the one parts.py would change if the roof pitch ever did.
+    lid.current = ceiling.isEmpty() ? null : { min: ceiling.min.y, max: ceiling.max.y }
+  }, [kit, cutter])
+
+  useFrame((state, dt) => {
     const target = interior ? 1 : 0
     if (Math.abs(inside.current - target) < 0.002) {
       if (inside.current !== target) {
         inside.current = target
         applyInterior(target)
       }
-      return
+    } else {
+      inside.current += (target - inside.current) * Math.min(1, dt * 5)
+      applyInterior(inside.current)
     }
-    inside.current += (target - inside.current) * Math.min(1, dt * 5)
-    applyInterior(inside.current)
+
+    // The walls, every frame, whether or not the view is changing: the
+    // customer turning the coop changes which wall is in the way without
+    // touching `inside` at all.
+    if (!faces) return
+    const cam = state.camera.position
+    // The planes are world space and the kit hangs off a group lifted by
+    // the running gear, so the lid's height has to carry that lift. The
+    // wall planes are vertical and do not care.
+    const up = lid.current
+    cutter.step(dt, inside.current, cam.x, cam.z, faces, up && {
+      min: up.min + lift,
+      max: up.max + lift,
+    })
+    const now = cutter.cutting.join(' ')
+    if (now !== anchorStore.cut) anchorStore.cut = now
   })
 
   if (import.meta.env.DEV) {
@@ -537,8 +611,8 @@ export function Coop({
         const host = hinges.byHost.get(node.name)
         const leaf = host && shown.has(host.part) ? host.part : null
 
-        // Glass lets a click through as well as a look.
-        if (!leaf && ghosted.has(node.name)) {
+        // A wall that has been cut away must let a click through too.
+        if (!leaf && isCut.has(node.name)) {
           return (
             <group key={node.name} ref={hold(node.name)}>
               <primitive object={node} />

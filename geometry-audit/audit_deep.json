@@ -1,0 +1,497 @@
+{
+  "steps": 36,
+  "leafSteps": 12,
+  "touchMm": 0.3,
+  "rows": [
+    {
+      "a": "nest",
+      "b": "shell",
+      "depthMm": 782.0,
+      "kind": "static",
+      "at": "static",
+      "expected": true,
+      "example": "starter.skids",
+      "where": [
+        -0.101,
+        -0.315,
+        1.166
+      ]
+    },
+    {
+      "a": "shell",
+      "b": "water_tank",
+      "depthMm": 597.62,
+      "kind": "static",
+      "at": "static",
+      "expected": true,
+      "example": "starter.skids",
+      "where": [
+        0.4368,
+        0.5,
+        0.86
+      ]
+    },
+    {
+      "a": "feeder",
+      "b": "shell",
+      "depthMm": 539.67,
+      "kind": "static",
+      "at": "static",
+      "expected": true,
+      "example": "starter.skids",
+      "where": [
+        0.6089,
+        -0.3,
+        0.8354
+      ]
+    },
+    {
+      "a": "door_large_leaf",
+      "b": "shell",
+      "depthMm": 351.5,
+      "kind": "swept",
+      "at": "0/36 of travel",
+      "expected": true,
+      "example": "starter.skids.largeDoor",
+      "where": [
+        0.4115,
+        -1.141,
+        1.49
+      ]
+    },
+    {
+      "a": "kotrost",
+      "b": "shell",
+      "depthMm": 299.0,
+      "kind": "static",
+      "at": "static",
+      "expected": true,
+      "example": "starter.skids",
+      "where": [
+        0.215,
+        0.5891,
+        0.549
+      ]
+    },
+    {
+      "a": "egg_hatch_leaf",
+      "b": "shell",
+      "depthMm": 184.91,
+      "kind": "swept",
+      "at": "3/36 of travel",
+      "expected": true,
+      "example": "starter.skids",
+      "where": [
+        -0.959,
+        -0.9171,
+        1.2787
+      ]
+    },
+    {
+      "a": "door_leaf",
+      "b": "shell",
+      "depthMm": 162.8,
+      "kind": "swept",
+      "at": "3/36 of travel",
+      "expected": true,
+      "example": "starter.skids",
+      "where": [
+        0.9529,
+        -1.1683,
+        1.93
+      ]
+    },
+    {
+      "a": "nest_lid",
+      "b": "shell",
+      "depthMm": 31.48,
+      "kind": "swept",
+      "at": "6/36 of travel",
+      "expected": true,
+      "example": "starter.skids",
+      "where": [
+        -0.047,
+        -1.0705,
+        1.9575
+      ]
+    },
+    {
+      "a": "door",
+      "b": "door_leaf",
+      "depthMm": 29.59,
+      "kind": "swept",
+      "at": "1/36 of travel",
+      "expected": true,
+      "example": "starter.skids",
+      "where": [
+        0.3749,
+        -1.1776,
+        2.185
+      ]
+    },
+    {
+      "a": "drawbar",
+      "b": "shell",
+      "depthMm": 28.49,
+      "kind": "static",
+      "at": "static",
+      "expected": true,
+      "example": "starter.wheels",
+      "where": [
+        1.16,
+        -1.1499,
+        0.1005
+      ]
+    },
+    {
+      "a": "chassis",
+      "b": "shell",
+      "depthMm": 24.0,
+      "kind": "static",
+      "at": "static",
+      "expected": true,
+      "example": "starter.skids",
+      "where": [
+        -1.224,
+        0.5229,
+        0.1483
+      ]
+    },
+    {
+      "a": "shell",
+      "b": "windows",
+      "depthMm": 23.0,
+      "kind": "static",
+      "at": "static",
+      "expected": true,
+      "example": "starter.skids",
+      "where": [
+        -1.223,
+        -0.4216,
+        1.9282
+      ]
+    },
+    {
+      "a": "chassis",
+      "b": "skids",
+      "depthMm": 21.5,
+      "kind": "static",
+      "at": "static",
+      "expected": true,
+      "example": "starter.skids",
+      "where": [
+        -0.6215,
+        -1.217,
+        0.121
+      ]
+    },
+    {
+      "a": "chassis",
+      "b": "drawbar",
+      "depthMm": 19.0,
+      "kind": "static",
+      "at": "static",
+      "expected": true,
+      "example": "starter.wheels",
+      "where": [
+        1.1985,
+        -1.1586,
+        0.166
+      ]
+    },
+    {
+      "a": "roof",
+      "b": "solar",
+      "depthMm": 17.69,
+      "kind": "static",
+      "at": "static",
+      "expected": true,
+      "example": "elite.skids",
+      "where": [
+        -0.7215,
+        0.5115,
+        2.1076
+      ]
+    },
+    {
+      "a": "light",
+      "b": "shell",
+      "depthMm": 16.0,
+      "kind": "static",
+      "at": "static",
+      "expected": true,
+      "example": "pro.skids",
+      "where": [
+        -0.3994,
+        -1.166,
+        2.1159
+      ]
+    },
+    {
+      "a": "power",
+      "b": "shell",
+      "depthMm": 15.01,
+      "kind": "static",
+      "at": "static",
+      "expected": true,
+      "example": "pro.skids",
+      "where": [
+        1.185,
+        0.9598,
+        1.6815
+      ]
+    },
+    {
+      "a": "roof",
+      "b": "shell",
+      "depthMm": 13.69,
+      "kind": "static",
+      "at": "static",
+      "expected": true,
+      "example": "starter.skids",
+      "where": [
+        -1.2095,
+        -1.066,
+        2.35
+      ]
+    },
+    {
+      "a": "door_large",
+      "b": "door_large_leaf",
+      "depthMm": 13.45,
+      "kind": "swept",
+      "at": "3/36 of travel",
+      "expected": true,
+      "example": "starter.skids.largeDoor",
+      "where": [
+        1.0667,
+        -1.1795,
+        2.2215
+      ]
+    },
+    {
+      "a": "door",
+      "b": "shell",
+      "depthMm": 13.0,
+      "kind": "static",
+      "at": "static",
+      "expected": true,
+      "example": "starter.skids",
+      "where": [
+        1.1601,
+        -1.164,
+        2.1088
+      ]
+    },
+    {
+      "a": "door_large",
+      "b": "shell",
+      "depthMm": 13.0,
+      "kind": "static",
+      "at": "static",
+      "expected": true,
+      "example": "starter.skids.largeDoor",
+      "where": [
+        1.1601,
+        -1.164,
+        2.1088
+      ]
+    },
+    {
+      "a": "egg_hatch",
+      "b": "egg_hatch_leaf",
+      "depthMm": 12.46,
+      "kind": "swept",
+      "at": "1/36 of travel",
+      "expected": true,
+      "example": "starter.skids",
+      "where": [
+        -1.0245,
+        -1.181,
+        1.5245
+      ]
+    },
+    {
+      "a": "egg_hatch_leaf",
+      "b": "nest",
+      "depthMm": 10.86,
+      "kind": "swept",
+      "at": "1/36 of travel",
+      "expected": true,
+      "example": "starter.skids",
+      "where": [
+        -0.971,
+        -0.9165,
+        1.2557
+      ]
+    },
+    {
+      "a": "pop_hole_leaf",
+      "b": "shell",
+      "depthMm": 8.83,
+      "kind": "swept",
+      "at": "0/36 of travel",
+      "expected": true,
+      "example": "starter.skids",
+      "where": [
+        0.831,
+        1.14,
+        0.756
+      ]
+    },
+    {
+      "a": "pop_hole_auto",
+      "b": "pop_hole_auto_leaf",
+      "depthMm": 8.5,
+      "kind": "swept",
+      "at": "14/36 of travel",
+      "expected": true,
+      "example": "elite.skids",
+      "where": [
+        1.2195,
+        0.373,
+        0.7451
+      ]
+    },
+    {
+      "a": "egg_hatch",
+      "b": "nest",
+      "depthMm": 8.0,
+      "kind": "static",
+      "at": "static",
+      "expected": true,
+      "example": "starter.skids",
+      "where": [
+        -1.0185,
+        -1.102,
+        1.5185
+      ]
+    },
+    {
+      "a": "egg_hatch",
+      "b": "shell",
+      "depthMm": 8.0,
+      "kind": "static",
+      "at": "static",
+      "expected": true,
+      "example": "starter.skids",
+      "where": [
+        -0.873,
+        -1.142,
+        1.2185
+      ]
+    },
+    {
+      "a": "pop_hole",
+      "b": "shell",
+      "depthMm": 8.0,
+      "kind": "static",
+      "at": "static",
+      "expected": true,
+      "example": "starter.skids",
+      "where": [
+        0.4735,
+        1.102,
+        0.2415
+      ]
+    },
+    {
+      "a": "pop_hole_auto",
+      "b": "shell",
+      "depthMm": 8.0,
+      "kind": "static",
+      "at": "static",
+      "expected": true,
+      "example": "elite.skids",
+      "where": [
+        1.152,
+        0.4985,
+        0.2415
+      ]
+    },
+    {
+      "a": "pop_hole",
+      "b": "pop_hole_leaf",
+      "depthMm": 7.5,
+      "kind": "swept",
+      "at": "0/36 of travel",
+      "expected": true,
+      "example": "starter.skids",
+      "where": [
+        0.831,
+        1.1605,
+        0.7575
+      ]
+    },
+    {
+      "a": "nest",
+      "b": "nest_lid",
+      "depthMm": 6.56,
+      "kind": "swept",
+      "at": "10/36 of travel",
+      "expected": true,
+      "example": "starter.skids",
+      "where": [
+        -0.06,
+        -0.551,
+        1.849
+      ]
+    },
+    {
+      "a": "chassis",
+      "b": "skirt",
+      "depthMm": 4.0,
+      "kind": "static",
+      "at": "static",
+      "expected": true,
+      "example": "starter.skids.skirt",
+      "where": [
+        -0.0235,
+        -1.365,
+        0.0715
+      ]
+    },
+    {
+      "a": "skids",
+      "b": "skirt",
+      "depthMm": 4.0,
+      "kind": "static",
+      "at": "static",
+      "expected": true,
+      "example": "starter.skids.skirt",
+      "where": [
+        -1.25,
+        -1.32,
+        0.0577
+      ]
+    },
+    {
+      "a": "auto_blank",
+      "b": "shell",
+      "depthMm": 1.58,
+      "kind": "static",
+      "at": "static",
+      "expected": true,
+      "example": "starter.skids",
+      "where": [
+        1.152,
+        0.4985,
+        0.6085
+      ]
+    },
+    {
+      "a": "nest",
+      "b": "windows",
+      "depthMm": 1.0,
+      "kind": "static",
+      "at": "static",
+      "expected": true,
+      "example": "starter.skids",
+      "where": [
+        -1.16,
+        -0.551,
+        1.271
+      ]
+    }
+  ]
+}

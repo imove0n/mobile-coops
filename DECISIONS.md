@@ -1200,3 +1200,142 @@ would publish BioGreen's work in progress to a URL public to anyone holding
 it.
 **The rule:** no deployment without the user saying so in as many words, and
 the enhancement is not marked complete while BL-R28 and BL-R29 are unmet.
+
+## D-106 · The cutaway is a cut, not a sheet of glass
+
+**2026-12-18 · Phase 03**
+Fourteen parts at opacity 0.13 is not one veil, it is eight on a line of
+sight. The green read as off-white, the fittings sat behind a haze, nothing
+cast a shadow, and the floor was see-through — a wheel was visible from
+inside the coop.
+**The rule:** the cutaway removes the one or two walls between the camera and
+the inside with clipping planes, and makes nothing see-through. Real glazing
+stays glass; artificial transparency is gone from the view entirely.
+Measured: the cutaway got 56% faster (62.5 → 97.4 fps at 6× CPU throttle)
+and 21 draw calls cheaper.
+
+## D-107 · Carry the clipping planes always, and pay for it
+
+**2026-12-18 · Phase 03**
+three.js keys a shader on how many clipping planes a material carries, so
+attaching them when the view opens rebuilds every one of them in the first
+frame of the transition — the mistake the interior lights made before they
+were mounted at zero intensity.
+**The rule:** attach at kit load, park when idle. Measured cost against a
+same-session control with clipping off: **117.9 → 98.7 fps at 6× throttle in
+the exterior, a 16% CPU-side charge the exterior view does not use.** Taken
+deliberately: at 98.7 fps throttled 6× there is no frame to drop, and a hitch
+every time the customer opens the cutaway would be seen every time.
+
+## D-108 · Measure the mesh, do not add up the constants
+
+**2026-12-18 · Phase 03**
+The cut was placed at PANEL_T + LINING_T = 48 mm, which is what parts.py
+says a wall is. It left a white picket fence across the opening: the lining
+is built from the same ribbed section as the outer panel, turned round, so
+its ribs point *into* the room. 53 mm put the plane level with the rib tips
+and three.js keeps what is on a plane, so the fence came back as
+zero-thickness slivers.
+**The rule:** the number came from the built mesh — `lin_right` runs
+x 1.1470..1.1600 against a body half-width of 1.2000 — and the test adds the
+four terms up out of parts.py so it cannot drift back. Reading the constants
+is what produced the fence twice.
+
+## D-109 · A material may be split so the renderer can address a piece
+
+**2026-12-18 · Phase 03**
+The ceiling is a piece of `shell`, so the vertical cut barely grazed it:
+taking the roof off left a white slab over the whole interior. There was no
+handle on it that did not also take the linings.
+**The rule:** `blender/materials.py` gives it `ceiling_white` — identical
+white, identical texturing — purely to be addressable. Geometry, part names,
+openings and the manifest are untouched; the manifest came back
+byte-identical apart from `kitBytes`, and `audit.py` reported 0 unexpected
+intersections with nothing added to EXPECTED. A material split is a
+presentation change. Moving a vertex would not have been.
+
+## D-110 · A Raycaster does not honour a clipping plane
+
+**2026-12-18 · Phase 03**
+The hotspot overlay raycasts to decide what hides a marker. A cut wall is
+gone from the picture and still in the scene, so left alone the overlay would
+have found it standing in front of everything inside and hidden every
+interior marker in the one view whose purpose is the fittings.
+**The rule:** the occlusion test asks whether the hit POINT survives the
+material's clipping planes, not whether the object has any. Half a wall can
+be cut while the other half stands, and only the half still there hides
+anything.
+
+## D-111 · Ask whether a piece touches anything, not only whether it touches too much
+
+**2026-12-18 · Phase 04**
+Four instruments, six phases, and every one of them asked the same shape of
+question: does this intersect that? A bracket that misses its wall by 4 mm
+intersects nothing and passes all four. So does a box wound inside out,
+because for a symmetric section that is invisible in the silhouette.
+**The rule:** `blender/audit_mount.py` asks the other three questions —
+attached to anything, built twice, wound which way out. Its first honest run
+found **163 pieces inside out, 12 attached to nothing, and a 58 mm hole
+through the middle of each wheel**. All of them now zero.
+
+## D-112 · A left-handed frame is a silent defect
+
+**2026-12-18 · Phase 04**
+`bar_between()` built its cross-section from `(s, t, d)` with
+`t = s.cross(d)`. That frame is left handed, so every face came out with its
+normal pointing into the solid — 163 pieces, across chains, chamfers,
+drawbar legs, braces and coupling levers.
+**The rule:** `t = d.cross(s)`. Flipping `t` mirrors a section that is
+symmetric about it, so no vertex moves and only the winding changes.
+Confirmed by two independent tests — signed volume, and the fraction of
+faces pointing away from the piece's own centroid — which agreed on all 163.
+
+## D-113 · Test the comment that says nobody will notice
+
+**2026-12-18 · Phase 04**
+`parts.py` keeps the wheel's hub stub 321 mm short of the axle and calls it
+"a stub nobody can see the inboard end of anyway". That is a claim about the
+camera, and the camera is measurable.
+**The rule:** it was tested, not taken. `OrbitControls` clamps
+`maxPolarAngle` to `π/2 − 0.04`, so the camera can never get under the coop;
+at the clamp, skirt off and zoomed in, the chassis rail hides the whole
+under-floor region. The claim held, so G-020 is **accepted rather than
+fixed** — and the evidence is two browser frames, not a sentence. The same
+test applied to the wheel's outer face found the opposite: a hole you can
+see straight into (G-018).
+
+## D-114 · `(x or 1)` is not a default when x can be zero
+
+**2026-12-18 · Phase 04**
+The line summarising the two winding tests read
+`(r['facesPointingOut'] or 1) < 0.5`. A piece with 0.0 of its faces pointing
+outward — every single one wrong — is falsy, so `or 1` replaced it, and the
+summary said the two tests agreed on **none** of 163 pieces when they agreed
+on all of them.
+**The rule:** compare to `None`. Had the summary been trusted, the worst
+finding of the phase would have been written off as one test's noise. This
+is the third instrument fault this project has caught before it lied, and
+they are written up each time for the same reason: an instrument fault filed
+as a defect is worse than no instrument.
+
+## D-115 · Mutual exclusion is not duplication
+
+**2026-12-18 · Phase 04**
+The duplicate check reported 13 pieces built twice — every one of them
+hardware shared between `door` and `door_large`, which are alternatives that
+no configuration has together.
+**The rule:** co-visibility comes from `shots/configs.json`, the
+application's own enumeration, so the check cannot drift from the real
+configuration rules. 0 duplicates, and 13 shared between parts that never
+appear together, reported as a separate number rather than exempted by name.
+
+## D-116 · The audit's conclusions belong in the test suite
+
+**2026-12-18 · Phase 04**
+Phase 01 put the pop hole's hinge back on its own axis — 16.45 mm to 5.41 —
+and the only thing holding that in place was a report nobody runs.
+**The rule:** `configurator/src/scene/geometry.test.ts` reads
+`attachment.json` and `mount.json` and asserts them, including that the
+mounting check measured a neighbour for every piece, so it cannot pass by
+having nothing to measure. A correction made in one phase can no longer come
+undone quietly in the next.
