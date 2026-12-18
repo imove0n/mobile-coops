@@ -1849,6 +1849,11 @@ NEST_X0, NEST_X1 = -IN_X, -0.04
 NEST_Y1 = -IN_Y + 0.56
 NEST_TRAY_R, NEST_TRAY_W = 1.07, 1.00   # room side, wall side
 NEST_LID_W, NEST_LID_R = 1.62, 1.44
+NEST_LID_SWING = 0.63       # 36.1 deg. The grip on the free edge reaches
+                            # the ceiling at 38.2, measured on the built
+                            # mesh: 248 mm of headroom over the hinge and a
+                            # 608 mm slab swinging up off its back edge.
+                            # Same 2 deg margin the folding leaf was given.
 
 # Droppings grid: the hatch half of the floor, clear of the door.
 GRID_X0, GRID_X1 = -IN_X, 0.26
@@ -1956,19 +1961,25 @@ def part_nest(m):
     # They are ADDED, not swapped for the fringe. The two are different
     # things doing different jobs and 30 shows the green mesh of the nest
     # floor through the gap between the red flaps.
-    for sx in (-1, 1):
-        out.append(box('shutter_%d' % sx, ((w - 0.030) / 2, 0.006, 0.300),
-                       (xc + sx * (w + 0.030) / 4, yr + 0.008, F + 1.195), m['red']))
+    # They are built with the LID, further down, not here: they are fixed to
+    # its free edge and go over with it when it opens.
 
-    # "Nest roof half-opens inside for cleaning": two leaves on a centre
-    # hinge, not one slab - and the door-side one is a part of its own, so
-    # the configurator can actually half-open it.
-    leaf = (w - 0.014) / 2
-    out.append(bar_between('lid_x-1', (xc - (leaf + 0.014) / 2, yw + 0.012, F + NEST_LID_W),
-                           (xc - (leaf + 0.014) / 2, yr + 0.060, F + NEST_LID_R),
-                           leaf, 0.022, m['nest_board']))
-    out.append(bar_between('hinge', (xc, yw + 0.012, F + NEST_LID_W + 0.014),
-                           (xc, yr + 0.060, F + NEST_LID_R + 0.014), 0.030, 0.016, m['zinc']))
+    # ONE galvanised slab on a hinge along its WALL edge, opening up and
+    # over. The barrel is part of the host, as a hinge pin is.
+    #
+    # This was two leaves of brown ply on a centre hinge until the
+    # photograph of the nest OPEN was looked at. That design rested on a
+    # single line of spec - "Nest roof half-opens inside for cleaning" -
+    # and "half-opens" was read as "splits in half". It is the only entry
+    # in that list with NO German original recorded beside it, where every
+    # neighbour keeps one: Schiebefenster mit Schutzgitter, Abroll-
+    # Familienlegenest, Nestaustrieb, Ausstiegsklappe, Sitzstangenleiter.
+    # The photograph shows one slab, grey sheet not brown board, standing
+    # up and back off a hinge line along the wall edge, with the red
+    # shutters fixed to its free edge and hanging down the far side.
+    out.append(detail.prism('hinge', (NEST_X0, yw + 0.012, F + NEST_LID_W + 0.014),
+                            (NEST_X1, yw + 0.012, F + NEST_LID_W + 0.014),
+                            0.016, m['zinc'], segs=10))
 
     # Round galvanised TUBE legs, as 30 shows - four of them, not posts.
     for sx in (-1, 1):
@@ -1996,11 +2007,26 @@ def part_nest(m):
             out.append(box('appbkt_%d%d' % (i, sx), (0.040, 0.030, 0.090),
                            (xc + sx * (w / 2 - 0.10), yr + dy, F + 0.86), m['zinc']))
 
-    lx = xc + (leaf + 0.014) / 2
-    lid = [bar_between('lid_x1', (lx, yw + 0.012, F + NEST_LID_W),
-                       (lx, yr + 0.060, F + NEST_LID_R), leaf, 0.022, m['nest_board']),
-           box('lid_grip', (0.11, 0.022, 0.030), (lx + leaf / 2 - 0.09, yr + 0.040,
+    # The left window's REVEAL stands 8 mm proud of the wall face the nest is
+    # pushed against (x -1.200..-1.152 against IN_X 1.16), so the lid is held
+    # 9 mm off that end rather than built through it. The carcass's own share
+    # of that overlap - 'front' and 'end_x-1' both run to -1.160 - is older
+    # than this change and is what ('nest', 'windows') in EXPECTED covers;
+    # it is recorded as G-023 rather than quietly widened to cover the lid
+    # too. A moving part sweeping through a window reveal is not something
+    # to exempt.
+    lx0 = NEST_X0 + 0.009
+    lw, lxc = NEST_X1 - lx0, (lx0 + NEST_X1) / 2
+    lid = [bar_between('lid', (lxc, yw + 0.012, F + NEST_LID_W),
+                      (lxc, yr + 0.060, F + NEST_LID_R), lw, 0.022, m['zinc_sheet']),
+           box('lid_grip', (0.11, 0.022, 0.030), (lxc, yr + 0.040,
                                                   F + NEST_LID_R + 0.024), m['zinc'])]
+    # The two RED shutters - the "manueller Nestaustrieb" the product page
+    # names - hang in front of the fringe on the lid's free edge, so they
+    # travel with it. They are the only strong colour in the interior.
+    for sx in (-1, 1):
+        lid.append(box('shutter_%d' % sx, ((lw - 0.030) / 2, 0.006, 0.300),
+                       (lxc + sx * (lw + 0.030) / 4, yr + 0.008, F + 1.195), m['red']))
     return {'nest': join_part('nest', out),
             'nest_lid': join_part('nest_lid', lid)}
 
@@ -2347,23 +2373,21 @@ def openings():
     # set by the window above it, not by the hole below it.
     out.append(_slide('pop_hole_auto_leaf', 'pop_hole_auto',
                       (0.0, 0.0, AUTO_LIFT), 'popHole'))
-    # The nest lid hinges on a line that FALLS towards the room, so this one
-    # axis is not a Blender axis. Taking it off the geometry instead of
-    # rounding it to +Y is what keeps the leaf on its hinge as it lifts: a
-    # rounded axis would tear it 0.18 m clear at the far end.
-    y0, y1 = -IN_Y + 0.012, NEST_Y1 + 0.060
-    dy, dz = y1 - y0, NEST_LID_R - NEST_LID_W
-    n = math.hypot(dy, dz)
-    # Fifty degrees, not seventy-two. Past about 52 the lid runs into the
-    # roof - which the audit found, and which is simply true of the real
-    # one: the roof falls towards this corner and there is nowhere else for
-    # the lid to go. It went unnoticed because the interior view takes the
-    # roof OFF, so the only view the lid can be seen in is the one view
-    # where there is nothing for it to hit.
+    # ONE slab, hinged along its WALL edge and opening up and over, so this
+    # axis IS a Blender axis: +X. The sense is positive because the free
+    # edge lies at +Y of the pivot and a right-handed turn about +X carries
+    # +Y towards +Z. It was a tilted front-to-back axis through the middle
+    # while the lid was two leaves folding sideways; the photograph of the
+    # nest open settled that. See G-022.
+    #
+    # NEST_LID_SWING, not the 50 degrees the folding leaf had: the roof
+    # falls towards this corner and there is only 238 mm of headroom over
+    # the lid. Swinging a 608 mm slab up off its back edge spends that fast
+    # - the grip on the free edge is the first thing to reach the ceiling.
     out.append(_hinge('nest_lid', 'nest',
-                      ((NEST_X0 + NEST_X1) / 2, (y0 + y1) / 2,
-                       FLOOR_Z + (NEST_LID_W + NEST_LID_R) / 2 + 0.014),
-                      (0.0, dy / n, dz / n), -0.87, 'nestLid'))
+                      ((NEST_X0 + NEST_X1) / 2, -IN_Y + 0.012,
+                       FLOOR_Z + NEST_LID_W + 0.014),
+                      (1.0, 0.0, 0.0), NEST_LID_SWING, 'nestLid'))
     return out
 
 

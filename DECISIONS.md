@@ -1363,3 +1363,42 @@ suite has no instrument for. It was found by a person looking at the model
 and asking whether the shape was right. That remains the only method that
 finds this class, and it is a reason to keep showing renders to someone, not
 a reason to add a fifth audit.
+
+## D-118 · A paraphrase is not a source
+
+**2026-12-18 · after Phase 04, found by eye**
+The nest lid was two leaves of brown ply folding sideways on a centre hinge.
+It is one galvanised slab hinged along its **wall edge**, opening up and
+over, with the red shutters fixed to its free edge so they travel with it.
+
+All of it rested on one line in `reference/spec-huehnerbaron-40.md`:
+
+> Nest roof half-opens inside for cleaning.
+
+"half-opens" was read as "splits in half". That line is the **only entry in
+that Fittings list with no German original recorded beside it** — every
+neighbour keeps one: *Schiebefenster mit Schutzgitter*,
+*Abroll-Familienlegenest*, *Nestaustrieb*, *Ausstiegsklappe*,
+*Sitzstangenleiter*. A paraphrase with no source behind it was carrying four
+decisions: how many leaves, which axis, what material, and whether the
+shutters move.
+
+**The rule:** where a spec line in this repository has no original recorded
+beside it, it is a note, not a source, and it does not get to settle
+geometry on its own. The source line is kept and annotated rather than
+rewritten — it is a record of what the page said, and the correction belongs
+beside it, not on top of it.
+
+**What the model cannot do.** The lid swings 36.1°, not the ~120° the
+photograph shows. There are 248 mm of headroom over the hinge and `lid_grip`
+reaches the ceiling at 38.2°, measured. Opening it further means the nest
+sits lower, which is **G-011** and still the owner's to decide. The limit is
+recorded as a measurement, not presented as the real thing.
+
+**And one exemption not taken.** Re-attributing the lid to its own part
+surfaced an 8 mm overlap with the left window's reveal that
+`('nest', 'windows')` in `EXPECTED` had been covering all along. The lid was
+moved 9 mm clear instead of adding `('nest_lid', 'windows')` beside it: a
+carcass resting against a reveal is not a moving part sweeping through one.
+The carcass's own share is **G-023**, open, because the cure is to move a
+researched position.

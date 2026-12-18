@@ -156,6 +156,36 @@ Re-verified after the change: audit 0 unexpected, audit_deep 35 / 0 outside
 in 275 groups unchanged, manifest changed in `kitBytes` only, Vitest 109,
 build clean.
 
+## G-022 and G-023, the nest lid
+
+The owner photographed the nest OPEN and said it was different. It was, in
+four ways at once: the lid was SPLIT with half of it welded into the static
+nest, it folded SIDEWAYS on a centre hinge, it was brown ply where the
+photographs show galvanised sheet, and the red shutters sat in the static
+part so they never moved. It is now one zinc_sheet slab hinged along its
+wall edge on a plain +X axis, with the shutters carried on it.
+
+All four rested on one unsourced paraphrase - "Nest roof half-opens inside
+for cleaning" - the only line in that list with no German original beside
+it. See D-118.
+
+**It swings 36.1 degrees, not the ~120 the photograph shows.** 248 mm of
+headroom over the hinge; `lid_grip` reaches the ceiling at 38.2, measured on
+the built mesh. Going further means lowering the nest, which is G-011 and
+not settled.
+
+**G-023 is open and deliberately unfixed.** Giving the lid its own part
+surfaced an 8 mm overlap with the left window's reveal that
+`('nest', 'windows')` in EXPECTED had been covering. The lid was held 9 mm
+clear rather than exempted; the carcass still passes through it, and the
+cure moves a researched position.
+
+Re-verified: audit 0 unexpected, **nothing added to EXPECTED**; audit_deep
+35 penetrations, 0 outside it; audit_mount 867 of 867 measured, 0 floating /
+0 inside out / 0 duplicate; check_attachment nest_lid **improved** - host
+gap 2.47 -> 0.00 flat at every pose, axis 8.02 -> 5.58; forensic 650 rows in
+273 groups; manifest still 6 openings; Vitest 112; build clean.
+
 ## Next action
 
 Present Phase 04 and wait for release approval. Four things still need the

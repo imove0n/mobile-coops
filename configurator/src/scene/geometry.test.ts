@@ -97,16 +97,23 @@ describe('G-001 the exterior pop hole, after Phase 01', () => {
 
 describe('G-002 the nesting assembly', () => {
   /**
-   * 8.02 mm is the hinge bar's own half-section and 2.47 mm is clearance,
-   * which is why the series is FLAT: a defect grows through the travel,
-   * and this does not move at all. Phase 00 ranked the number without
-   * asking what it was made of; the flatness is the argument, so it is
-   * the thing to hold on to.
+   * The FLATNESS is the argument, and it always was: a defect grows through
+   * the travel and this does not move at all. Phase 00 ranked the raw
+   * number without asking what it was made of.
+   *
+   * The constants changed on 2026-12-18 when the lid stopped being two
+   * leaves folding sideways and became one slab hinged along its wall edge
+   * (G-022). They changed the right way. The gap to the host was 2.47 mm of
+   * clearance against a hinge bar lying ON the lid; it is now 0.00 - the
+   * slab rests on the carcass the whole way round - and the hinge axis sits
+   * 5.58 mm from the leaf where it sat 8.02. Both are held here so neither
+   * can quietly drift back.
    */
-  it('turns on its bar: the gap does not change through the travel', () => {
+  it('turns on its hinge: the gap does not change through the travel', () => {
     const s = leaf('nest_lid').series
     expect(Math.max(...s) - Math.min(...s)).toBeLessThan(0.01)
-    expect(leaf('nest_lid').worstGapMm).toBeCloseTo(2.47, 2)
+    expect(leaf('nest_lid').worstGapMm).toBeCloseTo(0.0, 2)
+    expect(leaf('nest_lid').axisToLeafMm).toBeLessThan(6)
   })
 
   it('and every leaf was swept over the whole travel, not just shut', () => {

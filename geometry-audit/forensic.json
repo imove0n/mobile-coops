@@ -14,9 +14,9 @@
     "feeder": 32,
     "kotrost": 142,
     "light": 24,
-    "nest": 90,
+    "nest": 84,
     "nest_lever": 8,
-    "nest_lid": 4,
+    "nest_lid": 8,
     "nest_slider": 8,
     "perches": 42,
     "pop_hole": 34,
@@ -5364,24 +5364,24 @@
     },
     {
       "part": "nest_lid",
-      "a": "lid_x1",
+      "a": "lid",
       "b": "lid_grip",
       "facePairs": 4,
       "depthMm": 10.83,
       "at": [
-        -0.075,
+        -0.6505,
         -0.521,
         1.699
       ]
     },
     {
       "part": "nest_lid",
-      "a": "lid_x1",
+      "a": "lid",
       "b": "lid_grip",
       "facePairs": 4,
       "depthMm": 10.83,
       "at": [
-        -0.075,
+        -0.6505,
         -0.521,
         1.699
       ]
@@ -5389,23 +5389,23 @@
     {
       "part": "nest_lid",
       "a": "lid_grip",
-      "b": "lid_x1",
+      "b": "lid",
       "facePairs": 4,
       "depthMm": 10.83,
       "at": [
-        -0.075,
+        -0.6505,
         -0.521,
         1.699
       ]
     },
     {
       "part": "nest_lid",
-      "a": "lid_x1",
+      "a": "lid",
       "b": "lid_grip",
       "facePairs": 4,
       "depthMm": 10.83,
       "at": [
-        -0.075,
+        -0.6505,
         -0.521,
         1.699
       ]
@@ -9107,102 +9107,6 @@
       ]
     },
     {
-      "part": "nest",
-      "a": "front",
-      "b": "shutter_-1",
-      "facePairs": 6,
-      "depthMm": 6.0,
-      "at": [
-        -0.615,
-        -0.545,
-        1.295
-      ]
-    },
-    {
-      "part": "nest",
-      "a": "front",
-      "b": "shutter_1",
-      "facePairs": 6,
-      "depthMm": 6.0,
-      "at": [
-        -0.585,
-        -0.545,
-        1.295
-      ]
-    },
-    {
-      "part": "nest",
-      "a": "front",
-      "b": "shutter_-1",
-      "facePairs": 6,
-      "depthMm": 6.0,
-      "at": [
-        -0.615,
-        -0.545,
-        1.295
-      ]
-    },
-    {
-      "part": "nest",
-      "a": "front",
-      "b": "shutter_1",
-      "facePairs": 6,
-      "depthMm": 6.0,
-      "at": [
-        -0.585,
-        -0.545,
-        1.295
-      ]
-    },
-    {
-      "part": "nest",
-      "a": "shutter_-1",
-      "b": "front",
-      "facePairs": 6,
-      "depthMm": 6.0,
-      "at": [
-        -0.615,
-        -0.545,
-        1.295
-      ]
-    },
-    {
-      "part": "nest",
-      "a": "shutter_1",
-      "b": "front",
-      "facePairs": 6,
-      "depthMm": 6.0,
-      "at": [
-        -0.585,
-        -0.545,
-        1.295
-      ]
-    },
-    {
-      "part": "nest",
-      "a": "front",
-      "b": "shutter_-1",
-      "facePairs": 6,
-      "depthMm": 6.0,
-      "at": [
-        -0.615,
-        -0.545,
-        1.295
-      ]
-    },
-    {
-      "part": "nest",
-      "a": "front",
-      "b": "shutter_1",
-      "facePairs": 6,
-      "depthMm": 6.0,
-      "at": [
-        -0.585,
-        -0.545,
-        1.295
-      ]
-    },
-    {
       "part": "roof",
       "a": "roof_drip_f",
       "b": "fascia_s_0",
@@ -12416,54 +12320,6 @@
         -0.3901,
         1.52,
         0.131
-      ]
-    },
-    {
-      "part": "nest",
-      "a": "lid_x-1",
-      "b": "hinge",
-      "facePairs": 6,
-      "depthMm": 3.97,
-      "at": [
-        -0.615,
-        -0.4923,
-        1.6963
-      ]
-    },
-    {
-      "part": "nest",
-      "a": "lid_x-1",
-      "b": "hinge",
-      "facePairs": 6,
-      "depthMm": 3.97,
-      "at": [
-        -0.615,
-        -0.4923,
-        1.6963
-      ]
-    },
-    {
-      "part": "nest",
-      "a": "hinge",
-      "b": "lid_x-1",
-      "facePairs": 6,
-      "depthMm": 3.97,
-      "at": [
-        -0.615,
-        -0.4923,
-        1.6963
-      ]
-    },
-    {
-      "part": "nest",
-      "a": "lid_x-1",
-      "b": "hinge",
-      "facePairs": 6,
-      "depthMm": 3.97,
-      "at": [
-        -0.615,
-        -0.4923,
-        1.6963
       ]
     },
     {
@@ -31517,8 +31373,8 @@
       "edgesUsedByThreeOrMoreFaces": 0,
       "boundaryEdges": 0,
       "coplanarFacePairs": 1,
-      "faces": 1266,
-      "verts": 1176
+      "faces": 1224,
+      "verts": 1140
     },
     "nest_lever": {
       "zeroAreaFaces": 0,
@@ -31537,8 +31393,8 @@
       "edgesUsedByThreeOrMoreFaces": 0,
       "boundaryEdges": 0,
       "coplanarFacePairs": 0,
-      "faces": 52,
-      "verts": 48
+      "faces": 104,
+      "verts": 96
     },
     "nest_slider": {
       "zeroAreaFaces": 0,
@@ -32604,13 +32460,13 @@
     },
     {
       "part": "nest_lid",
-      "a": "lid_x",
+      "a": "lid",
       "b": "lid_grip",
       "count": 3,
       "worstMm": 10.83,
-      "example": "lid_x1 / lid_grip",
+      "example": "lid / lid_grip",
       "at": [
-        -0.075,
+        -0.6505,
         -0.521,
         1.699
       ]
@@ -32618,12 +32474,12 @@
     {
       "part": "nest_lid",
       "a": "lid_grip",
-      "b": "lid_x",
+      "b": "lid",
       "count": 1,
       "worstMm": 10.83,
-      "example": "lid_grip / lid_x1",
+      "example": "lid_grip / lid",
       "at": [
-        -0.075,
+        -0.6505,
         -0.521,
         1.699
       ]
@@ -34085,32 +33941,6 @@
       ]
     },
     {
-      "part": "nest",
-      "a": "front",
-      "b": "shutter",
-      "count": 6,
-      "worstMm": 6.0,
-      "example": "front / shutter_-1",
-      "at": [
-        -0.615,
-        -0.545,
-        1.295
-      ]
-    },
-    {
-      "part": "nest",
-      "a": "shutter",
-      "b": "front",
-      "count": 2,
-      "worstMm": 6.0,
-      "example": "shutter_-1 / front",
-      "at": [
-        -0.615,
-        -0.545,
-        1.295
-      ]
-    },
-    {
       "part": "roof",
       "a": "roof_drip_f",
       "b": "fascia_s",
@@ -35044,32 +34874,6 @@
         -0.3901,
         1.52,
         0.131
-      ]
-    },
-    {
-      "part": "nest",
-      "a": "lid_x-",
-      "b": "hinge",
-      "count": 3,
-      "worstMm": 3.97,
-      "example": "lid_x-1 / hinge",
-      "at": [
-        -0.615,
-        -0.4923,
-        1.6963
-      ]
-    },
-    {
-      "part": "nest",
-      "a": "hinge",
-      "b": "lid_x-",
-      "count": 1,
-      "worstMm": 3.97,
-      "example": "hinge / lid_x-1",
-      "at": [
-        -0.615,
-        -0.4923,
-        1.6963
       ]
     },
     {
