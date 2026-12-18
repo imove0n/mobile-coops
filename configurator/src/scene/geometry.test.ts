@@ -114,3 +114,39 @@ describe('G-002 the nesting assembly', () => {
     expect(attachment.rows).toHaveLength(6)
   })
 })
+
+describe('G-021 the nest cheeks are cut to the lid', () => {
+  /**
+   * This one is a SOURCE assertion, not a measurement, and deliberately so.
+   *
+   * A cheek that is too tall penetrates nothing, touches the lid correctly
+   * at the hinge end, and is a closed, correctly wound solid - so every
+   * instrument that writes the JSON above passes it, and would pass it at
+   * any height. There is no measured number to assert. What can be held in
+   * place is the SHAPE: that the cheek is an extruded profile rather than a
+   * box, and that its top edge is still derived from the lid constants
+   * instead of being pinned to a literal that the lid could drift away from.
+   */
+  const parts = readFileSync(join(AUDIT, '..', 'blender', 'parts.py'), 'utf8')
+  const nest = parts.slice(parts.indexOf('def part_nest('),
+                           parts.indexOf('def part_kotrost('))
+
+  it('builds them with plate_x, not box', () => {
+    expect(nest).toMatch(/plate_x\('end_x%d' % sx/)
+    expect(nest).not.toMatch(/box\('end_x/)
+  })
+
+  it('takes the top edge from the lid, so the two cannot drift apart', () => {
+    expect(nest).toMatch(/lid_fall = \(NEST_LID_R - NEST_LID_W\)/)
+    expect(nest).toMatch(/cheek_r = cheek_w \+ lid_fall \* \(yr - yw\)/)
+  })
+
+  it('and plate_x still winds its caps the way box does', () => {
+    const plate = parts.slice(parts.indexOf('def plate_x('),
+                              parts.indexOf('def bar_between('))
+    // -x cap reversed, +x cap forward: the same pattern as box()'s
+    // (3, 2, 1, 0) and (4, 5, 6, 7). 163 pieces were once built inside out.
+    expect(plate).toMatch(/range\(n - 1, -1, -1\)/)
+    expect(plate).toMatch(/range\(n, 2 \* n\)/)
+  })
+})

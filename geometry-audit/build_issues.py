@@ -422,6 +422,19 @@ add(id='G-020', component='Wheel hub stub', mesh='wheels / hub_arm_y-1, hub_arm_
     verification='The two browser frames above, taken at the lowest angle the controls allow.',
     status='INTENTIONAL_CONNECTION')
 
+add(id='G-021', component='Nest side cheeks', mesh='nest / end_x-1, end_x1',
+    classification='D', severity='HIGH',
+    summary='The cheeks were RECTANGLES under a lid that falls 16.5 degrees, so each one stood 153 mm proud of the lid at the room side and the lid cut a diagonal across its face.',
+    detail='box() gave each cheek a flat top at z 1.850 across the full 560 mm depth. The lid runs from z 1.874 at the wall down to z 1.708 at the room side. At the wall that is right - the lid laps 12.6 mm over the ply. At the front the cheek stood 153.2 mm ABOVE the lid underside, so a band of brown phenolic ran along above a sloping grey board, and from inside the coop the lid read as a bar slicing diagonally across the cheek. The real part in 30-Q0040-SP-05-nestaustrieb.jpg is a trapezoid cut to the board it carries.',
+    affectedConfigurations='all 192 - the nest is in every one',
+    affectedAnimationStates='all; the defect is static',
+    evidence=['qa/geometry/compare/nest-cheek-before.png', 'qa/geometry/compare/nest-cheek-after.png'],
+    referenceEvidence='30-Q0040-SP-05-nestaustrieb.jpg: the cheek is tall at the wall, short at the front, its top edge parallel to the lid.',
+    rootCause='A box where the part is a trapezoid. Nothing in the suite could find it: a cheek 153 mm too tall penetrates nothing, touches the lid correctly at the hinge end, and is a closed, correctly wound solid, so the intersection, attachment, winding and duplicate tests all pass it and would pass it at any height. It is dimensionally wrong while being topologically perfect.',
+    proposedCorrection='APPLIED. A new plate_x() helper extrudes a (y, z) profile along x; the cheek becomes a trapezoid 580 mm at the wall and 414 mm at the front, its top edge derived from NEST_LID_W/NEST_LID_R so it stays parallel to the lid if either moves. No researched dimension changes: tray, lid, legs, hinge and footprint are untouched.',
+    verification='Measured on the built mesh: clearance under the lid is -12.6 mm at BOTH ends, where it was -12.6 and +153.2. Signed volume positive, piece closed. audit 0 unexpected; audit_deep 35 penetrations, 0 outside EXPECTED; audit_mount 0 floating / 0 inside out / 0 duplicate; check_attachment nest_lid unchanged at 8.02 / 2.47 flat; forensic 653 rows in 275 groups, unchanged. Manifest changed in kitBytes only.',
+    status='FIXED')
+
 classified = []
 for g in forensic['groups']:
     key = (g['part'], g['a'], g['b'])

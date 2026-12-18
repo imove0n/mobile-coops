@@ -420,6 +420,31 @@ cable). G-020 accepted after testing the claim that nobody can see it.
 192 configurations, 0 unexpected intersections, nothing added to
 `EXPECTED`, manifest byte-identical apart from `kitBytes`, Vitest 109.
 
+## G-021, found by eye after Phase 04
+
+The user looked at the nest from inside the coop and asked whether the shape
+was right. It was not. The side cheeks were rectangles - flat-topped at
+z 1.850 across the full 560 mm depth - under a lid that falls 16.5 degrees,
+so each cheek stood **153.2 mm proud of the lid at the room side** and the
+lid's edge cut a diagonal across the cheek's face. The real part is a
+trapezoid: 580 mm at the wall, 414 mm at the front.
+
+Fixed with a new `plate_x()` helper that extrudes a `(y, z)` profile along x.
+Clearance under the lid is now **-12.6 mm at both ends**, where it was -12.6
+and +153.2. No researched dimension moved.
+
+**Four instruments pass this defect and always would.** A cheek that is too
+tall penetrates nothing, touches the lid correctly, and is a closed,
+correctly wound solid: `audit`, `audit_deep`, `audit_mount` and
+`check_attachment` are all satisfied by it. Dimensionally wrong,
+topologically perfect. See D-117.
+
+Re-verified after the change: audit 0 unexpected, audit_deep 35 / 0 outside
+`EXPECTED`, audit_mount 0 floating / 0 inside out / 0 duplicate with 868 of
+868 measured, check_attachment unchanged on all six leaves, forensic 653 rows
+in 275 groups unchanged, manifest changed in `kitBytes` only, Vitest 109,
+build clean.
+
 ## Next action
 
 Present Phase 04 and wait for release approval. Four things still need the

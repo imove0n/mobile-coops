@@ -286,6 +286,28 @@ def box(name, size, centre, material=None):
     return mesh_obj(name, v, f, material)
 
 
+def plate_x(name, profile, x, t, material=None):
+    """A flat plate of thickness t facing along x, cut to a (y, z) profile.
+
+    The profile runs anticlockwise seen from +x - that is, +y before +z -
+    so the two caps and the rim all come out wound outward. box() builds
+    its faces in exactly this pattern, bottom reversed and top forward.
+
+    Handedness here is invisible in the outline, which is what makes it
+    dangerous: 163 pieces sat in precisely the right place with their
+    normals pointing into the solid until audit_mount.py measured the
+    signed volume of every closed piece in the kit.
+    """
+    n = len(profile)
+    verts = ([(x - t / 2, y, z) for y, z in profile] +
+             [(x + t / 2, y, z) for y, z in profile])
+    faces = [tuple(range(n - 1, -1, -1)), tuple(range(n, 2 * n))]
+    for i in range(n):
+        j = (i + 1) % n
+        faces.append((i, j, n + j, n + i))
+    return mesh_obj(name, verts, faces, material)
+
+
 def bar_between(name, p0, p1, w, h, material=None, up=(0.0, 0.0, 1.0)):
     """A box spanning p0..p1, built already oriented.
 
@@ -1890,9 +1912,30 @@ def part_nest(m):
     # is a close-up of this box: the sides are the same brown phenolic board
     # as the back panel behind the egg hatch, bolted at the corners, and the
     # ply edge shows light tan at every cut.
+    #
+    # And they are TRAPEZOIDS, not rectangles. The lid falls 16.5 degrees
+    # from the wall to the room side; a cheek with a flat top stands proud
+    # of it. At F + 1.60 the wall end is right - the lid laps 13 mm over
+    # the ply - but the room end stood 153 mm ABOVE the lid, so a band of
+    # brown board ran along above a sloping grey one and the lid's edge cut
+    # diagonally across the cheek's face. 30-...-nestaustrieb shows the
+    # cheek cut to the board it carries: 580 mm at the wall, 414 mm at the
+    # front, top edge parallel to the lid.
+    #
+    # Nothing in the audit suite was ever going to find this. A cheek that
+    # is 153 mm too tall penetrates nothing, touches the lid correctly at
+    # the hinge end, and is a closed, correctly wound solid - so the
+    # intersection, attachment, winding and duplicate tests all pass it,
+    # and would pass it at any height. It is dimensionally wrong while
+    # being topologically perfect, and only looking at it finds that.
+    lid_fall = (NEST_LID_R - NEST_LID_W) / ((yr + 0.060) - (yw + 0.012))
+    cheek_z0, cheek_w = F + 1.02, F + 1.60
+    cheek_r = cheek_w + lid_fall * (yr - yw)
     for sx, x in ((-1, NEST_X0), (1, NEST_X1)):
-        out.append(box('end_x%d' % sx, (0.020, yr - yw, 0.58),
-                       (x - sx * 0.010, (yw + yr) / 2, F + 1.31), m['ply']))
+        out.append(plate_x('end_x%d' % sx,
+                           ((yw, cheek_z0), (yr, cheek_z0),
+                            (yr, cheek_r), (yw, cheek_w)),
+                           x - sx * 0.010, 0.020, m['ply']))
     out.append(box('front', (w, 0.022, 0.160), (xc, yr, F + 1.08), m['nest_board']))
     # A slitted green PVC curtain over the entrance, so the nest is dark
     # enough that a hen will use it. Hangs on the ROOM side: in the photo

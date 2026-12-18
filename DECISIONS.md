@@ -1339,3 +1339,27 @@ and the only thing holding that in place was a report nobody runs.
 mounting check measured a neighbour for every piece, so it cannot pass by
 having nothing to measure. A correction made in one phase can no longer come
 undone quietly in the next.
+
+## D-117 · The cheeks are trapezoids, cut to the lid
+
+**2026-12-18 · after Phase 04, found by eye**
+The nest's side cheeks were `box()` — rectangles, flat-topped at z 1.850
+across the full 560 mm depth — under a lid that falls 16.5° from the wall to
+the room side. At the wall that is correct and the lid laps 12.6 mm over the
+ply; at the front the cheek stood **153.2 mm above the lid**, so from inside
+the coop the lid read as a bar slicing diagonally across a tall brown panel.
+
+**The rule:** a part whose top carries a sloping board is cut to that board.
+`plate_x()` extrudes a `(y, z)` profile along x, and the cheek's top edge is
+derived from `NEST_LID_W`/`NEST_LID_R`, so it stays parallel to the lid if
+either ever moves. 580 mm at the wall, 414 mm at the front.
+
+**What this says about the audit suite.** Four instruments pass this defect
+and always would. A cheek 153 mm too tall penetrates nothing, touches the lid
+correctly at the hinge end, and is a closed, correctly wound solid, so the
+intersection, attachment, winding and duplicate tests are all satisfied. It
+is *dimensionally wrong while being topologically perfect* — a class the
+suite has no instrument for. It was found by a person looking at the model
+and asking whether the shape was right. That remains the only method that
+finds this class, and it is a reason to keep showing renders to someone, not
+a reason to add a fifth audit.

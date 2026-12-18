@@ -426,15 +426,15 @@
     {
       "a": "nest",
       "b": "nest_lid",
-      "depthMm": 6.56,
+      "depthMm": 5.47,
       "kind": "swept",
-      "at": "10/36 of travel",
+      "at": "0/36 of travel",
       "expected": true,
       "example": "starter.skids",
       "where": [
-        -0.06,
-        -0.551,
-        1.849
+        -0.5915,
+        -1.0934,
+        1.8801
       ]
     },
     {
