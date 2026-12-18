@@ -1,5 +1,5 @@
 {
-  "phase": "00",
+  "phase": "01",
   "baselineCommit": "463cb2b",
   "branch": "mechanical/visual-polish",
   "generated": "2026-12-18",
@@ -8,13 +8,13 @@
       "id": "MV-001",
       "title": "Red shutters hang 98.5 mm clear of the lid they are fixed to",
       "severity": "HIGH",
-      "status": "OPEN",
+      "status": "FIXED",
       "briefIssue": 3,
       "evidence": [
         "qa/mechanical/06-lids-open.png",
         "measured on the built mesh"
       ],
-      "measurement": "shutter top z 1.5950; lid underside at that y z 1.6935; gap 98.5 mm; shutter thickness 6 mm",
+      "measurement": "shutter top z 1.5950; lid underside at that y z 1.6935; gap 98.5 mm; shutter thickness 6 mm | FIXED Phase 01: the shutters now reach the panel. Top is roof(ysh)-0.011, bottom unchanged, so they grew 100 mm to 400 mm rather than sliding up, plus a folded lip clamped under the panel. check_attachment: nest_lid gap to host 0.00 mm, flat at every pose.",
       "rootCause": "The shutters were moved into the moving part in 463cb2b so they travel with the lid, but their POSITION was left alone deliberately - it is tied to a photograph-scaling note in parts.py that other geometry is derived from. Rigidly bound, visually detached.",
       "proposed": "Join them to the lid's free edge. Touching the z extent touches the scale reference the nest lever was derived from, so it needs deciding, not assuming.",
       "blocked": false
@@ -115,6 +115,34 @@
       "measurement": "canvas has only __reactFiber$/__reactProps$; no __r3f. A fiber walk did not reach the R3F store.",
       "rootCause": "R3F 9 does not attach the store to the canvas element.",
       "proposed": "Blocks draw-call counts and live toggles. Decide whether to expose a handle in dev builds only.",
+      "blocked": true
+    },
+    {
+      "id": "MV-009",
+      "title": "The red shutters are rigid, so they project instead of hanging",
+      "severity": "MEDIUM",
+      "status": "OPEN",
+      "briefIssue": 3,
+      "evidence": [
+        "qa/mechanical/06-lids-open.png"
+      ],
+      "measurement": "At the full 54.4 deg the shutters stand out from the leaf as a flat plane. The photograph has them hanging down the far side under their own weight.",
+      "rootCause": "They are rigidly bound to nest_lid, which is correct for attachment and wrong for behaviour. Brief Step 4 asks the free portion to respond to gravity.",
+      "proposed": "Either a seventh entry in openings[] hinging them on nest_lid - which touches the manifest CONTRACT, currently 6 openings - or counter-rotation in the viewer driven by the leaf's angle. Not done unilaterally; the contract is protected.",
+      "blocked": false
+    },
+    {
+      "id": "MV-010",
+      "title": "Leaf opens 54.4 deg where the photograph shows roughly 120",
+      "severity": "LOW",
+      "status": "OPEN",
+      "briefIssue": 1,
+      "evidence": [
+        "measured on the built mesh"
+      ],
+      "measurement": "300 mm of headroom over the seam; lid_grip on the free edge reaches the ceiling at 56.6 deg. Set to 54.4 with the same 2 deg margin the old leaf had. Hinging at the seam rather than the wall edge already raised this from 36.1.",
+      "rootCause": "How high the nest sits. G-011.",
+      "proposed": "Blocked on G-011, which is the owner's decision.",
       "blocked": true
     }
   ]

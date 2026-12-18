@@ -113,7 +113,12 @@ describe('G-002 the nesting assembly', () => {
     const s = leaf('nest_lid').series
     expect(Math.max(...s) - Math.min(...s)).toBeLessThan(0.01)
     expect(leaf('nest_lid').worstGapMm).toBeCloseTo(0.0, 2)
-    expect(leaf('nest_lid').axisToLeafMm).toBeLessThan(6)
+    // 9.50 mm, and that is the leaf's OWN half-thickness, not a gap. The
+    // hinge barrel now sits on the seam in the panel's mid-plane, so the
+    // nearest vertex of a 22 mm board is 11 mm away by construction. It
+    // was 5.58 while the hinge stood proud of the panel's top face. What
+    // this holds is that the axis stays INSIDE the leaf it turns.
+    expect(leaf('nest_lid').axisToLeafMm).toBeLessThan(12)
   })
 
   it('and every leaf was swept over the whole travel, not just shut', () => {
@@ -143,9 +148,16 @@ describe('G-021 the nest cheeks are cut to the lid', () => {
     expect(nest).not.toMatch(/box\('end_x/)
   })
 
-  it('takes the top edge from the lid, so the two cannot drift apart', () => {
-    expect(nest).toMatch(/lid_fall = \(NEST_LID_R - NEST_LID_W\)/)
-    expect(nest).toMatch(/cheek_r = cheek_w \+ lid_fall \* \(yr - yw\)/)
+  it('takes its whole top edge from the roof line, not from literals', () => {
+    expect(nest).toMatch(/LA, LB, \(seam_y, seam_z\) = nest_roof\(\)/)
+    expect(nest).toMatch(/\(yr, roof\(yr\) - CLEAR\)/)
+  })
+
+  it('and the top edge is STEPPED, because the roof is two panels', () => {
+    // Four corners would be the old straight trapezoid. The stepped
+    // profile needs six, and both seam points must be in it.
+    expect(nest).toMatch(/\(seam_y, roof\(seam_y\) - CLEAR\)/)
+    expect(nest).toMatch(/\(seam_y, roof\(seam_y, STEP\) - CLEAR\)/)
   })
 
   it('and plate_x still winds its caps the way box does', () => {
@@ -155,5 +167,38 @@ describe('G-021 the nest cheeks are cut to the lid', () => {
     // (3, 2, 1, 0) and (4, 5, 6, 7). 163 pieces were once built inside out.
     expect(plate).toMatch(/range\(n - 1, -1, -1\)/)
     expect(plate).toMatch(/range\(n, 2 \* n\)/)
+  })
+})
+
+describe('G-022 the roof is two panels and the leaf hinges on their seam', () => {
+  /**
+   * 30-Q0040-SP-05-nestaustrieb shows a fixed REAR panel overhanging a
+   * moving FRONT one. The spec line "Nest roof half-opens inside for
+   * cleaning" was right; what was misread was which half. These hold the
+   * structure so it cannot quietly go back to one slab.
+   */
+  const parts = readFileSync(join(AUDIT, '..', 'blender', 'parts.py'), 'utf8')
+  const nest = parts.slice(parts.indexOf('def part_nest('),
+                           parts.indexOf('def part_kotrost('))
+
+  it('builds a FIXED rear panel into the host, not the leaf', () => {
+    expect(nest).toMatch(/out\.append\(bar_between\('roof_rear'/)
+  })
+
+  it('hinges the leaf on the seam, from the one source', () => {
+    const op = parts.slice(parts.indexOf('def openings('))
+    expect(op).toMatch(/_, _, \(seam_y, seam_z\) = nest_roof\(\)/)
+    expect(op).toMatch(/\(1\.0, 0\.0, 0\.0\), NEST_LID_SWING, 'nestLid'/)
+  })
+
+  it('carries the shutters on the leaf, reaching it', () => {
+    expect(nest).toMatch(/lid\.append\(box\('shutter_%d' % sxs/)
+    expect(nest).toMatch(/sh_top = roof\(ysh\) - 0\.011/)
+    expect(nest).not.toMatch(/out\.append\(box\('shutter/)
+  })
+
+  it('and the nest floor is a lattice, not a green rectangle', () => {
+    expect(nest).toMatch(/mesh_a%d/)
+    expect(nest).toMatch(/mesh_b%d/)
   })
 })

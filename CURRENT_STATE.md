@@ -475,6 +475,44 @@ Re-verified: audit 0 unexpected, **nothing added to EXPECTED**; audit_deep
 gap 2.47 -> 0.00 flat at every pose, axis 8.02 -> 5.58; forensic 650 rows in
 273 groups; manifest still 6 openings; Vitest 112; build clean.
 
+## Phase 01 — the nesting assembly. COMPLETE, awaiting approval.
+
+**The reference images were in the repository the whole time.** 782 of
+them. `30-Q0040-SP-05-nestaustrieb.jpg` at full size settles in one look
+what two phases guessed at: the nest roof is **two panels**, a fixed rear
+one overhanging a moving front one.
+
+So "Nest roof half-opens inside for cleaning" was RIGHT, and D-118 was
+wrong to discard it. What was misread was which half: front/back, not
+left/right. See D-119.
+
+| | before Phase 01 | after |
+|---|---|---|
+| roof | one full-depth slab | **two panels**, rear fixed, front moving |
+| hinge | wall edge | **the seam**, y -0.9156 z 1.816, axis +X |
+| material | `zinc_sheet` | **`lid_board`**, grey-faced ply with a tan edge |
+| cheek top | straight slope | **stepped**, following both panels |
+| shutters | 98.5 mm below the lid | **reach it**, 400 mm, folded lip |
+| nest floor | dark matting | **green mesh lattice**, 38 bars |
+| swing | 36.1 deg | **54.4 deg** |
+
+Two bugs found and fixed en route, both mine: the legs loop uses `sy` as
+its iterator and **clobbered the seam variable**, building the leaf with
+its hinge edge a metre outside the coop; and a 30 mm step was not enough
+because the rear panel slopes as it overhangs, dipping 5 mm into the leaf.
+Now 42 mm with 9.1 mm measured clearance.
+
+Verified: audit **0 unexpected** with nothing added to `EXPECTED`;
+audit_deep 35 penetrations, **0 outside it**; audit_mount **908 of 908
+measured, 0 floating / 0 inside out / 0 duplicate**; check_attachment
+nest_lid gap to host **0.00 mm flat at every pose**; manifest still **6
+openings**; Vitest **117**, up from 112; build clean; 0 console errors.
+
+**Not matched, and recorded rather than faked:** the shutters are rigid,
+so with the leaf up they project forward instead of hanging (MV-009), and
+the leaf opens 54.4 deg where the photograph shows about 120 (MV-010,
+blocked on G-011).
+
 ## Next action
 
 Present Phase 04 and wait for release approval. Four things still need the

@@ -10,13 +10,13 @@
   ],
   "notes": [
     "loaded",
-    "nest_lid opening in the served manifest: {\"part\":\"nest_lid\",\"host\":\"nest\",\"label\":\"nestLid\",\"pivot\":[-0.6,1.884,1.098],\"axis\":[1,0,0],\"angle\":0.63}",
+    "nest_lid opening in the served manifest: {\"part\":\"nest_lid\",\"host\":\"nest\",\"label\":\"nestLid\",\"pivot\":[-0.6,1.816,0.9156],\"axis\":[1,0,0],\"angle\":0.95}",
     "cutaway is holding walls: null",
     "nest hotspot in WALK mode: {\"count\":1,\"visible\":false}",
     "nest hotspot in CUTAWAY mode: {\"count\":1,\"visible\":false}",
     "leaves opened and shut through Open all",
     "cutaway walls (data-cut): x+ z+",
-    "frame ms median 5  p95 5.6  worst 10.9  frames over 33 ms: 0",
+    "frame ms median 5  p95 5.2  worst 6.3  frames over 33 ms: 0",
     "renderer: null",
     "console errors: 0"
   ],
@@ -26,15 +26,15 @@
     "label": "nestLid",
     "pivot": [
       -0.6,
-      1.884,
-      1.098
+      1.816,
+      0.9156
     ],
     "axis": [
       1,
       0,
       0
     ],
-    "angle": 0.63
+    "angle": 0.95
   },
   "cutWalls": "x+ z+",
   "nestHotspotInWalk": {
@@ -48,9 +48,9 @@
   "openAllFound": true,
   "frameMs": {
     "median": 5,
-    "p95": 5.6,
-    "p99": 9.9,
-    "worst": 10.9,
+    "p95": 5.2,
+    "p99": 5.6,
+    "worst": 6.3,
     "over33ms": 0,
     "samples": 239
   },

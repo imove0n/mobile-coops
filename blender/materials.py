@@ -120,6 +120,8 @@ SKIN = {
     'nest_curtain': ('paint', 0.12, 0.8),
     'steel_white': ('paint', 0.20, 0.7),
     'nest_board': ('ply', 0.26, 0.5),
+    'lid_board': ('ply', 0.30, 0.5),
+    'nest_mesh': ('turf', None, 0.9),
     'fitting_yellow': ('paint', 0.07, 0.6),
     'window_poly': ('paint', 0.06, 0.5),
 }
@@ -200,6 +202,15 @@ def build(images=None):
         # grey-green, with the ply edge showing light tan at every cut.
         # 30-...-nestaustrieb is a close-up of it.
         'nest_board': mat('nest_board', (0.300, 0.318, 0.272), rough=0.44),
+        # The nest roof panels. 30-Q0040-SP-05-nestaustrieb shows BOARD with
+        # a grey face and a light tan plywood edge at every cut - not metal
+        # sheet. Phase 01 of the mechanical work had them as zinc_sheet for
+        # a few hours, which was a step AWAY from the photograph.
+        'lid_board': mat('lid_board', (0.352, 0.358, 0.338), rough=0.52),
+        # The nest floor is a GREEN mesh, seen through the gap between the
+        # red shutters in 30 and straight on through the egg hatch in
+        # 29-Q0040-SP-04-saubere-eier.
+        'nest_mesh': mat('nest_mesh', (0.062, 0.145, 0.058), rough=0.62),
         # The drinker's adjuster and the ceiling valve. Small, and the only
         # yellow in the coop, which is exactly why it reads.
         'yellow': mat('fitting_yellow', (0.620, 0.420, 0.030), rough=0.38),

@@ -1,8 +1,7 @@
 # STATE — mechanical fidelity and viewing experience
 
 ## Current phase
-**Phase 00 — investigation. COMPLETE. Awaiting approval.** No implementation
-has begun.
+**Phase 01 — the nesting assembly. COMPLETE. Awaiting approval.**
 
 ## Baseline
 | | |
@@ -62,5 +61,37 @@ opens (**G-011**, unresolved).
 ## Last verified commit
 `463cb2b` — audits clean, Vitest 112, build clean.
 
+## Phase 01 — what changed, and what it corrected
+
+**The reference images were in the repository the whole time** - 782 of
+them. `30-Q0040-SP-05-nestaustrieb.jpg` at full size settles in one look
+what two phases guessed at: the nest roof is **two panels**, a fixed rear
+one overhanging a moving front one. "Nest roof half-opens inside for
+cleaning" was RIGHT; what was misread was WHICH half. See D-119.
+
+| | before | after |
+|---|---|---|
+| roof | one full-depth slab | **two panels**, rear fixed, front moving |
+| hinge | wall edge | **the seam**, y -0.9156 z 1.816, axis +X |
+| material | `zinc_sheet` | **`lid_board`**, grey-faced ply, tan edge |
+| cheek top | straight slope | **stepped**, following both panels |
+| shutters | 98.5 mm below the lid | **reach it**, 400 mm, folded lip |
+| nest floor | dark matting | **green mesh lattice**, 38 bars |
+| swing | 36.1 deg | **54.4 deg** |
+
+Two bugs found and fixed, both mine: the legs loop uses `sy` as its
+iterator and **clobbered the seam**, building the leaf a metre outside the
+coop; and a 30 mm step let the sloping rear panel dip 5 mm into the leaf.
+Now 42 mm, 9.1 mm measured clearance.
+
+Verified: audit **0 unexpected**, nothing added to `EXPECTED`; audit_deep
+35 / **0 outside it**; audit_mount **908 of 908, 0 floating / 0 inside out
+/ 0 duplicate**; check_attachment nest_lid **0.00 mm flat**; manifest still
+**6 openings**; Vitest **117**; build clean; 0 console errors.
+
+Open and recorded, not faked: **MV-009** the shutters are rigid so they
+project instead of hanging; **MV-010** 54.4 deg against the photograph's
+~120, blocked on G-011.
+
 ## Next required action
-**Present Phase 00 and wait for approval.** Do not begin implementation.
+**Present Phase 01 and wait for approval.** Steps 6 and 7 (lever, landing rails) were verified against the photograph and left alone; MV-009 and MV-010 are the named gaps.
